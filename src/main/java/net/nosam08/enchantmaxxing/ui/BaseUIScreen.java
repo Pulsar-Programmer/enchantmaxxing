@@ -90,8 +90,56 @@ public abstract class BaseUIScreen<R extends ParentUIComponent> extends Screen {
             context.requestCursor(CursorTypes.POINTING_HAND);
         }
         List<Component> tooltip = hovered.tooltip();
-        if (tooltip != null && !tooltip.isEmpty()) {
+        TooltipIcon icon = hovered.tooltipIcon();
+        if (icon != null) {
+            this.drawIconTooltip(context, icon, tooltip == null ? List.of() : tooltip, mouseX, mouseY);
+        } else if (tooltip != null && !tooltip.isEmpty()) {
             context.setComponentTooltipForNextFrame(this.font, tooltip, mouseX, mouseY);
+        }
+    }
+
+    /** Gap between a tooltip's icon and its text. */
+    private static final int TOOLTIP_ICON_GAP = 4;
+    private static final int TOOLTIP_BACKGROUND = 0xF0100010;
+    private static final int TOOLTIP_BORDER_TOP = 0x505000FF;
+    private static final int TOOLTIP_BORDER_BOTTOM = 0x5028007F;
+
+    /**
+     * Draws a tooltip with a 16x16 icon on the left and the text lines to its right, in the classic
+     * purple-bordered tooltip look, placed and kept on screen the way vanilla places its tooltips. It is
+     * drawn last in the frame, so it sits on top of the component tree.
+     */
+    private void drawIconTooltip(GuiGraphicsExtractor context, TooltipIcon icon, List<Component> lines, int mouseX, int mouseY) {
+        int textWidth = 0;
+        for (Component line : lines) textWidth = Math.max(textWidth, this.font.width(line));
+        int textHeight = lines.isEmpty() ? 0 : lines.size() * (this.font.lineHeight + 1) - 1;
+
+        int w = TooltipIcon.SIZE + (lines.isEmpty() ? 0 : TOOLTIP_ICON_GAP + textWidth);
+        int h = Math.max(TooltipIcon.SIZE, textHeight);
+
+        int x = mouseX + 12;
+        int y = mouseY - 12;
+        if (x + w + 4 > this.width) x = Math.max(4, mouseX - 16 - w);
+        y = Math.max(4, Math.min(y, this.height - h - 4));
+
+        // Background and border, the same shape as the pre-1.20.5 vanilla tooltip.
+        context.fill(x - 3, y - 4, x + w + 3, y - 3, TOOLTIP_BACKGROUND);
+        context.fill(x - 3, y + h + 3, x + w + 3, y + h + 4, TOOLTIP_BACKGROUND);
+        context.fill(x - 3, y - 3, x + w + 3, y + h + 3, TOOLTIP_BACKGROUND);
+        context.fill(x - 4, y - 3, x - 3, y + h + 3, TOOLTIP_BACKGROUND);
+        context.fill(x + w + 3, y - 3, x + w + 4, y + h + 3, TOOLTIP_BACKGROUND);
+        context.fillGradient(x - 3, y - 2, x - 2, y + h + 2, TOOLTIP_BORDER_TOP, TOOLTIP_BORDER_BOTTOM);
+        context.fillGradient(x + w + 2, y - 2, x + w + 3, y + h + 2, TOOLTIP_BORDER_TOP, TOOLTIP_BORDER_BOTTOM);
+        context.fill(x - 3, y - 3, x + w + 3, y - 2, TOOLTIP_BORDER_TOP);
+        context.fill(x - 3, y + h + 2, x + w + 3, y + h + 3, TOOLTIP_BORDER_BOTTOM);
+
+        icon.draw(context, x, y + (h - TooltipIcon.SIZE) / 2);
+
+        int textX = x + TooltipIcon.SIZE + TOOLTIP_ICON_GAP;
+        int textY = y + (h - textHeight) / 2;
+        for (Component line : lines) {
+            context.text(this.font, line, textX, textY, 0xFFFFFFFF, true);
+            textY += this.font.lineHeight + 1;
         }
     }
 

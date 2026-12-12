@@ -196,6 +196,15 @@ public abstract class UIComponent {
         return this.tooltip;
     }
 
+    /**
+     * A picture to show in this component's tooltip, beside {@link #tooltip()}'s lines, or null for a
+     * plain text tooltip. With an icon the tooltip shows even when there are no text lines.
+     */
+    @Nullable
+    public TooltipIcon tooltipIcon() {
+        return null;
+    }
+
     public int x() {
         return this.x;
     }
