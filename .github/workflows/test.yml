@@ -1,0 +1,40 @@
+name: Test
+
+# Runs the JUnit suite (src/test) on every push and pull request, so problems show up before a
+# release. The publish workflow's "./gradlew build" runs the same tests again when a tag is pushed.
+on:
+  push:
+    branches:
+      - main
+      - '[0-9]*'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+
+      - name: Run tests
+        run: |
+          chmod +x ./gradlew
+          ./gradlew test --stacktrace
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: build/reports/tests/test/
+          if-no-files-found: ignore
