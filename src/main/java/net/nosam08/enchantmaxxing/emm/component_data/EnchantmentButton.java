@@ -11,14 +11,14 @@ import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 
-<<<<<<< HEAD
 import net.minecraft.util.Util;
 import net.nosam08.enchantmaxxing.labs.GlintStyle;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.nosam08.enchantmaxxing.labs.LabsConfig;
-=======
 import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.config.EnchantifyConfig;
->>>>>>> 597cffc (Add enchantment button tooltips with settings and an icon-only menu option (#84))
+import net.nosam08.enchantmaxxing.info.EnchantmentSprites;
 import net.nosam08.enchantmaxxing.ui.ButtonComponent;
 import net.nosam08.enchantmaxxing.ui.TooltipIcon;
 import net.minecraft.client.Minecraft;
@@ -82,12 +82,9 @@ public class EnchantmentButton extends ButtonComponent {
 
     public EnchantmentButton(Component message, Holder<Enchantment> enchantment, int level, Consumer<ButtonComponent> onPress, int b_index, int bg_index) {
         super(message, onPress);
-<<<<<<< HEAD
         this.flameSeed = message.getString().hashCode();
-=======
         this.enchantment = enchantment;
         this.level = level;
->>>>>>> 597cffc (Add enchantment button tooltips with settings and an icon-only menu option (#84))
         this.b_index = b_index;
         this.bg_index = bg_index;
     }
@@ -142,7 +139,13 @@ public class EnchantmentButton extends ButtonComponent {
 
     /** Draws the enchantment's 16x16 sprite with its top-left corner at (x, y). */
     public static void drawEnchantmentSprite(GuiGraphicsExtractor context, Holder<Enchantment> enchantment, int x, int y) {
-        // SPRITE_HOOK: wired to the per-enchantment sprites from the issue 38/94 branch.
+        // The sprite comes from the GUI atlas, so resource packs can replace it (see EnchantmentSprites).
+        Identifier sprite = EnchantmentSprites.sprite(enchantment);
+        if (sprite != null) {
+            context.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, TooltipIcon.SIZE, TooltipIcon.SIZE);
+        } else {
+            context.item(new ItemStack(Items.ENCHANTED_BOOK), x, y);
+        }
     }
 
     // @Override
