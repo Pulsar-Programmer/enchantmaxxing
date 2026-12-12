@@ -212,6 +212,13 @@ public final class Mc {
         public Enchants withEmptyTags() {
             try {
                 registry.getClass().getMethod("bindAllTagsToEmpty").invoke(registry);
+                // Also give every holder an empty tag list, so checks like Enchantment.getFullname's
+                // curse-tag lookup answer "no" instead of "Tags not bound".
+                var bindTags = Holder.Reference.class.getDeclaredMethod("bindTags", java.util.Collection.class);
+                bindTags.setAccessible(true);
+                for (var holder : registry.listElements().toList()) {
+                    bindTags.invoke(holder, List.of());
+                }
             } catch (ReflectiveOperationException e) {
                 throw new IllegalStateException("MappedRegistry#bindAllTagsToEmpty is not available", e);
             }
