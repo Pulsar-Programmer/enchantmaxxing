@@ -1,5 +1,6 @@
 package net.nosam08.enchantmaxxing.ui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -174,7 +175,7 @@ public class ScrollContainer<C extends UIComponent> extends ParentUIComponent {
 
     @Override
     public boolean onMouseDown(MouseButtonEvent click, boolean doubled) {
-        if (click.button() == 0 && this.isInScrollbar(click.x(), click.y())) {
+        if (click.button() == InputConstants.MOUSE_BUTTON_LEFT && this.isInScrollbar(click.x(), click.y())) {
             this.scrollbaring = true;
             return true;
         }

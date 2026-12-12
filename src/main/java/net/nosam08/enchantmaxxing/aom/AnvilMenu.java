@@ -1,5 +1,6 @@
 package net.nosam08.enchantmaxxing.aom;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Stack;
@@ -194,7 +195,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         
         label.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
             var key = k;
-            if (click.button() == 0) { // Left click
+            if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) { // Left click
                 Enchantips.ACTIVE_TASKS.remove(key);
                 net.nosam08.enchantmaxxing.profiles.ProfileStore.save();
                 minecraft.gui.setScreen(null);
@@ -226,7 +227,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         });
 
         label.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
-            if (click.button() == 0) { // Left click
+            if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) { // Left click
                 minecraft.gui.setScreen(new net.nosam08.enchantmaxxing.aom.graph.TaskGraphMenu(order.object, order));
                 minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 1.0F);
                 return true;

@@ -2,6 +2,8 @@ package net.nosam08.enchantmaxxing.ui;
 
 import java.util.function.Consumer;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -58,15 +60,16 @@ public class ButtonComponent extends UIComponent {
         return Minecraft.getInstance().font.width(this.message) + 8;
     }
 
+    /** Vanilla buttons are 20 pixels tall; the enchantment rows are laid out around that height. */
     @Override
     protected int determineVerticalContentSize() {
-        return Minecraft.getInstance().font.lineHeight + 2;
+        return 20;
     }
 
     @Override
     public boolean onMouseDown(MouseButtonEvent click, boolean doubled) {
         if (super.onMouseDown(click, doubled)) return true;
-        if (!this.active || click.button() != 0) return false;
+        if (!this.active || click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F));
         this.onPress();
         return true;

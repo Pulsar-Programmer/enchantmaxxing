@@ -1,5 +1,6 @@
 package net.nosam08.enchantmaxxing.emm;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -416,7 +417,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         profile_label.margins(Insets.horizontal(6));
         profile_label.tooltip(Component.literal("Select Profile"));
         profile_label.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
-            if(click.button() == 0){
+            if(click.button() == InputConstants.MOUSE_BUTTON_LEFT){
                 toggle_dropdown();
                 return true;
             }
@@ -431,7 +432,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         plus.mouseEnter().subscribe(() -> plus.color(Color.ofArgb(0xFF80FF80)));
         plus.mouseLeave().subscribe(() -> plus.color(Color.ofArgb(0xFF40FF40)));
         plus.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
-            if(click.button() == 0){
+            if(click.button() == InputConstants.MOUSE_BUTTON_LEFT){
                 start_naming();
                 return true;
             }
@@ -447,7 +448,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         save.mouseEnter().subscribe(() -> save.color(Color.ofArgb(0xFF80C8FF)));
         save.mouseLeave().subscribe(() -> save.color(Color.ofArgb(0xFF55AAFF)));
         save.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
-            if(click.button() == 0){
+            if(click.button() == InputConstants.MOUSE_BUTTON_LEFT){
                 overwrite_active_profile();
                 return true;
             }
@@ -465,7 +466,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         bar.surface(Surface.DARK_PANEL);
         // Clicking anywhere in the bar (not just the name text) pulls up the dropdown.
         bar.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
-            if(click.button() == 0){
+            if(click.button() == InputConstants.MOUSE_BUTTON_LEFT){
                 toggle_dropdown();
                 return true;
             }
@@ -551,7 +552,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
             trash.mouseEnter().subscribe(() -> trash.color(Color.ofArgb(0xFFFF0000)));
             trash.mouseLeave().subscribe(() -> trash.color(Color.ofArgb(0xFFFF5555)));
             trash.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
-                if(click.button() == 0){
+                if(click.button() == InputConstants.MOUSE_BUTTON_LEFT){
                     delete_profile(name);
                     return true;
                 }
@@ -580,7 +581,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         label.cursorStyle(CursorStyle.HAND);
         label.margins(Insets.horizontal(2));
         label.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
-            if(click.button() == 0){
+            if(click.button() == InputConstants.MOUSE_BUTTON_LEFT){
                 switch(kind){
                     case NONE -> select_none();
                     case DEFAULT -> select_default();
@@ -610,7 +611,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         confirm.margins(Insets.horizontal(4));
         confirm.tooltip(Component.literal("Create Profile"));
         confirm.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
-            if(click.button() == 0){
+            if(click.button() == InputConstants.MOUSE_BUTTON_LEFT){
                 confirm_name(box.getValue());
                 return true;
             }
