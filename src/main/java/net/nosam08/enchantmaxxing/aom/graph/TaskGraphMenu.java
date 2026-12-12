@@ -79,6 +79,10 @@ public class TaskGraphMenu extends BaseUIScreen<FlowLayout> {
         header.child(UIComponents.label(subject.getHoverName()).color(Color.ofArgb(0xFFFFFFFF)).shadow(true));
         header.child(UIComponents.label(Component.literal("Cost: " + order.cost))
             .color(Color.ofArgb(cost_color)).shadow(true).margins(Insets.top(2)));
+        int pwp = order.final_pwp();
+        header.child(UIComponents.label(Component.literal("WP: " + pwp))
+            .color(Color.ofArgb(0xFFAAAAAA)).shadow(true).margins(Insets.top(2))
+            .tooltip(Component.literal(AnvilMenu.wp_tooltip(pwp))));
         header.horizontalAlignment(HorizontalAlignment.CENTER);
         header.verticalAlignment(VerticalAlignment.CENTER);
         header.margins(Insets.bottom(6));
