@@ -19,6 +19,15 @@
 - Removed the wispforest and JitPack repositories (JitPack was only there for owo's kdl4j) and the owo entry in fabric.mod.json
 - Panel backgrounds are drawn with plain fills modelled on owo's panel look rather than owo's textures
 
+2.1.0+26.3
+- Updated to Minecraft 26.3 with Fabric API 0.162.0+26.3, WalksyLib 2.0.2+26.3 and Mod Menu 21.0.0
+- Menus use vanilla button height and Minecraft’s left-click input constant
+- Removed the owo-lib dependency. The Enchantmax menu, the Anvil Order menu and the task graph screen now use FTT's
+  own small UI layer (`net.nosam08.enchantmaxxing.ui`), which mirrors the owo-ui pieces FTT used: flow layouts,
+  scroll containers, labels, buttons, item icons, text boxes, panel surfaces, tooltips and the hand cursor
+- Removed the wispforest and JitPack repositories (JitPack was only there for owo's kdl4j) and the owo entry in fabric.mod.json
+- Panel backgrounds are drawn with plain fills modelled on owo's panel look rather than owo's textures
+
 2.1.0+26.2
 - Updated to Minecraft 26.2 (fabric.mod.json now declares `minecraft ">=26.2 <26.3"`; the 26.1 patch line lives on the `26.1.x` branch)
 - Bumped all dependencies to the latest that support 26.2: Fabric API 0.161.0+26.2, WalksyLib 1.0.12+26.2, owo-lib 0.13.1+26.2,
