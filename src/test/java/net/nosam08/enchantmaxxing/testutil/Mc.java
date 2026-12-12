@@ -108,7 +108,13 @@ public final class Mc {
             (proxy, method, args) -> {
                 var name = method.getName();
                 if (name.equals("get") && args != null && args.length == 1) {
-                    Optional<?> found = real == null ? Optional.empty() : (Optional<?>) invoke(real, method, args);
+                    Optional<?> found;
+                    try {
+                        found = real == null ? Optional.empty() : (Optional<?>) invoke(real, method, args);
+                    } catch (IllegalStateException unboundTags) {
+                        // Built-in registries get their tags with a world too ("Tags not bound").
+                        found = Optional.empty();
+                    }
                     if (found.isPresent()) return found;
                     if (args[0] instanceof ResourceKey key) {
                         return Optional.of(Holder.Reference.createStandAlone((HolderOwner) proxy, key));
