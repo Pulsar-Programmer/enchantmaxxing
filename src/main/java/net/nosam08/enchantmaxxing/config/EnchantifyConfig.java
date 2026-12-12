@@ -22,6 +22,12 @@ public class EnchantifyConfig {
      */
     public boolean force_combinable = false;
 
+    /**
+     * Shows the row of level buttons when an enchantment is clicked in the Enchantmax menu.
+     * Off by default: a click selects the enchantment at its highest level, and a second click deselects it.
+     */
+    public boolean choose_levels = false;
+
 
 
 

@@ -53,6 +53,9 @@ public class EnchantifyConfigDefinition implements WalksyLibConfig {
             .option(bool("Fancy Menu",
                 () -> cfg.do_fancy_menu, def.do_fancy_menu, v -> cfg.do_fancy_menu = v,
                 "Determines whether to implement the fancy menu or the regular one."))
+            .option(bool("Choose Enchantment Levels",
+                () -> cfg.choose_levels, def.choose_levels, v -> cfg.choose_levels = v,
+                "Shows level buttons when you click an enchantment. When off, a click picks the highest level and a second click deselects it."))
             .option(bool("Force Combinable Enchantments",
                 () -> cfg.force_combinable, def.force_combinable, v -> cfg.force_combinable = v,
                 "Ignores enchantment exclusivity so any enchantments can be combined (e.g. all protections)."))
