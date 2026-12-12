@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -23,6 +24,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.resources.Identifier;
 import net.nosam08.enchantmaxxing.aom.AnvilMenu;
+import net.nosam08.enchantmaxxing.commands.FttCommand;
 import net.nosam08.enchantmaxxing.config.EnchantifyConfig;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
@@ -129,6 +131,9 @@ public class EnchantifyClient implements ClientModInitializer {
             var entries = stream.map((Enchantment x) ->enchantments.wrapAsHolder(x));
             GLOBAL_ARCHETYPES = EnchantmaxBuilder.global_archetypes(entries);
         });
+
+        // /ftt <enchantment> [level]: creative-mode shortcut that enchants the held item.
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, _buildContext) -> FttCommand.register(dispatcher));
 
         // Load this world's saved profiles once joined; flush them on disconnect.
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> ProfileStore.on_join(client));
