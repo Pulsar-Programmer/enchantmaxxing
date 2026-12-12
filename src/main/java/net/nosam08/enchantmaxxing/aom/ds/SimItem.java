@@ -11,11 +11,4 @@ public class SimItem {
         this.pwp = pwp;
         this.identifier = identifier;
     }
-
-
-
-    /** Clones a SimItem and its fields. */
-    public SimItem clone(){
-        return new SimItem(Integer.valueOf(pwp), new String(identifier));
-    }
 }
