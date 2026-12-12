@@ -200,8 +200,12 @@ class EnchantipsTest {
         var lines = new ArrayList<Component>(List.of(Component.literal("Diamond Sword"), Component.literal("Sharpness IV")));
         Enchantips.generate_tooltips(lines,
             profile(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(mending, 1)), sword(4));
+        // The sword has one enchantment, so goal lines go in at index 2 (after the name and that
+        // line). Each goal is inserted at the same index, so later goals end up above earlier ones.
         assertEquals(4, lines.size());
         assertEquals("Diamond Sword", lines.get(0).getString());
-        assertEquals("Sharpness IV", lines.get(3).getString());
+        assertEquals("Sharpness IV", lines.get(1).getString());
+        assertEquals("mending", lines.get(2).getString());
+        assertEquals("sharpness V", lines.get(3).getString());
     }
 }
