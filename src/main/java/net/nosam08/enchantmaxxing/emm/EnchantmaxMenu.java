@@ -5,31 +5,27 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.function.Consumer;
 
-import org.jetbrains.annotations.NotNull;
-
-import io.wispforest.owo.ui.base.BaseOwoScreen;
-import io.wispforest.owo.ui.component.BoxComponent;
-import io.wispforest.owo.ui.component.ButtonComponent;
-import io.wispforest.owo.ui.component.UIComponents;
-import io.wispforest.owo.ui.component.LabelComponent;
-import io.wispforest.owo.ui.container.UIContainers;
-import io.wispforest.owo.ui.container.FlowLayout;
-import io.wispforest.owo.ui.container.ScrollContainer;
-import io.wispforest.owo.ui.core.Color;
-import io.wispforest.owo.ui.core.UIComponent;
-import io.wispforest.owo.ui.core.CursorStyle;
-import io.wispforest.owo.ui.core.HorizontalAlignment;
-import io.wispforest.owo.ui.core.Insets;
-import io.wispforest.owo.ui.core.OwoUIAdapter;
-import io.wispforest.owo.ui.core.ParentUIComponent;
-import io.wispforest.owo.ui.core.Positioning;
-import io.wispforest.owo.ui.core.Size;
-import io.wispforest.owo.ui.core.Sizing;
-import io.wispforest.owo.ui.core.Surface;
-import io.wispforest.owo.ui.core.VerticalAlignment;
+import net.nosam08.enchantmaxxing.ui.BaseUIScreen;
+import net.nosam08.enchantmaxxing.ui.BoxComponent;
+import net.nosam08.enchantmaxxing.ui.ButtonComponent;
+import net.nosam08.enchantmaxxing.ui.UIComponents;
+import net.nosam08.enchantmaxxing.ui.LabelComponent;
+import net.nosam08.enchantmaxxing.ui.UIContainers;
+import net.nosam08.enchantmaxxing.ui.FlowLayout;
+import net.nosam08.enchantmaxxing.ui.ScrollContainer;
+import net.nosam08.enchantmaxxing.ui.Color;
+import net.nosam08.enchantmaxxing.ui.UIComponent;
+import net.nosam08.enchantmaxxing.ui.CursorStyle;
+import net.nosam08.enchantmaxxing.ui.HorizontalAlignment;
+import net.nosam08.enchantmaxxing.ui.Insets;
+import net.nosam08.enchantmaxxing.ui.ParentUIComponent;
+import net.nosam08.enchantmaxxing.ui.Positioning;
+import net.nosam08.enchantmaxxing.ui.Size;
+import net.nosam08.enchantmaxxing.ui.Sizing;
+import net.nosam08.enchantmaxxing.ui.Surface;
+import net.nosam08.enchantmaxxing.ui.VerticalAlignment;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.Holder;
@@ -48,7 +44,7 @@ import net.nosam08.enchantmaxxing.profiles.Profiles;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
 
-public class EnchantmaxMenu extends BaseOwoScreen<FlowLayout> {
+public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
 
     ItemStack item;
     ArrayList<BucketGroup> original = new ArrayList<>();
@@ -122,8 +118,8 @@ public class EnchantmaxMenu extends BaseOwoScreen<FlowLayout> {
     }
 
     @Override
-    protected @NotNull OwoUIAdapter<FlowLayout> createAdapter() {
-        return OwoUIAdapter.create(this, UIContainers::verticalFlow);
+    protected FlowLayout createRoot() {
+        return UIContainers.verticalFlow(Sizing.fill(), Sizing.fill());
     }
 
     @Override
@@ -380,9 +376,8 @@ public class EnchantmaxMenu extends BaseOwoScreen<FlowLayout> {
                 var temp_select_btn = selected_level_button;
                 selected_level_button = btn;
                 var first_lvl_btn = ((ButtonComponent)((ParentUIComponent)btn.parent().children().get(1)).children().get(0));
-                // 1.21.9: ButtonWidget#onPress needs the triggering input; owo only forwards to its
-                // press consumer, so a synthetic left-click stands in for a programmatic press.
-                first_lvl_btn.onPress(new MouseButtonInfo(0, 0));
+                // Programmatic press: runs the level button's action without a click sound.
+                first_lvl_btn.onPress();
                 selected_level_button = temp_select_btn;
             }
             ///Add new selection.
@@ -745,7 +740,7 @@ public class EnchantmaxMenu extends BaseOwoScreen<FlowLayout> {
             return; // Item can't reach this level (e.g. already higher) — skip it.
         }
         selected_level_button = slot.button;
-        ((ButtonComponent) levels.get(idx)).onPress(new MouseButtonInfo(0, 0)); // synthetic left-click (see above)
+        ((ButtonComponent) levels.get(idx)).onPress(); // programmatic press (see above)
     }
 
     /** Resets every currently-selected enchantment back to its base level (i.e. deselects all). */

@@ -1,19 +1,16 @@
 package net.nosam08.enchantmaxxing.aom.graph;
 
-import org.jetbrains.annotations.NotNull;
-
-import io.wispforest.owo.ui.base.BaseOwoScreen;
-import io.wispforest.owo.ui.component.UIComponents;
-import io.wispforest.owo.ui.container.UIContainers;
-import io.wispforest.owo.ui.container.FlowLayout;
-import io.wispforest.owo.ui.container.ScrollContainer;
-import io.wispforest.owo.ui.core.Color;
-import io.wispforest.owo.ui.core.HorizontalAlignment;
-import io.wispforest.owo.ui.core.Insets;
-import io.wispforest.owo.ui.core.OwoUIAdapter;
-import io.wispforest.owo.ui.core.Sizing;
-import io.wispforest.owo.ui.core.Surface;
-import io.wispforest.owo.ui.core.VerticalAlignment;
+import net.nosam08.enchantmaxxing.ui.BaseUIScreen;
+import net.nosam08.enchantmaxxing.ui.UIComponents;
+import net.nosam08.enchantmaxxing.ui.UIContainers;
+import net.nosam08.enchantmaxxing.ui.FlowLayout;
+import net.nosam08.enchantmaxxing.ui.ScrollContainer;
+import net.nosam08.enchantmaxxing.ui.Color;
+import net.nosam08.enchantmaxxing.ui.HorizontalAlignment;
+import net.nosam08.enchantmaxxing.ui.Insets;
+import net.nosam08.enchantmaxxing.ui.Sizing;
+import net.nosam08.enchantmaxxing.ui.Surface;
+import net.nosam08.enchantmaxxing.ui.VerticalAlignment;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.Component;
 import net.nosam08.enchantmaxxing.aom.AnvilMenu;
@@ -25,7 +22,7 @@ import net.nosam08.enchantmaxxing.emm.component_data.BucketGroupScroller;
  * what to combine next and the whole shape of the task. Opened from the circle button on a task
  * row; closes back to the {@link AnvilMenu}.
  */
-public class TaskGraphMenu extends BaseOwoScreen<FlowLayout> {
+public class TaskGraphMenu extends BaseUIScreen<FlowLayout> {
 
     private final ItemStack subject;
     private final OrderString order;
@@ -48,7 +45,7 @@ public class TaskGraphMenu extends BaseOwoScreen<FlowLayout> {
     }
 
     /** Trackpad horizontal swipes pan the graph (matching the AnvilMenu task rows). Shift + wheel
-     * is already routed to the horizontal scroller by owo's native event dispatch, so we only
+     * is already routed to the horizontal scroller by the UI layer's own event dispatch, so we only
      * forward the horizontal axis here to avoid double-scrolling. */
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
@@ -59,8 +56,8 @@ public class TaskGraphMenu extends BaseOwoScreen<FlowLayout> {
     }
 
     @Override
-    protected @NotNull OwoUIAdapter<FlowLayout> createAdapter() {
-        return OwoUIAdapter.create(this, UIContainers::verticalFlow);
+    protected FlowLayout createRoot() {
+        return UIContainers.verticalFlow(Sizing.fill(), Sizing.fill());
     }
 
     @Override

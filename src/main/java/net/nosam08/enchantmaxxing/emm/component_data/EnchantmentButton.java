@@ -6,8 +6,8 @@ import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 
-import io.wispforest.owo.ui.component.ButtonComponent;
-import io.wispforest.owo.ui.core.OwoUIGraphics;
+import net.nosam08.enchantmaxxing.ui.ButtonComponent;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.resources.Identifier;
@@ -35,8 +35,6 @@ public class EnchantmentButton extends ButtonComponent {
 
     private float glintOffset = 0f;
 
-    // Fully-qualified: ButtonWidget (our superclass chain) gained a nested type named Component in
-    // 1.21.11, which would otherwise shadow net.minecraft.network.chat.Component for this unqualified reference.
     public EnchantmentButton(net.minecraft.network.chat.Component message, Consumer<ButtonComponent> onPress, int b_index, int bg_index) {
         super(message, onPress);
         this.b_index = b_index;
@@ -57,7 +55,7 @@ public class EnchantmentButton extends ButtonComponent {
     // }
 
     @Override
-    public void draw(OwoUIGraphics context, int mouseX, int mouseY, float partialTicks, float delta) {
+    public void draw(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks, float delta) {
         super.draw(context, mouseX, mouseY, partialTicks, delta);
 
         ///Manually animate the glint for faster speeds.
@@ -70,7 +68,7 @@ public class EnchantmentButton extends ButtonComponent {
     }
 
     /** Creates the associated enchantment glint. */
-    private void drawEnchantmentGlint(OwoUIGraphics context) {
+    private void drawEnchantmentGlint(GuiGraphicsExtractor context) {
         // Get the button's bounds
         int x = this.x();
         int y = this.y();

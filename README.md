@@ -98,6 +98,9 @@ build uses the non-remapping `net.fabricmc.fabric-loom` plugin, and **Java 25+**
 | 2.0.0+1.21.5      | 0.19.3        | 18.0.145     | 0.12.21+1.21.5 | 14.0.2              |
 | 2.0.0+1.21.4      | 0.19.3        | 17.0.144     | 0.12.20+1.21.4 | 13.0.3              |
 
+Owo Lib is no longer needed from the release after `2.1.0+26.2`: FTT now draws its menus with its own
+built-in UI code, so newer rows show "—" in that column.
+
 ¹ **Config Lib**: from `2.1.0+26.1.x` onward FTT uses [WalksyLib](https://modrinth.com/mod/walksylib) for its
 config screen and persistence (the value shown is the WalksyLib version). Releases `2.0.0` and earlier used
 [Cloth Config](https://modrinth.com/mod/cloth-config) instead.

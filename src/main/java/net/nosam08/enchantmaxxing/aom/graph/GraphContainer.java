@@ -3,15 +3,15 @@ package net.nosam08.enchantmaxxing.aom.graph;
 import java.util.ArrayList;
 import java.util.List;
 
-import io.wispforest.owo.ui.component.UIComponents;
-import io.wispforest.owo.ui.container.UIContainers;
-import io.wispforest.owo.ui.container.FlowLayout;
-import io.wispforest.owo.ui.core.HorizontalAlignment;
-import io.wispforest.owo.ui.core.OwoUIGraphics;
-import io.wispforest.owo.ui.core.Positioning;
-import io.wispforest.owo.ui.core.Sizing;
-import io.wispforest.owo.ui.core.Surface;
-import io.wispforest.owo.ui.core.VerticalAlignment;
+import net.nosam08.enchantmaxxing.ui.UIComponents;
+import net.nosam08.enchantmaxxing.ui.UIContainers;
+import net.nosam08.enchantmaxxing.ui.FlowLayout;
+import net.nosam08.enchantmaxxing.ui.HorizontalAlignment;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.nosam08.enchantmaxxing.ui.Positioning;
+import net.nosam08.enchantmaxxing.ui.Sizing;
+import net.nosam08.enchantmaxxing.ui.Surface;
+import net.nosam08.enchantmaxxing.ui.VerticalAlignment;
 
 /**
  * Fixed-size canvas that lays the {@link OrderNode} tree out as a top-down graph: leaf items sit
@@ -79,9 +79,9 @@ public class GraphContainer extends FlowLayout {
     }
 
     @Override
-    public void draw(OwoUIGraphics context, int mouseX, int mouseY, float partialTicks, float delta) {
+    public void draw(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks, float delta) {
         // Edges first so the boxes/junctions paint over the line ends. We draw them as rotated
-        // fill() quads rather than owo's drawLine(): drawLine submits a LineElementRenderState on a
+        // fill() quads rather than a line primitive: lines submit a LineElementRenderState on a
         // separate pipeline that the 1.21.6+ GUI renderer layers ABOVE the item/panel pipelines, so
         // the lines floated on top of the boxes. fill() shares the same colored-quad pipeline as the
         // junctions and obeys submission order, keeping the edges underneath the leaf boxes.
@@ -106,11 +106,11 @@ public class GraphContainer extends FlowLayout {
     }
 
     /**
-     * Draws a connector as a thin rotated rectangle via {@link OwoUIGraphics#fill}, so it uses the
+     * Draws a connector as a thin rotated rectangle via {@link GuiGraphicsExtractor#fill}, so it uses the
      * standard colored-quad GUI pipeline (same as the junctions) and stays beneath the leaf boxes,
-     * instead of owo's drawLine() which renders on a pipeline layered above them.
+     * instead of a line primitive, which renders on a pipeline layered above them.
      */
-    private static void draw_edge(OwoUIGraphics context, int x1, int y1, int x2, int y2) {
+    private static void draw_edge(GuiGraphicsExtractor context, int x1, int y1, int x2, int y2) {
         double dx = x2 - x1;
         double dy = y2 - y1;
         double len = Math.sqrt(dx * dx + dy * dy);
