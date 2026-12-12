@@ -13,6 +13,7 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 
 import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.config.EnchantifyConfig;
+import net.nosam08.enchantmaxxing.info.EnchantmentSprites;
 import net.nosam08.enchantmaxxing.ui.ButtonComponent;
 import net.nosam08.enchantmaxxing.ui.TooltipIcon;
 import net.minecraft.client.Minecraft;
@@ -125,7 +126,8 @@ public class EnchantmentButton extends ButtonComponent {
 
     /** Draws the enchantment's 16x16 sprite with its top-left corner at (x, y). */
     public static void drawEnchantmentSprite(GuiGraphicsExtractor context, Holder<Enchantment> enchantment, int x, int y) {
-        // SPRITE_HOOK: wired to the per-enchantment sprites from the issue 38/94 branch.
+        // The sprite comes from the GUI atlas, so resource packs can replace it (see EnchantmentSprites).
+        context.blitSprite(GuiPipeline.TEXTURED, EnchantmentSprites.sprite(enchantment), x, y, TooltipIcon.SIZE, TooltipIcon.SIZE);
     }
 
     // @Override

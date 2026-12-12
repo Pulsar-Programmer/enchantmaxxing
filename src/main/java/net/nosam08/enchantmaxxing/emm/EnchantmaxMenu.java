@@ -37,6 +37,7 @@ import net.nosam08.enchantmaxxing.Tuple;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.emm.component_data.BucketGroupScroller;
 import net.nosam08.enchantmaxxing.emm.component_data.EnchantmentButton;
+import net.nosam08.enchantmaxxing.info.EnchantmentSprites;
 import net.nosam08.enchantmaxxing.emm.ds.Bucket;
 import net.nosam08.enchantmaxxing.emm.ds.BucketGroup;
 import net.nosam08.enchantmaxxing.emm.ds.MenuInstructions;
@@ -125,6 +126,8 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
 
     @Override
     protected void build(FlowLayout rootComponent) {
+        // Pick up sprites added or replaced by a resource pack since the menu was last open.
+        EnchantmentSprites.clearCache();
         rootComponent
             .surface(Surface.VANILLA_TRANSLUCENT)
             .horizontalAlignment(HorizontalAlignment.CENTER)
