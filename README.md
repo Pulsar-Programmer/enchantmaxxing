@@ -63,6 +63,12 @@ where `<namespace>:<path>` is the enchantment's id. Sharpness (`minecraft:sharpn
 
 Modded and data-pack enchantments work the same way: an enchantment `mymod:frostbite` reads `.../enchantment/mymod/frostbite.png`. Anything without a sprite of its own falls back to `enchantment/curse.png` if it is a curse and `enchantment/unknown.png` otherwise, and you can override those two as well. Want it to shimmer? Drop a `.png.mcmeta` next to the PNG and it animates like any other GUI sprite.
 
+# Enchantment Tooltips
+
+Hover an enchantment in the maxing menu to see what it does. The Tooltips page of the config picks what the tooltip shows (the name, a short description, the max level and the enchantment's icon) or turns tooltips off. Turn everything but the icon off to see just the picture. The Icon Buttons option in the Menu page draws each enchantment as its icon instead of its name, and the name moves into the tooltip.
+
+Descriptions use the `enchantment.<namespace>.<path>.desc` lang keys, the same ones the Enchantment Descriptions mod uses, so modded enchantments that ship those keys get a description too. A resource pack can reword any of them.
+
 # Particularities
 
 To open the maxing menu, you can press X while:

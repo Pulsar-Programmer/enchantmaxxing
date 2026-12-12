@@ -37,6 +37,7 @@ import net.nosam08.enchantmaxxing.Tuple;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.emm.component_data.BucketGroupScroller;
 import net.nosam08.enchantmaxxing.emm.component_data.EnchantmentButton;
+import net.nosam08.enchantmaxxing.info.EnchantmentSprites;
 import net.nosam08.enchantmaxxing.emm.ds.Bucket;
 import net.nosam08.enchantmaxxing.emm.ds.BucketGroup;
 import net.nosam08.enchantmaxxing.emm.ds.MenuInstructions;
@@ -127,6 +128,8 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
 
     @Override
     protected void build(FlowLayout rootComponent) {
+        // Pick up sprites added or replaced by a resource pack since the menu was last open.
+        EnchantmentSprites.clearCache();
         rootComponent
             .surface(Surface.VANILLA_TRANSLUCENT)
             .horizontalAlignment(HorizontalAlignment.CENTER)
@@ -307,7 +310,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         .verticalAlignment(VerticalAlignment.CENTER)
         .horizontalAlignment(HorizontalAlignment.CENTER);
         
-        EnchantmentButton btn = new EnchantmentButton(name, b -> {
+        EnchantmentButton btn = new EnchantmentButton(name, enchantment, level, b -> {
             on_enchant_click(b, horizontal);
         }, b_index, bg_index);
         btn.margins(Insets.horizontal(3));
@@ -359,6 +362,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         lvl_btn.parent().horizontalSizing(Sizing.fixed(0));
         selected_level_button.active(true);
         
+        selected_level_button.level = level;
         selected_level_button.setMessage(enchantment_text(ench, level));
         var space = Size.of(selected_level_button.width(), selected_level_button.height());
         var tracer = selected_level_button.parent();
