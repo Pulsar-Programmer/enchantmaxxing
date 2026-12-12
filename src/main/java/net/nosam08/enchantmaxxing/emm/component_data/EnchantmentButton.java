@@ -2,30 +2,41 @@ package net.nosam08.enchantmaxxing.emm.component_data;
 
 import java.util.function.Consumer;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 
 import net.nosam08.enchantmaxxing.ui.ButtonComponent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.resources.Identifier;
 
 public class EnchantmentButton extends ButtonComponent {
 
     /**
-     * GUI-space enchantment glint pipeline. Reuses vanilla's POSITION_TEX_COLOR snippet
-     * (vertex shader core/gui, fragment core/position_tex_color, Sampler0 plus the
-     * Projection/DynamicTransforms uniforms) so it draws like any GUI texture, but swaps
-     * the blend for the additive GLINT function so the glint texture glows instead of
-     * being a flat ~10% alpha overlay. The snippet is exposed via enchantify.accesswidener.
+     * GUI-space enchantment glint pipeline. Built the same way as vanilla's textured GUI pipeline
+     * in 26.4 (RenderPipelines#gui: core/position_tex_color shaders, Sampler0, the Projection and
+     * DynamicTransforms bind groups, POSITION_TEX_COLOR quads), but with the additive GLINT blend so
+     * the glint texture glows instead of being a flat ~10% alpha overlay. As of 26.4 GUI draws take
+     * a GuiPipeline, which wraps the RenderPipeline and builds it lazily.
      */
-    private static final RenderPipeline ENCHANT_GLINT_PIPELINE = RenderPipeline
-        .builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
-        .withLocation(Identifier.fromNamespaceAndPath("enchantify", "pipeline/enchant_glint"))
+    private static final GuiPipeline ENCHANT_GLINT_PIPELINE = GuiPipeline.of(() -> RenderPipeline
+        .builder(RenderPipelines.GLOBALS_SNIPPET)
+        .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+        .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+        .withVertexShader("core/position_tex_color")
+        .withFragmentShader("core/position_tex_color")
+        .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+        .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .withColorTargetState(new ColorTargetState(BlendFunction.GLINT))
-        .build();
+        .withLocation(Identifier.fromNamespaceAndPath("enchantify", "pipeline/enchant_glint"))
+        .build());
 
     public boolean enchanted = false;
     /** Tracks the index of the bucket. */
@@ -76,7 +87,7 @@ public class EnchantmentButton extends ButtonComponent {
         int height = this.height();
         
         // Draw the scrolling enchantment glint overlay. As of 1.21.6 DrawContext#drawTexture
-        // takes a RenderPipeline instead of a RenderLayer function, and RenderSystem shader-color
+        // takes a pipeline (a GuiPipeline as of 26.4) instead of a RenderLayer function, and RenderSystem shader-color
         // state was removed in favor of the per-call color argument (the render pipeline overhaul).
         // The additive GLINT pipeline makes the texture glow rather than tint the button flat.
         context.blit(

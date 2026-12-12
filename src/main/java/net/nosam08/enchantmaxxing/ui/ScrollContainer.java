@@ -5,7 +5,7 @@ import java.util.List;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -27,8 +27,8 @@ public class ScrollContainer<C extends UIComponent> extends ParentUIComponent {
             Identifier background = Identifier.withDefaultNamespace("widget/scroller_background");
             Identifier handle = Identifier.withDefaultNamespace("widget/scroller");
             return (context, tx, ty, tw, th, hx, hy, hw, hh, active) -> {
-                context.blitSprite(RenderPipelines.GUI_TEXTURED, background, tx, ty, tw, th);
-                context.blitSprite(RenderPipelines.GUI_TEXTURED, handle, hx, hy, hw, hh);
+                context.blitSprite(GuiPipeline.TEXTURED, background, tx, ty, tw, th);
+                context.blitSprite(GuiPipeline.TEXTURED, handle, hx, hy, hw, hh);
             };
         }
 

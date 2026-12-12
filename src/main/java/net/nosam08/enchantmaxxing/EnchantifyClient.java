@@ -209,7 +209,8 @@ public class EnchantifyClient implements ClientModInitializer {
             }
 
             var mixin = ((HandledScreenAccessor)handledScreen);
-            var item = mixin.getFocusedSlot();
+            var slotWidget = mixin.enchantify$getHoveredSlot();
+            var item = slotWidget == null ? null : slotWidget.slot();
             
             if(item != null){
                 var stack = item.getItem();

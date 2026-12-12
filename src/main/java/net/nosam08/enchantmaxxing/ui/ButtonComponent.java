@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -70,7 +70,7 @@ public class ButtonComponent extends UIComponent {
     public boolean onMouseDown(MouseButtonEvent click, boolean doubled) {
         if (super.onMouseDown(click, doubled)) return true;
         if (!this.active || click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
         this.onPress();
         return true;
     }
@@ -78,7 +78,7 @@ public class ButtonComponent extends UIComponent {
     @Override
     public void draw(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks, float delta) {
         Identifier sprite = !this.active ? SPRITE_DISABLED : this.hovered ? SPRITE_HIGHLIGHTED : SPRITE;
-        context.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, this.x, this.y, this.width, this.height);
+        context.blitSprite(GuiPipeline.TEXTURED, sprite, this.x, this.y, this.width, this.height);
 
         Font font = Minecraft.getInstance().font;
         int textX = this.x + (this.width - font.width(this.message)) / 2;

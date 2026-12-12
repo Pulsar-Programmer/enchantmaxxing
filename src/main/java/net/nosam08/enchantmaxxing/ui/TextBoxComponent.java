@@ -74,6 +74,6 @@ public class TextBoxComponent extends UIComponent {
     @Override
     public void draw(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks, float delta) {
         this.syncBounds();
-        this.box.extractRenderState(context, mouseX, mouseY, partialTicks);
+        this.box.extractRenderState(context); // 26.4: the extractor carries the mouse position
     }
 }

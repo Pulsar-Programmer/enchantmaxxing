@@ -69,10 +69,15 @@ public abstract class BaseUIScreen<R extends ParentUIComponent> extends Screen {
         return Math.min(delta, 20f);
     }
 
+    /** As of 26.4 the extractor carries the mouse position and partial tick itself. */
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks) {
-        super.extractRenderState(context, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
         if (this.uiRoot == null) return;
+
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+        float partialTicks = context.partialTicks();
 
         float delta = this.frameDelta();
         this.relayoutIfNeeded();

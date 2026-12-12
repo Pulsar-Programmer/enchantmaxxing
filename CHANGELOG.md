@@ -1,4 +1,18 @@
-Unreleased (no-owo branch)
+2.1.0+26.4
+- Updated to Minecraft 26.4 (fabric.mod.json now declares `minecraft ">=26.4 <26.5"`), by way of the 26.3 work on the
+  `experimental` branch (SDL input: `InputConstants` key codes, `Minecraft#hasShiftDown`, renderpearl pipeline classes)
+- Bumped dependencies for 26.4: Fabric API 0.169.3+26.4, WalksyLib 2.0.10+26.4, Mod Menu 22.0.0-rc.1 (no stable 26.4
+  release yet); Fabric Loader 0.20.1; Loom 1.19.7
+- Adapted to 26.4 API moves:
+  - Screens render through `extractRenderState(GuiGraphicsExtractor)`; the mouse position and partial tick now come
+    from the extractor (`mouseX()`, `mouseY()`, `partialTicks()`)
+  - GUI draws take a `GuiPipeline` (`GuiPipeline.TEXTURED` replaces `RenderPipelines.GUI_TEXTURED`); the enchantment
+    glint pipeline is now built from public pieces, so the access widener entry for `GUI_TEXTURED_SNIPPET` is gone
+  - Container screens track slots as `SlotWidget`s; the hovered item is read through `getHoveredSlot()` instead of
+    the removed `hoveredSlot` field
+  - `SimpleSoundInstance.forUI` takes the sound holder directly
+- Left-click checks use `InputConstants.MOUSE_BUTTON_LEFT`, since SDL numbers the left mouse button 1, not 0
+- Buttons are 20 pixels tall again, like vanilla and owo buttons, so text no longer sits tight against their edges
 - Removed the owo-lib dependency. The Enchantmax menu, the Anvil Order menu and the task graph screen now use FTT's
   own small UI layer (`net.nosam08.enchantmaxxing.ui`), which mirrors the owo-ui pieces FTT used: flow layouts,
   scroll containers, labels, buttons, item icons, text boxes, panel surfaces, tooltips and the hand cursor
