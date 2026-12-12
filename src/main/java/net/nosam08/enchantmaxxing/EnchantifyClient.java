@@ -3,7 +3,6 @@ package net.nosam08.enchantmaxxing;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,13 +38,11 @@ public class EnchantifyClient implements ClientModInitializer {
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     /**
-     * Whether either shift key is currently held. Replaces vanilla's Screen.hasShiftDown(),
-     * which was removed in 1.21.9 (shift state now lives on per-event KeyInput records).
+     * Whether either shift key is currently held. Screen.hasShiftDown() was removed in 1.21.9;
+     * as of 26.3 (windowing moved to SDL) vanilla exposes it on Minecraft instead.
      */
     public static boolean hasShiftDown() {
-        var window = Minecraft.getInstance().getWindow();
-        return InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_SHIFT)
-            || InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_SHIFT);
+        return Minecraft.getInstance().hasShiftDown();
     }
 
     /**
@@ -65,22 +62,22 @@ public class EnchantifyClient implements ClientModInitializer {
 
     public static KeyMapping MAXXING = KeyMappingHelper.registerKeyMapping(new KeyMapping(
         "key.enchantify.opengui",
-        InputConstants.Type.KEYSYM, 
-        GLFW.GLFW_KEY_X, 
+        InputConstants.Type.KEYBOARD,
+        InputConstants.KEY_X,
         KEY_CATEGORY
     )); //does OWO Lib have something to make this better?
 
     public static KeyMapping ORDERING = KeyMappingHelper.registerKeyMapping(new KeyMapping(
         "key.enchantify.ordering",
-        InputConstants.Type.KEYSYM,
-        GLFW.GLFW_KEY_Y,
+        InputConstants.Type.KEYBOARD,
+        InputConstants.KEY_Y,
         KEY_CATEGORY
     ));
 
     public static KeyMapping GRAPH = KeyMappingHelper.registerKeyMapping(new KeyMapping(
         "key.enchantify.graph",
-        InputConstants.Type.KEYSYM,
-        GLFW.GLFW_KEY_UNKNOWN, // unbound by default — assign it in Controls
+        InputConstants.Type.KEYBOARD,
+        InputConstants.UNKNOWN.getValue(), // unbound by default — assign it in Controls
         KEY_CATEGORY
     ));
 
