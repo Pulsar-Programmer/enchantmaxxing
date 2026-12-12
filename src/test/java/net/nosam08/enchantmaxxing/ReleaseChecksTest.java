@@ -33,11 +33,24 @@ class ReleaseChecksTest {
         return Path.of(dir);
     }
 
+    /** This mod's processed resources (build/resources/main), so other mods' files on the classpath can't shadow them. */
+    private static Path resource(String path) {
+        var dir = System.getProperty("ftt.resourcesDir");
+        assertNotNull(dir, "run through Gradle so ftt.resourcesDir is set");
+        return Path.of(dir).resolve(path.startsWith("/") ? path.substring(1) : path);
+    }
+
     private static JsonObject resourceJson(String path) throws IOException {
-        try (var in = ReleaseChecksTest.class.getResourceAsStream(path)) {
-            assertNotNull(in, path + " is on the classpath");
+        var file = resource(path);
+        assertTrue(Files.isRegularFile(file), path + " is in the built resources");
+        try (var in = Files.newInputStream(file)) {
             return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
         }
+    }
+
+    /** fabric.mod.json allows either "value" strings or {"value": ...} / {"config": ...} objects. */
+    private static String stringOrField(com.google.gson.JsonElement e, String field) {
+        return e.isJsonObject() ? e.getAsJsonObject().get(field).getAsString() : e.getAsString();
     }
 
     private static boolean classExists(String binaryName) {
@@ -67,12 +80,13 @@ class ReleaseChecksTest {
         var mod = resourceJson("/fabric.mod.json");
         for (var group : mod.getAsJsonObject("entrypoints").entrySet()) {
             for (var e : group.getValue().getAsJsonArray()) {
-                assertTrue(classExists(e.getAsString()), "entrypoint " + e.getAsString());
+                var cls = stringOrField(e, "value");
+                assertTrue(classExists(cls), "entrypoint " + cls);
             }
         }
 
         for (var m : mod.getAsJsonArray("mixins")) {
-            var config = resourceJson("/" + m.getAsString());
+            var config = resourceJson("/" + stringOrField(m, "config"));
             var pkg = config.get("package").getAsString();
             for (var side : List.of("mixins", "client", "server")) {
                 if (!config.has(side)) continue;
@@ -83,14 +97,14 @@ class ReleaseChecksTest {
         }
 
         var aw = mod.get("accessWidener").getAsString();
-        try (var in = ReleaseChecksTest.class.getResourceAsStream("/" + aw)) {
-            assertNotNull(in, aw);
-            var header = new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().findFirst().orElse("");
+        {
+            assertTrue(Files.isRegularFile(resource(aw)), aw);
+            var header = Files.readString(resource(aw)).lines().findFirst().orElse("");
             assertTrue(header.matches("accessWidener\\s+v\\d\\s+\\w+"), "access widener header: " + header);
         }
 
         var icon = mod.get("icon").getAsString();
-        assertNotNull(ReleaseChecksTest.class.getResource("/" + icon), "icon " + icon);
+        assertTrue(Files.isRegularFile(resource(icon)), "icon " + icon);
     }
 
     @Test

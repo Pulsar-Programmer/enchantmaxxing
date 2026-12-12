@@ -79,6 +79,9 @@ test {
 	systemProperty "ftt.projectDir", projectDir.absolutePath
 	systemProperty "ftt.modVersion", project.mod_version
 	systemProperty "ftt.minecraftVersion", project.minecraft_version
+	// Read this mod's own processed resources directly: on the test classpath "/fabric.mod.json"
+	// resolves to whichever mod jar comes first, not necessarily this one.
+	systemProperty "ftt.resourcesDir", sourceSets.main.output.resourcesDir.absolutePath
 	testLogging {
 		events "failed", "skipped"
 		exceptionFormat "full"
