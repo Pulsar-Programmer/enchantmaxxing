@@ -41,6 +41,8 @@ import net.nosam08.enchantmaxxing.info.EnchantmentSprites;
 import net.nosam08.enchantmaxxing.emm.ds.Bucket;
 import net.nosam08.enchantmaxxing.emm.ds.BucketGroup;
 import net.nosam08.enchantmaxxing.emm.ds.MenuInstructions;
+import net.nosam08.enchantmaxxing.info.EnchantmentCatalogMenu;
+import net.nosam08.enchantmaxxing.info.EnchantmentInfoMenu;
 import net.nosam08.enchantmaxxing.profiles.DefaultProfiles;
 import net.nosam08.enchantmaxxing.profiles.Profiles;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
@@ -189,12 +191,18 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         var item = UIComponents.item(this.item.copy())
         .margins(Insets.both(10, 2));
 
+        var viewer = UIComponents.button(Component.translatable("enchantify.viewer.button"), button -> {
+            minecraft.gui.setScreen(new EnchantmentCatalogMenu(this));
+        }).verticalSizing(Sizing.fixed(20));
+        viewer.margins(Insets.left(6));
+
         return UIContainers.horizontalFlow(Sizing.content(), Sizing.content())
             .child(back)
             // .child(button_box(20))
             .child(item)
             // .child(button_box(20))
             .child(apply)
+            .child(viewer)
             .padding(Insets.of(5))
             .surface(Surface.DARK_PANEL)
             .verticalAlignment(VerticalAlignment.BOTTOM)
@@ -306,6 +314,15 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
             on_enchant_click(b, horizontal);
         }, b_index, bg_index);
         btn.margins(Insets.horizontal(3));
+        // Right-click (any non-left button) opens this enchantment's info page; Back returns here.
+        btn.tooltip(Component.translatable("enchantify.info.right_click_hint"));
+        btn.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
+            if(click.button() != InputConstants.MOUSE_BUTTON_LEFT){
+                minecraft.gui.setScreen(new EnchantmentInfoMenu(enchantment, this));
+                return true;
+            }
+            return false;
+        });
 
         var head = UIContainers.horizontalFlow(Sizing.content(), Sizing.content())
         .child(btn)

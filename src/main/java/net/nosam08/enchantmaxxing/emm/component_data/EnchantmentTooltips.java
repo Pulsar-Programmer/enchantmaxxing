@@ -7,17 +7,17 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.core.Holder;
-import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.nosam08.enchantmaxxing.config.EnchantifyConfig;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
+import net.nosam08.enchantmaxxing.info.EnchantmentFacts;
 
 /**
  * Builds the text lines of an enchantment button's tooltip (issue #84), following the Tooltips
- * settings. Descriptions come from the {@code enchantment.<namespace>.<path>.desc} lang key, the same
- * key the Enchantment Descriptions mod uses, so modded enchantments that ship one show it here and a
- * resource pack can reword any of them.
+ * settings. Descriptions come from {@link EnchantmentFacts#description}, which reads the
+ * {@code enchantment.<namespace>.<path>.desc} lang key that the Enchantment Descriptions mod also uses,
+ * so modded enchantments that ship one show it here and a resource pack can reword any of them.
  */
 public final class EnchantmentTooltips {
 
@@ -25,15 +25,6 @@ public final class EnchantmentTooltips {
     public static final int DESCRIPTION_WIDTH = 180;
 
     private EnchantmentTooltips() {}
-
-    /** The lang key holding the enchantment's description, e.g. {@code enchantment.minecraft.sharpness.desc}. */
-    public static String descriptionKey(Holder<Enchantment> enchantment) {
-        String id = enchantment.getRegisteredName();
-        int colon = id.indexOf(':');
-        String namespace = colon < 0 ? "minecraft" : id.substring(0, colon);
-        String path = colon < 0 ? id : id.substring(colon + 1);
-        return "enchantment." + namespace + "." + path.replace('/', '.') + ".desc";
-    }
 
     /**
      * The tooltip lines for an enchantment button showing {@code level}. The name is always included
@@ -47,9 +38,10 @@ public final class EnchantmentTooltips {
         }
 
         if (cfg.tooltip_description) {
-            String key = descriptionKey(enchantment);
-            if (Language.getInstance().has(key)) {
-                for (String line : wrap(Component.translatable(key).getString(), DESCRIPTION_WIDTH)) {
+            // Same lookup as the Enchantment Viewer page, so both always show the same text.
+            Component description = EnchantmentFacts.description(enchantment);
+            if (description != null) {
+                for (String line : wrap(description.getString(), DESCRIPTION_WIDTH)) {
                     lines.add(Component.literal(line).withStyle(ChatFormatting.GRAY));
                 }
             }

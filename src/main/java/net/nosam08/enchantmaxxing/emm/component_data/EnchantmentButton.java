@@ -1,5 +1,6 @@
 package net.nosam08.enchantmaxxing.emm.component_data;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -16,6 +17,7 @@ import net.nosam08.enchantmaxxing.config.EnchantifyConfig;
 import net.nosam08.enchantmaxxing.info.EnchantmentSprites;
 import net.nosam08.enchantmaxxing.ui.ButtonComponent;
 import net.nosam08.enchantmaxxing.ui.TooltipIcon;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -112,7 +114,12 @@ public class EnchantmentButton extends ButtonComponent {
     public List<Component> tooltip() {
         EnchantifyConfig cfg = EnchantifyClient.CONFIG;
         if (!cfg.enchant_tooltips) return null;
-        List<Component> lines = EnchantmentTooltips.lines(cfg, this.enchantment, this.level, iconMode());
+        List<Component> lines = new ArrayList<>(EnchantmentTooltips.lines(cfg, this.enchantment, this.level, iconMode()));
+        // Keep any hint the menu set on the button (e.g. "Right-click for details") as the last line.
+        List<Component> hint = super.tooltip();
+        if (hint != null) {
+            for (Component line : hint) lines.add(line.copy().withStyle(ChatFormatting.DARK_GRAY));
+        }
         return lines.isEmpty() ? null : lines;
     }
 
