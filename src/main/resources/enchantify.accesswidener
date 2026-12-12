@@ -1,5 +1,5 @@
 accessWidener	v2	official
 
 # No entries right now. Up to 26.3 this widened RenderPipelines.GUI_TEXTURED_SNIPPET for the
-# enchantment glint; 26.4 removed that snippet, and EnchantmentButton#ENCHANT_GLINT_PIPELINE now
-# builds its pipeline from public pieces instead.
+# enchantment glint; 26.4 removed that snippet, and selected enchantment buttons now draw blue
+# fire with the public GuiPipeline.TEXTURED instead.
