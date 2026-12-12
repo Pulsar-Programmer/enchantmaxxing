@@ -44,6 +44,24 @@ public class EnchantifyConfig {
     /** Determines the order of the curses in the menu. */
     public CurseOrderOptions curse_order = CurseOrderOptions.BOTTOM;
 
+    /** Shows a tooltip when hovering an enchantment button in the menu. Turn off to hide them all. */
+    public boolean enchant_tooltips = true;
+
+    /** Shows the enchantment's name in its tooltip. Always shown while {@link #icon_buttons} is on. */
+    public boolean tooltip_name = false;
+
+    /** Shows the enchantment's description (the {@code enchantment.<ns>.<path>.desc} lang key) in its tooltip. */
+    public boolean tooltip_description = true;
+
+    /** Shows the enchantment's max level in its tooltip. */
+    public boolean tooltip_max_level = false;
+
+    /** Shows the enchantment's 16x16 sprite in its tooltip. */
+    public boolean tooltip_icon = true;
+
+    /** Draws each enchantment button as the enchantment's sprite instead of its name; the name moves to the tooltip. */
+    public boolean icon_buttons = false;
+
 
 
     // /** Determines whether to do anvil prioritization notes. */

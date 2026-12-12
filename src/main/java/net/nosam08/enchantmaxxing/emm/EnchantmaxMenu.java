@@ -313,7 +313,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         .verticalAlignment(VerticalAlignment.CENTER)
         .horizontalAlignment(HorizontalAlignment.CENTER);
         
-        EnchantmentButton btn = new EnchantmentButton(name, b -> {
+        EnchantmentButton btn = new EnchantmentButton(name, enchantment, level, b -> {
             on_enchant_click(b, horizontal);
         }, b_index, bg_index);
         btn.margins(Insets.horizontal(3));
@@ -377,6 +377,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         lvl_btn.parent().horizontalSizing(Sizing.fixed(0));
         selected_level_button.active(true);
         
+        selected_level_button.level = level;
         selected_level_button.setMessage(enchantment_text(ench, level));
         var space = Size.of(selected_level_button.width(), selected_level_button.height());
         var tracer = selected_level_button.parent();
