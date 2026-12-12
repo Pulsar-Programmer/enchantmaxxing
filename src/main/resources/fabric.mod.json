@@ -30,12 +30,11 @@
 	],
 	"depends": {
 		"fabricloader": ">=0.16.0",
-		"minecraft": ">=26.2 <26.3",
+		"minecraft": ">=26.4 <26.5",
 		"java": ">=25",
 
 		"fabric-api": ">=${fabric_version}",
-		"walksylib": ">=${walksylib_version}",
-		"owo": ">=${owo_version}"
+		"walksylib": ">=${walksylib_version}"
 	},
 	"suggests": {
 		"fabricloader": ">=${loader_version}",

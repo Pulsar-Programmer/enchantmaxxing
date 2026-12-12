@@ -1,5 +1,5 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version '1.18.3'
+	id 'net.fabricmc.fabric-loom' version '1.19.7'
 	id 'maven-publish'
 }
 
@@ -23,8 +23,6 @@ repositories {
 
 	maven { url = "https://api.modrinth.com/maven" } // WalksyLib
 	maven { url = "https://maven.terraformersmc.com/releases/" } //mod menu
-	maven { url = "https://maven.wispforest.io" } // owo
-	maven { url = "https://jitpack.io" } // kdl4j, a transitive dependency of owo-lib 0.13.0+
 
 }
 
@@ -34,7 +32,7 @@ fabricApi {
 	}
 }
 
-// Multi-version libraries (owo, mod menu, cloth) can transitively request a Fabric API
+// Multi-version libraries (mod menu, walksylib) can transitively request a Fabric API
 // built for a newer Minecraft version, and Gradle's conflict resolution would pick that
 // higher version — which then refuses to load on our target MC. Pin Fabric API to the
 // version declared in gradle.properties so the runtime always matches minecraft_version.
@@ -62,10 +60,6 @@ dependencies {
 
 	//Mod Menu
 	api "com.terraformersmc:modmenu:${project.mod_menu}"
-
-	// owo-lib (includes owo-ui)
-	implementation "io.wispforest:owo-lib:${project.owo_version}"
-    include "io.wispforest:owo-sentinel:${project.owo_version}"
 }
 
 processResources {
@@ -75,7 +69,6 @@ processResources {
         "minecraft_version": project.minecraft_version,
         "fabric_version": project.fabric_version,
         "walksylib_version": project.walksylib_version,
-        "owo_version": project.owo_version,
         "mod_menu": project.mod_menu
     ])
 
@@ -86,7 +79,6 @@ processResources {
             "minecraft_version": project.minecraft_version,
             "fabric_version": project.fabric_version,
             "walksylib_version": project.walksylib_version,
-            "owo_version": project.owo_version,
             "mod_menu": project.mod_menu
         ])
     }

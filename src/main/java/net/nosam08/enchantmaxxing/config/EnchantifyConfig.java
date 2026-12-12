@@ -1,10 +1,10 @@
 package net.nosam08.enchantmaxxing.config;
 
-import main.walksy.lib.core.config.local.options.type.WalksyLibColor;
+import main.walksy.lib.api.config.value.WLColor;
 
 public class EnchantifyConfig {
     /**The color of enchantments that appear under the item. */
-    public WalksyLibColor hoverColor = new WalksyLibColor(0xFFA500);
+    public WLColor hoverColor = new WLColor(0xFFA500);
     
     /** Skips the `X` button press required to start maxing out an item. */
     //automatically applies the default profile of the item

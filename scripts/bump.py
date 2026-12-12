@@ -5,7 +5,8 @@ Single source of truth is gradle.properties. Run this after bumping any
 version there. It will:
 
   * Make sure the Dependency Guide table in README.md has a row for the
-    current mod_version (loader / config lib / owo / mod menu columns),
+    current mod_version (loader / config lib / owo / mod menu columns; the owo
+    column reads "—" now that FTT no longer depends on owo-lib),
     inserting one at the top if missing or updating it in place if present.
   * Make sure CHANGELOG.md has a section header for the current mod_version,
     inserting an empty one at the top if missing.
@@ -55,7 +56,7 @@ def update_readme(props: dict) -> bool:
         f"**{mod_version}**",
         props["loader_version"],
         props["walksylib_version"],
-        props["owo_version"],
+        props.get("owo_version", "—"),
         props["mod_menu"],
     ]
     new_row = "| " + " | ".join(row_cells) + " |"
@@ -97,7 +98,7 @@ def main() -> None:
     props = read_props()
     missing = [
         k
-        for k in ("mod_version", "loader_version", "walksylib_version", "owo_version", "mod_menu")
+        for k in ("mod_version", "loader_version", "walksylib_version", "mod_menu")
         if k not in props
     ]
     if missing:

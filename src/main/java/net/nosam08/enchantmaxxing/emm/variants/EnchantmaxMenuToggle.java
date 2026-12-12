@@ -2,7 +2,7 @@ package net.nosam08.enchantmaxxing.emm.variants;
 
 import java.util.ArrayList;
 
-import io.wispforest.owo.ui.core.UIComponent;
+import net.nosam08.enchantmaxxing.ui.UIComponent;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.Holder;

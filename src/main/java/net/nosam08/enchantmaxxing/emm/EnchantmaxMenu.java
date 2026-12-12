@@ -1,35 +1,32 @@
 package net.nosam08.enchantmaxxing.emm;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.function.Consumer;
 
-import org.jetbrains.annotations.NotNull;
-
-import io.wispforest.owo.ui.base.BaseOwoScreen;
-import io.wispforest.owo.ui.component.BoxComponent;
-import io.wispforest.owo.ui.component.ButtonComponent;
-import io.wispforest.owo.ui.component.UIComponents;
-import io.wispforest.owo.ui.component.LabelComponent;
-import io.wispforest.owo.ui.container.UIContainers;
-import io.wispforest.owo.ui.container.FlowLayout;
-import io.wispforest.owo.ui.container.ScrollContainer;
-import io.wispforest.owo.ui.core.Color;
-import io.wispforest.owo.ui.core.UIComponent;
-import io.wispforest.owo.ui.core.CursorStyle;
-import io.wispforest.owo.ui.core.HorizontalAlignment;
-import io.wispforest.owo.ui.core.Insets;
-import io.wispforest.owo.ui.core.OwoUIAdapter;
-import io.wispforest.owo.ui.core.ParentUIComponent;
-import io.wispforest.owo.ui.core.Positioning;
-import io.wispforest.owo.ui.core.Size;
-import io.wispforest.owo.ui.core.Sizing;
-import io.wispforest.owo.ui.core.Surface;
-import io.wispforest.owo.ui.core.VerticalAlignment;
+import net.nosam08.enchantmaxxing.ui.BaseUIScreen;
+import net.nosam08.enchantmaxxing.ui.BoxComponent;
+import net.nosam08.enchantmaxxing.ui.ButtonComponent;
+import net.nosam08.enchantmaxxing.ui.UIComponents;
+import net.nosam08.enchantmaxxing.ui.LabelComponent;
+import net.nosam08.enchantmaxxing.ui.UIContainers;
+import net.nosam08.enchantmaxxing.ui.FlowLayout;
+import net.nosam08.enchantmaxxing.ui.ScrollContainer;
+import net.nosam08.enchantmaxxing.ui.Color;
+import net.nosam08.enchantmaxxing.ui.UIComponent;
+import net.nosam08.enchantmaxxing.ui.CursorStyle;
+import net.nosam08.enchantmaxxing.ui.HorizontalAlignment;
+import net.nosam08.enchantmaxxing.ui.Insets;
+import net.nosam08.enchantmaxxing.ui.ParentUIComponent;
+import net.nosam08.enchantmaxxing.ui.Positioning;
+import net.nosam08.enchantmaxxing.ui.Size;
+import net.nosam08.enchantmaxxing.ui.Sizing;
+import net.nosam08.enchantmaxxing.ui.Surface;
+import net.nosam08.enchantmaxxing.ui.VerticalAlignment;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.Holder;
@@ -48,7 +45,7 @@ import net.nosam08.enchantmaxxing.profiles.Profiles;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
 
-public class EnchantmaxMenu extends BaseOwoScreen<FlowLayout> {
+public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
 
     ItemStack item;
     ArrayList<BucketGroup> original = new ArrayList<>();
@@ -122,8 +119,8 @@ public class EnchantmaxMenu extends BaseOwoScreen<FlowLayout> {
     }
 
     @Override
-    protected @NotNull OwoUIAdapter<FlowLayout> createAdapter() {
-        return OwoUIAdapter.create(this, UIContainers::verticalFlow);
+    protected FlowLayout createRoot() {
+        return UIContainers.verticalFlow(Sizing.fill(), Sizing.fill());
     }
 
     @Override
@@ -380,9 +377,8 @@ public class EnchantmaxMenu extends BaseOwoScreen<FlowLayout> {
                 var temp_select_btn = selected_level_button;
                 selected_level_button = btn;
                 var first_lvl_btn = ((ButtonComponent)((ParentUIComponent)btn.parent().children().get(1)).children().get(0));
-                // 1.21.9: ButtonWidget#onPress needs the triggering input; owo only forwards to its
-                // press consumer, so a synthetic left-click stands in for a programmatic press.
-                first_lvl_btn.onPress(new MouseButtonInfo(0, 0));
+                // Programmatic press: runs the level button's action without a click sound.
+                first_lvl_btn.onPress();
                 selected_level_button = temp_select_btn;
             }
             ///Add new selection.
@@ -421,7 +417,7 @@ public class EnchantmaxMenu extends BaseOwoScreen<FlowLayout> {
         profile_label.margins(Insets.horizontal(6));
         profile_label.tooltip(Component.literal("Select Profile"));
         profile_label.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
-            if(click.button() == 0){
+            if(click.button() == InputConstants.MOUSE_BUTTON_LEFT){
                 toggle_dropdown();
                 return true;
             }
@@ -436,7 +432,7 @@ public class EnchantmaxMenu extends BaseOwoScreen<FlowLayout> {
         plus.mouseEnter().subscribe(() -> plus.color(Color.ofArgb(0xFF80FF80)));
         plus.mouseLeave().subscribe(() -> plus.color(Color.ofArgb(0xFF40FF40)));
         plus.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
-            if(click.button() == 0){
+            if(click.button() == InputConstants.MOUSE_BUTTON_LEFT){
                 start_naming();
                 return true;
             }
@@ -452,7 +448,7 @@ public class EnchantmaxMenu extends BaseOwoScreen<FlowLayout> {
         save.mouseEnter().subscribe(() -> save.color(Color.ofArgb(0xFF80C8FF)));
         save.mouseLeave().subscribe(() -> save.color(Color.ofArgb(0xFF55AAFF)));
         save.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
-            if(click.button() == 0){
+            if(click.button() == InputConstants.MOUSE_BUTTON_LEFT){
                 overwrite_active_profile();
                 return true;
             }
@@ -470,7 +466,7 @@ public class EnchantmaxMenu extends BaseOwoScreen<FlowLayout> {
         bar.surface(Surface.DARK_PANEL);
         // Clicking anywhere in the bar (not just the name text) pulls up the dropdown.
         bar.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
-            if(click.button() == 0){
+            if(click.button() == InputConstants.MOUSE_BUTTON_LEFT){
                 toggle_dropdown();
                 return true;
             }
@@ -556,7 +552,7 @@ public class EnchantmaxMenu extends BaseOwoScreen<FlowLayout> {
             trash.mouseEnter().subscribe(() -> trash.color(Color.ofArgb(0xFFFF0000)));
             trash.mouseLeave().subscribe(() -> trash.color(Color.ofArgb(0xFFFF5555)));
             trash.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
-                if(click.button() == 0){
+                if(click.button() == InputConstants.MOUSE_BUTTON_LEFT){
                     delete_profile(name);
                     return true;
                 }
@@ -585,7 +581,7 @@ public class EnchantmaxMenu extends BaseOwoScreen<FlowLayout> {
         label.cursorStyle(CursorStyle.HAND);
         label.margins(Insets.horizontal(2));
         label.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
-            if(click.button() == 0){
+            if(click.button() == InputConstants.MOUSE_BUTTON_LEFT){
                 switch(kind){
                     case NONE -> select_none();
                     case DEFAULT -> select_default();
@@ -615,7 +611,7 @@ public class EnchantmaxMenu extends BaseOwoScreen<FlowLayout> {
         confirm.margins(Insets.horizontal(4));
         confirm.tooltip(Component.literal("Create Profile"));
         confirm.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
-            if(click.button() == 0){
+            if(click.button() == InputConstants.MOUSE_BUTTON_LEFT){
                 confirm_name(box.getValue());
                 return true;
             }
@@ -745,7 +741,7 @@ public class EnchantmaxMenu extends BaseOwoScreen<FlowLayout> {
             return; // Item can't reach this level (e.g. already higher) — skip it.
         }
         selected_level_button = slot.button;
-        ((ButtonComponent) levels.get(idx)).onPress(new MouseButtonInfo(0, 0)); // synthetic left-click (see above)
+        ((ButtonComponent) levels.get(idx)).onPress(); // programmatic press (see above)
     }
 
     /** Resets every currently-selected enchantment back to its base level (i.e. deselects all). */

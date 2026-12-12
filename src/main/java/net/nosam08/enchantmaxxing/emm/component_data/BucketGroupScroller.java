@@ -1,8 +1,8 @@
 package net.nosam08.enchantmaxxing.emm.component_data;
 
-import io.wispforest.owo.ui.container.ScrollContainer;
-import io.wispforest.owo.ui.core.UIComponent;
-import io.wispforest.owo.ui.core.Sizing;
+import net.nosam08.enchantmaxxing.ui.ScrollContainer;
+import net.nosam08.enchantmaxxing.ui.UIComponent;
+import net.nosam08.enchantmaxxing.ui.Sizing;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
 
 public class BucketGroupScroller<C extends UIComponent> extends ScrollContainer<C> {

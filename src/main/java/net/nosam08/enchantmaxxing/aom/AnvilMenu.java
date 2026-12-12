@@ -1,26 +1,24 @@
 package net.nosam08.enchantmaxxing.aom;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Stack;
 
-import org.jetbrains.annotations.NotNull;
-
-import io.wispforest.owo.ui.base.BaseOwoScreen;
-import io.wispforest.owo.ui.component.UIComponents;
-import io.wispforest.owo.ui.component.LabelComponent;
-import io.wispforest.owo.ui.container.UIContainers;
-import io.wispforest.owo.ui.container.FlowLayout;
-import io.wispforest.owo.ui.container.ScrollContainer;
-import io.wispforest.owo.ui.core.Color;
-import io.wispforest.owo.ui.core.UIComponent;
-import io.wispforest.owo.ui.core.CursorStyle;
-import io.wispforest.owo.ui.core.HorizontalAlignment;
-import io.wispforest.owo.ui.core.Insets;
-import io.wispforest.owo.ui.core.OwoUIAdapter;
-import io.wispforest.owo.ui.core.Sizing;
-import io.wispforest.owo.ui.core.Surface;
-import io.wispforest.owo.ui.core.VerticalAlignment;
+import net.nosam08.enchantmaxxing.ui.BaseUIScreen;
+import net.nosam08.enchantmaxxing.ui.UIComponents;
+import net.nosam08.enchantmaxxing.ui.LabelComponent;
+import net.nosam08.enchantmaxxing.ui.UIContainers;
+import net.nosam08.enchantmaxxing.ui.FlowLayout;
+import net.nosam08.enchantmaxxing.ui.ScrollContainer;
+import net.nosam08.enchantmaxxing.ui.Color;
+import net.nosam08.enchantmaxxing.ui.UIComponent;
+import net.nosam08.enchantmaxxing.ui.CursorStyle;
+import net.nosam08.enchantmaxxing.ui.HorizontalAlignment;
+import net.nosam08.enchantmaxxing.ui.Insets;
+import net.nosam08.enchantmaxxing.ui.Sizing;
+import net.nosam08.enchantmaxxing.ui.Surface;
+import net.nosam08.enchantmaxxing.ui.VerticalAlignment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
@@ -36,7 +34,7 @@ import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 
-public class AnvilMenu extends BaseOwoScreen<FlowLayout>  {
+public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
 
     ArrayList<BucketGroupScroller<UIComponent>> horizontal_scrollers = new ArrayList<>();
 
@@ -44,8 +42,8 @@ public class AnvilMenu extends BaseOwoScreen<FlowLayout>  {
     private int loading_count = 0;
 
     @Override
-    protected @NotNull OwoUIAdapter<FlowLayout> createAdapter() {
-        return OwoUIAdapter.create(this, UIContainers::verticalFlow);
+    protected FlowLayout createRoot() {
+        return UIContainers.verticalFlow(Sizing.fill(), Sizing.fill());
     }
 
     @Override
@@ -197,7 +195,7 @@ public class AnvilMenu extends BaseOwoScreen<FlowLayout>  {
         
         label.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
             var key = k;
-            if (click.button() == 0) { // Left click
+            if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) { // Left click
                 Enchantips.ACTIVE_TASKS.remove(key);
                 net.nosam08.enchantmaxxing.profiles.ProfileStore.save();
                 minecraft.gui.setScreen(null);
@@ -229,7 +227,7 @@ public class AnvilMenu extends BaseOwoScreen<FlowLayout>  {
         });
 
         label.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
-            if (click.button() == 0) { // Left click
+            if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) { // Left click
                 minecraft.gui.setScreen(new net.nosam08.enchantmaxxing.aom.graph.TaskGraphMenu(order.object, order));
                 minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 1.0F);
                 return true;
