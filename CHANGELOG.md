@@ -1,4 +1,6 @@
-Unreleased (no-owo branch)
+2.1.0+26.3
+- Updated to Minecraft 26.3 with Fabric API 0.162.0+26.3, WalksyLib 2.0.2+26.3 and Mod Menu 21.0.0
+- Menus use vanilla button height and Minecraft’s left-click input constant
 - Removed the owo-lib dependency. The Enchantmax menu, the Anvil Order menu and the task graph screen now use FTT's
   own small UI layer (`net.nosam08.enchantmaxxing.ui`), which mirrors the owo-ui pieces FTT used: flow layouts,
   scroll containers, labels, buttons, item icons, text boxes, panel surfaces, tooltips and the hand cursor
