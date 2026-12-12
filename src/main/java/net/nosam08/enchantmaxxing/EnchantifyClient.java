@@ -18,6 +18,9 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.KeyMapping;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
@@ -27,6 +30,8 @@ import net.nosam08.enchantmaxxing.config.EnchantifyConfig;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
 import net.nosam08.enchantmaxxing.emm.ds.ArchetypesInsert;
+import net.nosam08.enchantmaxxing.info.EnchantmentCatalogMenu;
+import net.nosam08.enchantmaxxing.info.EnchantmentInfoMenu;
 import net.nosam08.enchantmaxxing.mixins.HandledScreenAccessor;
 import net.nosam08.enchantmaxxing.profiles.ProfileStore;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
@@ -81,6 +86,13 @@ public class EnchantifyClient implements ClientModInitializer {
         KEY_CATEGORY
     ));
 
+    public static KeyMapping VIEWER = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+        "key.enchantify.viewer",
+        InputConstants.Type.KEYBOARD,
+        InputConstants.UNKNOWN.getValue(), // unbound by default — assign it in Controls
+        KEY_CATEGORY
+    ));
+
     public static ArchetypesInsert GLOBAL_ARCHETYPES;
 
     @Override
@@ -98,6 +110,9 @@ public class EnchantifyClient implements ClientModInitializer {
                 if (GRAPH.matches(keyInput)) {
                     on_graph_open(client);
                 }
+                if (VIEWER.matches(keyInput)) {
+                    on_viewer_open(client);
+                }
             });
         });
 
@@ -112,6 +127,9 @@ public class EnchantifyClient implements ClientModInitializer {
             }
             while (GRAPH.consumeClick()){
                 on_graph_open(client);
+            }
+            while (VIEWER.consumeClick()){
+                on_viewer_open(client);
             }
         });
 
@@ -159,6 +177,35 @@ public class EnchantifyClient implements ClientModInitializer {
             return;
         }
         client.gui.setScreen(new net.nosam08.enchantmaxxing.aom.graph.TaskGraphMenu(order.object, order));
+    }
+
+    /**
+     * Opens the Enchantment Viewer. If the hovered item carries exactly one enchantment (an
+     * enchanted book, usually), jumps straight to that enchantment's info page instead.
+     */
+    public static void on_viewer_open(Minecraft client){
+        if(client.getConnection() == null){
+            return; // No world, no enchantment registry.
+        }
+        var current = client.gui.screen();
+        if(current instanceof EnchantmentCatalogMenu || current instanceof EnchantmentInfoMenu){
+            return; // Already viewing; Escape goes back.
+        }
+        // Container screens (chests, the inventory) can't be re-shown once replaced, so closing the
+        // viewer from one returns to the game, the same as closing the Enchantmax menu does.
+        var parent = current instanceof AbstractContainerScreen<?> ? null : current;
+        var item = detect_hovered_item(client);
+        if(!item.isEmpty()){
+            ItemEnchantments enchants = EnchantmaxBuilder.is_book(item)
+                ? item.get(DataComponents.STORED_ENCHANTMENTS)
+                : item.getEnchantments();
+            if(enchants != null && enchants.keySet().size() == 1){
+                Holder<Enchantment> only = enchants.keySet().iterator().next();
+                client.gui.setScreen(new EnchantmentInfoMenu(only, parent));
+                return;
+            }
+        }
+        client.gui.setScreen(new EnchantmentCatalogMenu(parent));
     }
 
     /** This is called when the Enchantmaxxing Menu Key is pressed. */
