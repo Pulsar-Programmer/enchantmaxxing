@@ -1,5 +1,7 @@
 package net.nosam08.enchantmaxxing.testutil;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.List;
 
 import com.mojang.serialization.Lifecycle;
@@ -7,10 +9,14 @@ import com.mojang.serialization.Lifecycle;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponentInitializers;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -31,7 +37,49 @@ public final class Mc {
         if (booted) return;
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+        bindDefaultComponents();
         booted = true;
+    }
+
+    /**
+     * Since 26.1, an item's default components are not part of the Item: they are bound onto its
+     * registry holder when a world's registries load (DataComponentInitializers). Without a world,
+     * new ItemStack(...) throws "Components not bound yet", so bind them here against vanilla's
+     * built-in registries. Reflection keeps a renamed field or method in a later Minecraft version
+     * from failing every test at compile time; the error message says what moved instead.
+     */
+    private static void bindDefaultComponents() {
+        if (Items.DIAMOND.builtInRegistryHolder().areComponentsBound()) return;
+        try {
+            DataComponentInitializers initializers = null;
+            for (Field f : BuiltInRegistries.class.getDeclaredFields()) {
+                if (Modifier.isStatic(f.getModifiers()) && f.getType() == DataComponentInitializers.class) {
+                    f.setAccessible(true);
+                    initializers = (DataComponentInitializers) f.get(null);
+                }
+            }
+            if (initializers == null) {
+                throw new IllegalStateException("no DataComponentInitializers field on BuiltInRegistries");
+            }
+            for (var pending : initializers.build(lookupProvider())) {
+                pending.apply();
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("could not bind default item components", e);
+        }
+        if (!Items.DIAMOND.builtInRegistryHolder().areComponentsBound()) {
+            throw new IllegalStateException("default item components are still unbound after DataComponentInitializers.build");
+        }
+    }
+
+    /** Vanilla's full registry set (built-in plus bootstrapped datapack registries), as data generation uses. */
+    private static HolderLookup.Provider lookupProvider() throws ReflectiveOperationException {
+        try {
+            var vanilla = Class.forName("net.minecraft.data.registries.VanillaRegistries");
+            return (HolderLookup.Provider) vanilla.getMethod("createLookup").invoke(null);
+        } catch (ClassNotFoundException | NoSuchMethodException e) {
+            return RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+        }
     }
 
     /**
