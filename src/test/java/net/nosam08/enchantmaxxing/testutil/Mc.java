@@ -1,8 +1,14 @@
 package net.nosam08.enchantmaxxing.testutil;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.lang.reflect.Modifier;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 import com.mojang.serialization.Lifecycle;
 
@@ -10,6 +16,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderOwner;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
@@ -22,6 +29,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -61,7 +69,7 @@ public final class Mc {
             if (initializers == null) {
                 throw new IllegalStateException("no DataComponentInitializers field on BuiltInRegistries");
             }
-            for (var pending : initializers.build(lookupProvider())) {
+            for (var pending : initializers.build(lenient(lookupProvider()))) {
                 pending.apply();
             }
         } catch (ReflectiveOperationException e) {
@@ -69,6 +77,67 @@ public final class Mc {
         }
         if (!Items.DIAMOND.builtInRegistryHolder().areComponentsBound()) {
             throw new IllegalStateException("default item components are still unbound after DataComponentInitializers.build");
+        }
+    }
+
+    /**
+     * Item defaults point at entries of registries that only a loaded world fills in (for example
+     * minecraft:dispense_behavior). The tests never follow those references, so hand the
+     * initializers a lookup that answers a missing entry with an unbound placeholder holder and a
+     * missing tag with an empty one, instead of failing.
+     */
+    private static HolderLookup.Provider lenient(HolderLookup.Provider real) {
+        return (HolderLookup.Provider) Proxy.newProxyInstance(
+            Mc.class.getClassLoader(), new Class<?>[] { HolderLookup.Provider.class },
+            (proxy, method, args) -> {
+                if (method.getName().equals("lookup") && args != null && args.length == 1
+                        && args[0] instanceof ResourceKey<?> registryKey) {
+                    var found = (Optional<?>) method.invoke(real, args);
+                    return Optional.of(lenientRegistry(registryKey, found.orElse(null)));
+                }
+                if (method.isDefault()) return InvocationHandler.invokeDefault(proxy, method, args);
+                return invoke(real, method, args);
+            });
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Object lenientRegistry(ResourceKey<?> registryKey, Object real) {
+        var holder = new Object[1];
+        holder[0] = Proxy.newProxyInstance(
+            Mc.class.getClassLoader(), new Class<?>[] { HolderLookup.RegistryLookup.class },
+            (proxy, method, args) -> {
+                var name = method.getName();
+                if (name.equals("get") && args != null && args.length == 1) {
+                    Optional<?> found = real == null ? Optional.empty() : (Optional<?>) invoke(real, method, args);
+                    if (found.isPresent()) return found;
+                    if (args[0] instanceof ResourceKey key) {
+                        return Optional.of(Holder.Reference.createStandAlone((HolderOwner) proxy, key));
+                    }
+                    if (args[0] instanceof TagKey tag) {
+                        return Optional.of(HolderSet.emptyNamed((HolderOwner) proxy, tag));
+                    }
+                    return found;
+                }
+                if (method.isDefault()) return InvocationHandler.invokeDefault(proxy, method, args);
+                if (real != null) return invoke(real, method, args);
+                return switch (name) {
+                    case "key" -> registryKey;
+                    case "registryLifecycle" -> Lifecycle.stable();
+                    case "listElements", "listTags", "listElementIds", "listTagIds" -> Stream.empty();
+                    case "hashCode" -> System.identityHashCode(proxy);
+                    case "equals" -> proxy == args[0];
+                    case "toString" -> "LenientLookup[" + registryKey + "]";
+                    default -> throw new UnsupportedOperationException(name + " on missing registry " + registryKey);
+                };
+            });
+        return holder[0];
+    }
+
+    private static Object invoke(Object target, Method method, Object[] args) throws Throwable {
+        try {
+            return method.invoke(target, args);
+        } catch (InvocationTargetException e) {
+            throw e.getCause();
         }
     }
 
