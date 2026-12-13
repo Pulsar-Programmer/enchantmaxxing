@@ -1,7 +1,6 @@
 package net.nosam08.enchantmaxxing.aom.actors;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -21,7 +20,6 @@ import net.nosam08.enchantmaxxing.Tuple;
 import net.nosam08.enchantmaxxing.aom.ds.OrderString;
 import net.nosam08.enchantmaxxing.aom.ds.SimEnchantment;
 import net.nosam08.enchantmaxxing.aom.ds.SimItem;
-import net.nosam08.enchantmaxxing.aom.ds.SimReport;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
@@ -112,145 +110,91 @@ public class AnvilOrdering {
     }
 
     /**
-     * Minimum-cost combine order via a memoized DP.
+     * Minimum-cost combine order, solved exactly with a subset DP instead of simulating every move.
      *
-     * Explores the same BASIC (apply an enchantment straight onto the item) and CHOOSE (merge two
-     * enchantments into a book first) options the old {@code n_set}/{@code parse_paths} brute force
-     * did, so it returns an identical optimum. The key realisation: the cost to finish a subproblem
-     * depends only on the object's work penalty and the *multiset of (pwp, cost)* still in the pool,
-     * never on which enchantments they are. So {@link #min_cost} memoizes that canonical state and
-     * collapses the many ways to reach it (combine A then B == B then A, etc.) into one.
-     *
-     * The order *string* depends on identifiers, so it can't share the memo. Once the costs are
-     * known, {@link #reconstruct} replays the optimal moves once on the real SimItem/SimEnchantment
-     * objects (which carry the identifiers) to build the nested string. Runs off-thread; see
-     * {@link #request}.
+     * Any combine order is the object plus a few books, where each book is a binary tree of
+     * enchantments fused on their own and then applied to the object. Under this cost model:
+     * <ul>
+     * <li>Applying the k-th book costs the object's k-th work penalty (o, 2o+1, ...) plus the book's
+     *     pwp and enchantment costs. So the total is "object penalties for m books" + "each book's own
+     *     cost", and the order the books go on never changes the total.</li>
+     * <li>Fusing two books costs both pwps plus the sacrifice's enchantment costs, so the lighter
+     *     half is always the sacrifice, and a book of height h has pwp 2^h - 1.</li>
+     * </ul>
+     * So {@code book[h][s]} is the cheapest way to fuse subset s into one book of height at most h
+     * (merge costs plus the book's pwp), and {@code part[m][s]} the cheapest split of s into m books.
+     * That is about n * 3^n steps on plain int arrays, and it returns the same optimum as the old
+     * move-by-move search. Runs off-thread; see {@link #request}.
      */
     public static Tuple<String, Integer> solve(SimItem o, ArrayList<SimEnchantment> e){
-        if(e.isEmpty()){
-            return new Tuple<String, Integer>("OBJ", 0);
-        }
-        HashMap<String, Integer> memo = new HashMap<>();
-        int cost = min_cost(o.pwp, pool_of(e), memo);
-        String order = reconstruct(o, e, memo);
-        return new Tuple<String, Integer>(order, cost);
-    }
+        int n = e.size();
+        if(n == 0) return new Tuple<>("OBJ", 0);
+        int full = (1 << n) - 1, INF = Integer.MAX_VALUE / 4;
 
-    /** Canonical pool representation: one {pwp, cost} pair per enchantment, identities dropped. */
-    private static ArrayList<int[]> pool_of(ArrayList<SimEnchantment> e){
-        var pool = new ArrayList<int[]>(e.size());
-        for(var x : e) pool.add(new int[]{x.pwp, x.cost});
-        return pool;
-    }
+        int[] sum = new int[full + 1]; // total enchantment cost of each subset
+        for(int s = 1; s <= full; s++) sum[s] = sum[s & (s - 1)] + e.get(Integer.numberOfTrailingZeros(s)).cost;
 
-    /** Memo key: object work-penalty plus the sorted multiset of (pwp, cost) — order-independent. */
-    private static String state_key(int o_pwp, ArrayList<int[]> pool){
-        var sorted = new ArrayList<>(pool);
-        sorted.sort((a, b) -> a[0] != b[0] ? a[0] - b[0] : a[1] - b[1]);
-        StringBuilder sb = new StringBuilder().append(o_pwp).append('|');
-        for(var p : sorted) sb.append(p[0]).append(',').append(p[1]).append(';');
-        return sb.toString();
-    }
-
-    private static ArrayList<int[]> without(ArrayList<int[]> pool, int... indices){
-        var copy = new ArrayList<int[]>(pool);
-        var sorted = indices.clone();
-        java.util.Arrays.sort(sorted);
-        for(int k = sorted.length - 1; k >= 0; k--) copy.remove(sorted[k]); // high-to-low: indices stay valid
-        return copy;
-    }
-
-    /** Minimum additional cost to combine the whole pool onto the object. Memoized by state. */
-    private static int min_cost(int o_pwp, ArrayList<int[]> pool, HashMap<String, Integer> memo){
-        if(pool.size() == 1){
-            int[] x = pool.get(0);
-            return o_pwp + x[0] + x[1]; // combine object with the last enchantment
-        }
-
-        String key = state_key(o_pwp, pool);
-        Integer cached = memo.get(key);
-        if(cached != null) return cached;
-
-        int best = Integer.MAX_VALUE;
-
-        // BASIC: combine each enchantment straight onto the object.
-        for(int i = 0; i < pool.size(); i++){
-            int[] x = pool.get(i);
-            int immediate = o_pwp + x[0] + x[1];
-            int total = immediate + min_cost(adv(o_pwp), without(pool, i), memo);
-            if(total < best) best = total;
-        }
-
-        // CHOOSE: merge a target i with a sacrifice j into a book, then continue.
-        for(int i = 0; i < pool.size(); i++){
-            for(int j = 0; j < pool.size(); j++){
-                if(i == j) continue;
-                int[] xi = pool.get(i), xj = pool.get(j);
-                int immediate = xi[0] + xj[0] + xj[1];
-                var next = without(pool, i, j);
-                next.add(new int[]{adv(Math.max(xi[0], xj[0])), xi[1] + xj[1]});
-                int total = immediate + min_cost(o_pwp, next, memo);
-                if(total < best) best = total;
-            }
-        }
-
-        memo.put(key, best);
-        return best;
-    }
-
-    /** Rebuilds the optimal nested order string by replaying the cost-optimal moves on real objects. */
-    private static String reconstruct(SimItem o, ArrayList<SimEnchantment> e, HashMap<String, Integer> memo){
-        if(e.size() == 1){
-            return SimReport.combine(o.clone(), e.get(0)).operation;
-        }
-
-        int target = min_cost(o.pwp, pool_of(e), memo);
-
-        // BASIC
-        for(int i = 0; i < e.size(); i++){
-            var x = e.get(i);
-            int immediate = o.pwp + x.pwp + x.cost;
-            var rest = new ArrayList<>(e);
-            rest.remove(i);
-            if(immediate + min_cost(adv(o.pwp), pool_of(rest), memo) == target){
-                var no = o.clone();
-                SimReport.combine(no, x); // advances the object's pwp + identifier
-                return reconstruct(no, rest, memo);
-            }
-        }
-
-        // CHOOSE
-        for(int i = 0; i < e.size(); i++){
-            for(int j = 0; j < e.size(); j++){
-                if(i == j) continue;
-                var xi = e.get(i);
-                var xj = e.get(j);
-                int immediate = xi.pwp + xj.pwp + xj.cost;
-                var rest = new ArrayList<>(e);
-                rest.remove(Math.max(i, j)); // remove the higher index first so the lower stays valid
-                rest.remove(Math.min(i, j));
-                rest.add(SimEnchantment.merged(xi, xj));
-                if(immediate + min_cost(o.pwp, pool_of(rest), memo) == target){
-                    return reconstruct(o.clone(), rest, memo);
+        // book[h][s]; split[h][s] is the target half used at height h, or 0 if it's the same book as at h-1.
+        int[][] book = new int[n][full + 1], split = new int[n][full + 1];
+        for(int h = 0; h < n; h++){
+            for(int s = 1; s <= full; s++){
+                if((s & (s - 1)) == 0) continue; // a single enchantment: nothing to fuse, pwp 0
+                if(h == 0){ book[0][s] = INF; continue; }
+                book[h][s] = book[h - 1][s];
+                if(h >= Integer.bitCount(s)) continue; // k enchantments can't make a book taller than k-1
+                int low = s & -s, rest = s ^ low;
+                for(int sub = rest; sub > 0; sub = (sub - 1) & rest){ // each unordered split {a, b} once
+                    int b = sub, a = s ^ b;
+                    int c = book[h - 1][a] + book[h - 1][b] + Math.min(sum[a], sum[b]) + (1 << h) - 1;
+                    if(c < book[h][s]){ book[h][s] = c; split[h][s] = sum[a] >= sum[b] ? a : b; }
                 }
             }
         }
 
-        return e.get(0).identifier; // unreachable: some move always matches the optimum
+        // part[m][s]: cheapest split of s into m books; pick[m][s] is the book holding s's lowest enchantment.
+        int[][] part = new int[n + 1][full + 1], pick = new int[n + 1][full + 1];
+        for(int s = 1; s <= full; s++) part[0][s] = INF;
+        for(int m = 1; m <= n; m++){
+            for(int s = 1; s <= full; s++){
+                part[m][s] = INF;
+                int low = s & -s, rest = s ^ low;
+                for(int sub = rest; ; sub = (sub - 1) & rest){
+                    int p = low | sub, c = book[n - 1][p] + part[m - 1][s ^ p];
+                    if(c < part[m][s]){ part[m][s] = c; pick[m][s] = p; }
+                    if(sub == 0) break;
+                }
+            }
+        }
+
+        // Fewest books wins ties. obj_cost is the object's work penalty summed over m applications.
+        int best = INF, books = 0;
+        for(int m = 1, obj = o.pwp, obj_cost = 0; m <= n; m++, obj = adv(obj)){
+            obj_cost += obj;
+            if(part[m][full] + obj_cost < best){ best = part[m][full] + obj_cost; books = m; }
+        }
+
+        var parts = new ArrayList<Integer>();
+        for(int m = books, s = full; m > 0; s ^= pick[m][s], m--) parts.add(pick[m][s]);
+        // Shortest books first: same cost here, and cheaper in-game, where the object takes the larger pwp.
+        parts.sort(java.util.Comparator.comparingInt(p -> height(p, n - 1, split)));
+        String order = "OBJ";
+        for(int p : parts) order = "(" + order + "," + book_order(p, n - 1, split, e) + ")";
+        return new Tuple<>(order, best + sum[full]);
     }
 
+    /** Actual height of the cheapest book on s whose height is at most h. */
+    private static int height(int s, int h, int[][] split){
+        while(h > 0 && split[h][s] == 0) h--;
+        return h;
+    }
 
-    
-
-
-
-
-
-
-    
-
-    
-
+    /** Writes the cheapest book on s (height at most h) as nested "(target,sacrifice)". */
+    private static String book_order(int s, int h, int[][] split, ArrayList<SimEnchantment> e){
+        h = height(s, h, split);
+        if(h == 0) return e.get(Integer.numberOfTrailingZeros(s)).identifier;
+        int a = split[h][s];
+        return "(" + book_order(a, h - 1, split, e) + "," + book_order(s ^ a, h - 1, split, e) + ")";
+    }
 
     /** Advances the PWP of an object. */
     public static Integer adv(Integer x){
