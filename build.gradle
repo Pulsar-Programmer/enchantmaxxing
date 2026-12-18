@@ -60,6 +60,32 @@ dependencies {
 
 	//Mod Menu
 	api "com.terraformersmc:modmenu:${project.mod_menu}"
+
+	// Tests (issue #107). fabric-loader-junit runs JUnit inside Fabric's Knot launcher, so the
+	// tests see the same Minecraft + mod classpath the game does.
+	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
+	testImplementation platform("org.junit:junit-bom:${project.junit_version}")
+	testImplementation "org.junit.jupiter:junit-jupiter"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+test {
+	useJUnitPlatform()
+	// Profiles/ProfileStore write to "config/ftt/..." relative to the working directory, so give the
+	// tests their own scratch folder instead of the project root.
+	workingDir = layout.buildDirectory.dir("test-run").get().asFile
+	doFirst { workingDir.mkdirs() }
+	// Release checks compare the build against the project files (changelog, gradle.properties).
+	systemProperty "ftt.projectDir", projectDir.absolutePath
+	systemProperty "ftt.modVersion", project.mod_version
+	systemProperty "ftt.minecraftVersion", project.minecraft_version
+	// Read this mod's own processed resources directly: on the test classpath "/fabric.mod.json"
+	// resolves to whichever mod jar comes first, not necessarily this one.
+	systemProperty "ftt.resourcesDir", sourceSets.main.output.resourcesDir.absolutePath
+	testLogging {
+		events "failed", "skipped"
+		exceptionFormat "full"
+	}
 }
 
 processResources {
