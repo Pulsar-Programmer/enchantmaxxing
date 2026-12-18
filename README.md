@@ -39,6 +39,30 @@ FTT runs the math so you do not have to. Press Y and it hands you the cheapest o
 
 The solver thinks on its own thread, so even a monster build never stalls your game. You will see a quiet "Calculating..." while it works, then the answer drops in the moment it is ready. It remembers what it solved, so you only pay for the thinking once.
 
+# Enchantment Viewer
+
+Ever wondered what an enchantment actually does, or which mod snuck it in? The Enchantment Viewer is a little encyclopedia of every enchantment your world knows about, vanilla and modded alike.
+
+It has no key out of the box, so bind "Open Enchantment Viewer" in Controls first. Press it anywhere in a world and you get a grid of every enchantment, grouped by the mod (or data pack) that adds it, Minecraft first. Click any tile to open its page.
+
+Hover an enchanted book (or any item carrying just one enchantment) when you press the key, and the Viewer skips the grid and jumps straight to that enchantment. Already in the X menu? Right-click an enchantment's name for its details, then press Back and your picks are right where you left them. The X menu also has an Enchantments button at the bottom that opens the whole grid.
+
+Each page shows the enchantment's sprite, its description, its id and the mod it comes from, its max level, its anvil weight and costs, what it is incompatible with, and which items it can go on.
+
+## Enchantment sprites and resource packs
+
+![The built-in enchantment sprites](docs/enchantment-sprites.png)
+
+Every enchantment gets its own 16x16 sprite, and they are all ordinary GUI sprites, so any resource pack can swap them. Put a PNG at:
+
+```
+assets/enchantify/textures/gui/sprites/enchantment/<namespace>/<path>.png
+```
+
+where `<namespace>:<path>` is the enchantment's id. Sharpness (`minecraft:sharpness`) lives at `assets/enchantify/textures/gui/sprites/enchantment/minecraft/sharpness.png`.
+
+Modded and data-pack enchantments work the same way: an enchantment `mymod:frostbite` reads `.../enchantment/mymod/frostbite.png`. Anything without a sprite of its own falls back to `enchantment/curse.png` if it is a curse and `enchantment/unknown.png` otherwise, and you can override those two as well. Want it to shimmer? Drop a `.png.mcmeta` next to the PNG and it animates like any other GUI sprite.
+
 # Particularities
 
 To open the maxing menu, you can press X while:
@@ -50,6 +74,8 @@ Autofusing is a special mechanism to make the UI of the Enchantment Modification
 Toggle UI is a different implementation of the selecting of Enchantments during the Enchantment Modification Menu.
 
 You can press Y to open a menu of current tasks that are assigned. You can click the circle next to a task to see the graph of which order it should combine in, or you can also see it inlay. You can also assign a button to open the enchantmax graph of something naturally.
+
+You can also assign a key to open the Enchantment Viewer (unbound by default). Press it over an enchanted book to see that enchantment's page, or anywhere else to browse them all.
 
 # Config
 

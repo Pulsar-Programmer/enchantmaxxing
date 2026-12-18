@@ -1,7 +1,6 @@
 {
     "title.enchantify.config": "FTT Configuration",
     "key.category.enchantify.main": "FTT Configuration",
-
     "category.enchantify.general": "General",
     "option.enchantify.defaultX": "Max Out Items by Default",
     "option.enchantify.defaultX.tooltip": "Skips the `X` button press required to start maxing out an item.",
@@ -9,7 +8,6 @@
     "option.enchantify.hoverColor.tooltip": "The color of needed enchantments that appear under the item.",
     "option.enchantify.is_static": "Static Enchantmax Notes",
     "option.enchantify.is_static.tooltip": "Determines whether to enchantmax enchantments that are already applied.",
-
     "category.enchantify.menu": "Menu",
     "option.enchantify.do_autofuse": "Do Afterfuse in Menu",
     "option.enchantify.do_autofuse.tooltip": "Determines whether to perform the Afterfuse Enchantment Modification Menu enhancement.",
@@ -25,19 +23,47 @@
     "option.enchantify.bottom": "BOTTOM",
     "option.enchantify.off": "OFF",
     "option.enchantify.random": "RANDOM",
-
     "category.enchantify.anvil": "Anvil Prioritization",
     "option.enchantify.do_anvil_notes": "Anvil Prioritization Notes",
     "option.enchantify.do_anvil_notes.tooltip": "Determines whether to do anvil prioritization notes.",
     "option.enchantify.next_fuse_color": "Next Fuse Color",
     "option.enchantify.next_fuse_color.tooltip": "The color of anvil prioritization notes.",
-    
-
     "key.enchantify.opengui": "Open Enchantmaxxing Modification Menu",
     "key.enchantify.ordering": "Open Anvil Ordering Menu",
     "key.enchantify.graph": "Open Order Graph for Hovered Item",
-
+    "key.enchantify.viewer": "Open Enchantment Viewer",
     "option.enchantify.enchantmax.back": "Back",
     "option.enchantify.enchantmax.apply": "Apply",
-    "enchantment.level.0": "Ø"
+    "enchantment.level.0": "Ø",
+    "enchantify.viewer.title": "Enchantment Viewer",
+    "enchantify.viewer.heading": "Enchantments",
+    "enchantify.viewer.count": "in this world",
+    "enchantify.viewer.no_world": "Join a world to browse its enchantments.",
+    "enchantify.viewer.button": "Enchantments",
+    "enchantify.info.right_click_hint": "Right-click for details",
+    "enchantify.info.data_pack": "data pack",
+    "enchantify.info.stats": "Stats",
+    "enchantify.info.table_costs": "Enchanting Table Cost per Level",
+    "enchantify.info.incompatible": "Incompatible With",
+    "enchantify.info.applies_to": "Applies To",
+    "enchantify.info.max_level": "Max level",
+    "enchantify.info.weight": "Rarity weight",
+    "enchantify.info.anvil_cost": "Anvil cost per level",
+    "enchantify.info.book": "book",
+    "enchantify.info.item": "item",
+    "enchantify.info.max_book_cost": "Max-level book cost",
+    "enchantify.info.slots": "Slots",
+    "enchantify.info.primary_items": "Enchanting table items",
+    "enchantify.info.none": "None",
+    "enchantify.info.view": "View",
+    "enchantify.info.more": "more",
+    "enchantify.info.rarity.common": "Common",
+    "enchantify.info.rarity.uncommon": "Uncommon",
+    "enchantify.info.rarity.rare": "Rare",
+    "enchantify.info.rarity.very_rare": "Very Rare",
+    "enchantify.info.flag.curse": "Curse",
+    "enchantify.info.flag.treasure": "Treasure",
+    "enchantify.info.flag.table": "Enchanting Table",
+    "enchantify.info.flag.tradeable": "Tradeable",
+    "enchantify.info.flag.loot": "Found in Loot"
 }
