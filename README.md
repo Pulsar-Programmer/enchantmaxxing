@@ -31,6 +31,16 @@ Hover an item you have configured and the enchantments it still needs glow orang
 
 The list is alive. Apply an enchantment at the anvil and it crosses itself off; the orange shrinks every time you do real work. Grind the item back down and the whole task lets go with it. You never have to remember where you left off. The item remembers for you.
 
+# Item Notes
+
+Leave yourself a reminder on any item. Hold it in your main hand and type `/itemnote set <text>` in chat, and the note shows in the item's tooltip, under its enchantments. Type `\n` inside the text to start a new line; long notes wrap on their own.
+
+- `/itemnote` shows the note on the item you are holding.
+- `/itemnote set <text>` adds or replaces it (up to 256 characters).
+- `/itemnote clear` removes it.
+
+Pick the note's color with **Item Note Color** in the config. Notes stay on your side only: they are saved per world and per server next to your profiles, nothing about the item changes, and other players never see them. A note follows its item through the anvil, the enchanting table and the grindstone, and wear doesn't affect it. Two items that are exactly alike (same enchantments, name and work penalty) share one note.
+
 # Cheapest Anvil Order
 
 Anvils keep score. Every combine raises the prior work penalty, and a clumsy order makes the levels balloon, sometimes all the way to "Too Expensive!" before the build is even done.
@@ -62,6 +72,7 @@ Everything this mod remembers lives under `config`, in plain readable files you 
 - `config/enchantify.json5` is the config itself; every option from `EnchantifyConfig.java`.
 - `config/ftt/profiles/{profile_name}.json` is one file per green Profile you make. The name you type becomes the file name.
 - `config/ftt/sp/<world>/profiles.json` and `config/ftt/mp/<server>/profiles.json` hold the live maxxing jobs you have started, kept per world and per server so a singleplayer save and a multiplayer server never step on each other.
+- `config/ftt/sp/<world>/notes.json` and `config/ftt/mp/<server>/notes.json` hold your `/itemnote` notes, kept per world and per server the same way.
 - The White **Default** Profiles ride along inside the mod at `assets/enchantmaxxing/defaults.json`.
 
 # Version Nomenclature
