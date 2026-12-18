@@ -39,6 +39,18 @@ FTT runs the math so you do not have to. Press Y and it hands you the cheapest o
 
 The solver thinks on its own thread, so even a monster build never stalls your game. You will see a quiet "Calculating..." while it works, then the answer drops in the moment it is ready. It remembers what it solved, so you only pay for the thinking once.
 
+# The Checklist
+
+Every build you plan is a shopping list of books. Press P and FTT lays out that list for all your active tasks at once: one line per enchantment, with the gear that is waiting on it.
+
+It ticks itself off. Books in your inventory count straight away. Open a chest, barrel, shulker box or anvil and any books inside are remembered. Open a villager's trades and whatever they sell is remembered too. A book at a lower level than you need shows as half done, so you know what is still worth combining.
+
+What is left is sorted for the enchanting table. The enchantments the table can roll come first, the ones most of your gear is waiting on lead, and the very top one wears a gold star: that is the one to go for next. Treasure enchantments like Mending sit below, marked for villagers or loot.
+
+You stay in charge. Left-click a line to tick it yourself, right-click to say a villager sells it, and click again to undo. The arrow keys, Space, V and H do the same from the keyboard, and Hide done tidies away what is covered. Apply a book at the anvil and it is used up; finish a task and its lines drop off on their own. The hover guide marks a covered enchantment with a green check, and the Y menu has a link straight to the checklist.
+
+Your ticks and the books FTT has seen are saved per world, in `checklist.json` beside `profiles.json`.
+
 # Particularities
 
 To open the maxing menu, you can press X while:
@@ -62,6 +74,7 @@ Everything this mod remembers lives under `config`, in plain readable files you 
 - `config/enchantify.json5` is the config itself; every option from `EnchantifyConfig.java`.
 - `config/ftt/profiles/{profile_name}.json` is one file per green Profile you make. The name you type becomes the file name.
 - `config/ftt/sp/<world>/profiles.json` and `config/ftt/mp/<server>/profiles.json` hold the live maxxing jobs you have started, kept per world and per server so a singleplayer save and a multiplayer server never step on each other.
+- `checklist.json` in the same folder holds the Checklist's ticks and the books it has seen there.
 - The White **Default** Profiles ride along inside the mod at `assets/enchantmaxxing/defaults.json`.
 
 # Version Nomenclature
