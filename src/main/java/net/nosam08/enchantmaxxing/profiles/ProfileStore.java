@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -112,31 +112,28 @@ public class ProfileStore {
         RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, lookup);
         JsonArray tasks = new JsonArray();
 
-        for (Map.Entry<ItemStackKey, EnchantmaxProfile> entry : Enchantips.ACTIVE_TASKS.entrySet()) {
-            ItemStack stack = entry.getKey().inner();
-            if (stack == null || stack.isEmpty()) continue;
+        // Every build is written as its own task, so identical items each keep theirs (issue 88).
+        Enchantips.for_each_build((key, build) -> {
+            ItemStack stack = key.inner();
+            if (stack == null || stack.isEmpty()) return;
 
             JsonObject task = new JsonObject();
             task.add("item", ItemStack.CODEC.encodeStart(ops, stack).getOrThrow());
+            task.add("profile", encode_enchantments(build.profile));
 
-            JsonArray profile = new JsonArray();
-            for (EnchantmentInstance ple : entry.getValue().profile) {
-                JsonObject p = new JsonObject();
-                p.addProperty("id", ple.enchantment().getRegisteredName());
-                p.addProperty("level", ple.level());
-                profile.add(p);
-            }
-            task.add("profile", profile);
+            // The full build, so it can later be moved onto another identical item.
+            if (!build.target.isEmpty()) task.add("target", encode_enchantments(build.target));
+            if (build.group != null) task.addProperty("group", build.group);
 
             // Persist the solved combine order so it isn't recomputed (an expensive DP) next launch.
-            var solved = net.nosam08.enchantmaxxing.aom.actors.AnvilOrdering.peek(entry.getKey(), entry.getValue());
+            var solved = net.nosam08.enchantmaxxing.aom.actors.AnvilOrdering.peek(key, build);
             if (solved != null) {
                 task.addProperty("order", solved.getA());
                 task.addProperty("cost", solved.getB());
             }
 
             tasks.add(task);
-        }
+        });
 
         JsonObject root = new JsonObject();
         root.add("tasks", tasks);
@@ -145,6 +142,34 @@ public class ProfileStore {
         final Path dir = current_dir;
         final byte[] bytes = GSON.toJson(root).getBytes(StandardCharsets.UTF_8);
         IO.execute(() -> write(dir, bytes));
+    }
+
+    /** Writes enchantments as an array of {@code {id, level}} objects. */
+    private static JsonArray encode_enchantments(Iterable<EnchantmentInstance> enchants) {
+        JsonArray array = new JsonArray();
+        for (EnchantmentInstance ple : enchants) {
+            JsonObject p = new JsonObject();
+            p.addProperty("id", ple.enchantment().getRegisteredName());
+            p.addProperty("level", ple.level());
+            array.add(p);
+        }
+        return array;
+    }
+
+    /** Reads an array written by {@link #encode_enchantments} into {@code into}, skipping
+     * enchantments this world doesn't know. */
+    private static void decode_enchantments(JsonArray array, HolderLookup.RegistryLookup<Enchantment> enchantments,
+                                            List<EnchantmentInstance> into) {
+        for (JsonElement pe : array) {
+            JsonObject p = pe.getAsJsonObject();
+            Identifier id = Identifier.tryParse(p.get("id").getAsString());
+            if (id == null) continue;
+            int level = p.get("level").getAsInt();
+
+            Optional<Holder.Reference<Enchantment>> ref =
+                enchantments.get(ResourceKey.create(Registries.ENCHANTMENT, id));
+            ref.ifPresent(reference -> into.add(new EnchantmentInstance(reference, level)));
+        }
     }
 
     private static void write(Path dir, byte[] bytes) {
@@ -179,20 +204,21 @@ public class ProfileStore {
                 ItemStack stack = ItemStack.CODEC.parse(ops, task.get("item")).getOrThrow();
                 EnchantmaxProfile profile = new EnchantmaxProfile();
 
-                for (JsonElement pe : task.getAsJsonArray("profile")) {
-                    JsonObject p = pe.getAsJsonObject();
-                    Identifier id = Identifier.tryParse(p.get("id").getAsString());
-                    if (id == null) continue;
-                    int level = p.get("level").getAsInt();
+                decode_enchantments(task.getAsJsonArray("profile"), enchantments, profile.profile);
 
-                    Optional<Holder.Reference<Enchantment>> ref =
-                        enchantments.get(ResourceKey.create(Registries.ENCHANTMENT, id));
-                    ref.ifPresent(reference -> profile.profile.add(new EnchantmentInstance(reference, level)));
+                // Optional: saves that predate full builds have no "target"; fall back to what is left.
+                if (task.has("target")) {
+                    decode_enchantments(task.getAsJsonArray("target"), enchantments, profile.target);
+                }
+                profile.remember_target();
+                if (task.has("group") && !task.get("group").isJsonNull()) {
+                    profile.group = task.get("group").getAsString();
                 }
 
                 if (!profile.profile.isEmpty()) {
                     ItemStackKey key = new ItemStackKey(stack);
-                    Enchantips.ACTIVE_TASKS.put(key, profile);
+                    // Several saved tasks may share an item; keep them all.
+                    Enchantips.put_build(key, profile);
 
                     // Restore the previously-solved order so the menu doesn't recompute it.
                     if (task.has("order") && task.has("cost")) {

@@ -69,13 +69,13 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         }
     }
 
-    /** Count of active tasks whose order isn't cached yet (still being computed in the background). */
+    /** Count of active builds whose order isn't cached yet (still being computed in the background). */
     private int still_loading() {
-        int n = 0;
-        for (var entry : Enchantips.ACTIVE_TASKS.entrySet()) {
-            if (AnvilOrdering.cached(entry.getKey(), entry.getValue()) == null) n++;
-        }
-        return n;
+        int[] n = {0};
+        Enchantips.for_each_build((ItemStackKey k, EnchantmaxProfile v) -> {
+            if (AnvilOrdering.cached(k, v) == null) n[0]++;
+        });
+        return n[0];
     }
 
     /** Starts the creation of the menu. */
@@ -120,15 +120,16 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         );
     }
 
-    /** Creates the tasks for the main display of the menu. Orders are computed off-thread; tasks
-     * whose order isn't ready yet show a "Calculating…" row until the next tick refreshes them. */
+    /** Creates the tasks for the main display of the menu, one row per build (identical items can
+     * each hold one). Orders are computed off-thread; tasks whose order isn't ready yet show a
+     * "Calculating…" row until the next tick refreshes them. */
     public ArrayList<UIComponent> tasks(){
         ArrayList<UIComponent> active_tasks = new ArrayList<>();
         loading_count = 0;
-        Enchantips.ACTIVE_TASKS.forEach((ItemStackKey k, EnchantmaxProfile v) -> {
+        Enchantips.for_each_build((ItemStackKey k, EnchantmaxProfile v) -> {
             var ordering = AnvilOrdering.request(k, v);
             if (ordering != null) {
-                active_tasks.add(task(k, ordering));
+                active_tasks.add(task(k, v, ordering));
             } else {
                 loading_count++;
                 active_tasks.add(loading_task(k));
@@ -152,9 +153,9 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
             .margins(Insets.vertical(2));
     }
 
-    public UIComponent task(ItemStackKey k, OrderString order){
+    public UIComponent task(ItemStackKey k, EnchantmaxProfile build, OrderString order){
 
-        var x_button = x_button(k, minecraft);
+        var x_button = x_button(k, build, minecraft);
 
         var graph_button = graph_button(order, minecraft);
 
@@ -177,8 +178,8 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         .horizontalAlignment(HorizontalAlignment.CENTER);
     }
 
-    ///Creates the button that can delete the task.
-    public static UIComponent x_button(ItemStackKey k, Minecraft minecraft){
+    ///Creates the button that can delete the task (just this build, not others on the same item).
+    public static UIComponent x_button(ItemStackKey k, EnchantmaxProfile build, Minecraft minecraft){
         LabelComponent label = UIComponents.label(Component.literal("✕"));
         label.color(Color.ofArgb(0xFFFFFFFF)); // White
         label.shadow(true);
@@ -196,7 +197,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         label.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
             var key = k;
             if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) { // Left click
-                Enchantips.ACTIVE_TASKS.remove(key);
+                Enchantips.remove_build(key, build);
                 net.nosam08.enchantmaxxing.profiles.ProfileStore.save();
                 minecraft.gui.setScreen(null);
                 minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 1.0F);
