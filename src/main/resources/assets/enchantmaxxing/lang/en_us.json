@@ -39,5 +39,6 @@
 
     "option.enchantify.enchantmax.back": "Back",
     "option.enchantify.enchantmax.apply": "Apply",
-    "enchantment.level.0": "Ø"
+    "enchantment.level.0": "Ø",
+    "tooltip.enchantify.build_of": "Build %s of %s"
 }

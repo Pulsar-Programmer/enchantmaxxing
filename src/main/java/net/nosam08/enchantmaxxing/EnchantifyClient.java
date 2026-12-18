@@ -118,9 +118,9 @@ public class EnchantifyClient implements ClientModInitializer {
         ItemTooltipCallback.EVENT.register((stack, _context, _type, lines) -> {
             // Runs for every tooltip every frame; skip copying the stack into a key when there are no tasks.
             if(Enchantips.ACTIVE_TASKS.isEmpty()) return;
-            var profile = Enchantips.ACTIVE_TASKS.get(new ItemStackKey(stack));
-            if(profile != null){
-                Enchantips.generate_tooltips(lines, profile, stack);
+            var builds = Enchantips.builds(stack);
+            if(!builds.isEmpty()){
+                Enchantips.generate_all_tooltips(lines, builds, stack);
             }
         });
 
@@ -142,17 +142,18 @@ public class EnchantifyClient implements ClientModInitializer {
         client.gui.setScreen(AnvilMenu.start());
     }
 
-    /** Opens the order graph for the hovered item, if it has an active task. */
+    /** Opens the order graph for the hovered item's first (oldest) build, if it has one. */
     public static void on_graph_open(Minecraft client){
         var item = detect_hovered_item(client);
         if(item.isEmpty()){
             return;
         }
         var key = new ItemStackKey(item);
-        var profile = Enchantips.ACTIVE_TASKS.get(key);
-        if(profile == null){
+        var builds = Enchantips.builds(key);
+        if(builds.isEmpty()){
             return;
         }
+        var profile = builds.get(0);
         var order = net.nosam08.enchantmaxxing.aom.actors.AnvilOrdering.request(key, profile);
         if(order == null){
             // Still computing on the background thread — tell the player and bail; the result is

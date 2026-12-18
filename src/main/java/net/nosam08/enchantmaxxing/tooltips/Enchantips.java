@@ -3,7 +3,10 @@ package net.nosam08.enchantmaxxing.tooltips;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.UUID;
+import java.util.function.BiConsumer;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -12,18 +15,123 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.network.chat.Component;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
+import net.nosam08.enchantmaxxing.Tuple;
 import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 
 /** Manager and creator of the Enchantment Tooltips. */
 public class Enchantips {
-    public static HashMap<ItemStackKey, EnchantmaxProfile> ACTIVE_TASKS = new HashMap<>(); //maybe move to Client mod init?
-    
-    /** Starts the tooltips calculation based on the selected enchantments and their chosen levels. */
+    /**
+     * Every active build, by the item it belongs to. A key can hold more than one build: two
+     * items that are exactly alike (same type, enchantments, work penalty and name) share a key,
+     * and each can carry its own build (issue 88). There is no way, or need, to tell such items
+     * apart while they stay identical; the builds split onto separate keys the moment an
+     * enchantment lands on one of them (see {@link #shift_active_task}).
+     */
+    public static HashMap<ItemStackKey, ArrayList<EnchantmaxProfile>> ACTIVE_TASKS = new HashMap<>(); //maybe move to Client mod init?
+
+    /** The builds on this item's key, oldest first. Empty (never null) when there are none. */
+    public static List<EnchantmaxProfile> builds(ItemStackKey key){
+        var list = ACTIVE_TASKS.get(key);
+        return list == null ? List.of() : list;
+    }
+
+    /** The builds on this item, oldest first. Empty (never null) when there are none. */
+    public static List<EnchantmaxProfile> builds(ItemStack item){
+        return builds(new ItemStackKey(item));
+    }
+
+    /** The oldest build on this item, or null. */
+    public static EnchantmaxProfile first_build(ItemStack item){
+        var list = builds(item);
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+    /** Calls {@code action} once per build, with its key. Builds on one key come oldest first. */
+    public static void for_each_build(BiConsumer<ItemStackKey, EnchantmaxProfile> action){
+        for (var entry : ACTIVE_TASKS.entrySet()) {
+            for (var build : entry.getValue()) {
+                action.accept(entry.getKey(), build);
+            }
+        }
+    }
+
+    /** Adds a build to a key without any checks (used by loading and by moves between keys). */
+    public static void put_build(ItemStackKey key, EnchantmaxProfile build){
+        ACTIVE_TASKS.computeIfAbsent(key, k -> new ArrayList<>()).add(build);
+    }
+
+    /** Removes this exact build (by identity) from its key. Returns whether it was there. */
+    public static boolean remove_build(ItemStackKey key, EnchantmaxProfile build){
+        var list = ACTIVE_TASKS.get(key);
+        if (list == null) return false;
+        boolean removed = list.removeIf(b -> b == build);
+        if (list.isEmpty()) ACTIVE_TASKS.remove(key);
+        return removed;
+    }
+
+    /**
+     * Starts the tooltips calculation based on the selected enchantments and their chosen levels.
+     *
+     * <p>If identical items already carry builds, the new one is added beside them only while
+     * there are more identical items in reach (your inventory and the open container) than builds.
+     * Otherwise it replaces the newest build, which is what pressing X on a single item has always
+     * done. A build equal to one already there is not added twice.
+     */
     public static void start_tooltips(ItemStack item, EnchantmaxProfile selected_enchantments){
+        selected_enchantments.remember_target();
         var key = new ItemStackKey(item);
-        ACTIVE_TASKS.put(key, selected_enchantments);
+        var list = ACTIVE_TASKS.computeIfAbsent(key, k -> new ArrayList<>());
+
+        for (var existing : list) {
+            if (same_build(existing, selected_enchantments)) {
+                net.nosam08.enchantmaxxing.profiles.ProfileStore.save();
+                return;
+            }
+        }
+
+        if (list.isEmpty()) {
+            list.add(selected_enchantments);
+        } else if (list.size() < identical_items_in_reach(key)) {
+            String group = list.get(0).group != null ? list.get(0).group : UUID.randomUUID().toString();
+            for (var existing : list) existing.group = group;
+            selected_enchantments.group = group;
+            list.add(selected_enchantments);
+        } else {
+            var replaced = list.remove(list.size() - 1);
+            selected_enchantments.group = replaced.group;
+            list.add(selected_enchantments);
+        }
         net.nosam08.enchantmaxxing.profiles.ProfileStore.save();
+    }
+
+    /** Counts items identical to {@code key} that the player can reach right now: every slot of
+     * the open menu (which includes their inventory) plus the stack on the cursor. At least 1. */
+    public static int identical_items_in_reach(ItemStackKey key){
+        var client = Minecraft.getInstance(); // null outside the game, e.g. in unit tests
+        var player = client == null ? null : client.player;
+        if (player == null) return 1;
+        int count = 0;
+        var menu = player.containerMenu;
+        for (var slot : menu.slots) {
+            var stack = slot.getItem();
+            if (!stack.isEmpty() && key.equals(new ItemStackKey(stack))) count += stack.getCount();
+        }
+        var carried = menu.getCarried();
+        if (!carried.isEmpty() && key.equals(new ItemStackKey(carried))) count += carried.getCount();
+        return Math.max(1, count);
+    }
+
+    /** Whether two builds aim at the same enchantments and levels. */
+    public static boolean same_build(EnchantmaxProfile a, EnchantmaxProfile b){
+        return signature(a.target()).equals(signature(b.target()));
+    }
+
+    private static String signature(List<EnchantmentInstance> list){
+        return list.stream()
+            .map(e -> e.enchantment().getRegisteredName() + "=" + e.level())
+            .sorted()
+            .reduce("", (x, y) -> x + "," + y);
     }
 
     /** Generates the tooltips on the physical item. */
@@ -35,6 +143,21 @@ public class Enchantips {
         }
     }
 
+    /** Generates the tooltips for every build on the item. With one build this is exactly
+     * {@link #generate_tooltips}; with several, each build's list gets a "Build 1 of 2" line. */
+    public static void generate_all_tooltips(List<Component> lines, List<EnchantmaxProfile> builds, ItemStack stack){
+        if (builds.size() == 1) {
+            generate_tooltips(lines, builds.get(0), stack);
+            return;
+        }
+        // Every line goes in at the same index, so later inserts land above earlier ones. Walk the
+        // builds backwards and put each header in after its list, so Build 1 ends up on top.
+        for (int i = builds.size() - 1; i >= 0; i--) {
+            generate_tooltips(lines, builds.get(i), stack);
+            lines.add(enchantment_line_idx(stack), Component.translatable(
+                "tooltip.enchantify.build_of", i + 1, builds.size()).withColor(0xAAAAAA));
+        }
+    }
     public static int enchantment_line_idx(ItemStack stack){
         int enchantmentCount = 0;
         boolean is_book = stack.getItem() == Items.ENCHANTED_BOOK || stack.getItem() == Items.BOOK;
@@ -76,13 +199,42 @@ public class Enchantips {
         return added;
     }
 
-    /** Shifts the active task by removing what was combined with it. */
+    /**
+     * Shifts the active task by removing what was combined with it.
+     *
+     * <p>When the item's key holds several builds (identical items, issue 88), the build that
+     * wants what was just applied moves with the item; the others stay on the item's old key,
+     * which still matches the untouched copies. If none of them clearly wants it (say every build
+     * starts with Unbreaking III), the oldest moves. That guess can be wrong, so if a later step
+     * puts on an enchantment that clashes with the build the item got, and a build from the same
+     * group sitting on another item would take it, the two builds trade items (see
+     * {@link #find_swap}).
+     */
     public static void shift_active_task(ItemStack item, ArrayList<EnchantmentInstance> enchantments, ItemStack result){
         var key = new ItemStackKey(item);
-        var task = ACTIVE_TASKS.remove(key);
-        // key.read(); System.out.println("Old key!");
-        // if(task == null) System.out.println("When shifting tasks, ORIGINAL is null!");
-        if(task == null) return;
+        var list = ACTIVE_TASKS.get(key);
+        if(list == null || list.isEmpty()) return;
+
+        var task = list.get(pick_build(list, enchantments));
+        remove_build(key, task);
+
+        if(clashes(task, enchantments)){
+            var swap = find_swap(task, result);
+            if(swap != null){
+                var other_key = swap.getA();
+                var other = swap.getB();
+                remove_build(other_key, other);
+                // The build this item was carrying goes over to the other item...
+                task.profile = still_needed(task.target(), other_key.inner());
+                if(!task.profile.isEmpty()) put_build(other_key, task);
+                // ...and the other item's build comes here, minus what this item already has.
+                other.profile = still_needed(other.target(), result);
+                if(!other.profile.isEmpty()) put_build(new ItemStackKey(result), other);
+                net.nosam08.enchantmaxxing.profiles.ProfileStore.save();
+                return;
+            }
+        }
+
         for (EnchantmentInstance entry : enchantments) {
             task.profile.removeIf((EnchantmentInstance profile_entry) -> {
                 if(!entry.enchantment().getRegisteredName().equals(profile_entry.enchantment().getRegisteredName())) return false;
@@ -93,31 +245,101 @@ public class Enchantips {
                 return false;
             });
         }
-        // task.profile.forEach((var x) -> System.out.println("current task:" + x.enchantment.getRegisteredName() + " " + x.level)); //need to consider WP for Keys
-        // item.enchant(enchantment.enchantment, enchantment.level);
         if(task.profile.isEmpty()){ //task hit zero: drop it instead of re-adding
             net.nosam08.enchantmaxxing.profiles.ProfileStore.save();
             return;
         }
-        var new_key = new ItemStackKey(result);
-        // new_key.read(); System.out.println("New key!");
-        ACTIVE_TASKS.put(new_key, task);
+        put_build(new ItemStackKey(result), task);
         net.nosam08.enchantmaxxing.profiles.ProfileStore.save();
+    }
+
+    /** Picks which of several builds on one key should follow the item that was just enchanted:
+     * the one that wants the most of what was applied, never one it clashes with if another fits.
+     * Ties go to the oldest build. */
+    public static int pick_build(List<EnchantmaxProfile> builds, List<EnchantmentInstance> added){
+        int best = 0;
+        int best_score = Integer.MIN_VALUE;
+        for (int i = 0; i < builds.size(); i++) {
+            var build = builds.get(i);
+            int score = clashes(build, added) ? -1000 : 0;
+            for (var applied : added) {
+                for (var wanted : build.profile) {
+                    if (same_enchantment(applied, wanted)) { score++; break; }
+                }
+            }
+            if (score > best_score) { best = i; best_score = score; }
+        }
+        return best;
+    }
+
+    /** Whether any of {@code enchantments} can't sit on an item next to this build's goals
+     * (Sharpness against a Smite build, Riptide against Loyalty and so on). */
+    public static boolean clashes(EnchantmaxProfile build, List<EnchantmentInstance> enchantments){
+        for (var e : enchantments) {
+            for (var goal : build.target()) {
+                if (same_enchantment(e, goal)) continue;
+                if (!Enchantment.areCompatible(e.enchantment(), goal.enchantment())) return true;
+            }
+        }
+        return false;
+    }
+
+    /** Looks for a build from {@code build}'s group, on another item, to trade places with: that
+     * build has to sit fine on {@code result}, and {@code build} has to sit fine on its item.
+     * Returns the other build with its key, or null. */
+    public static Tuple<ItemStackKey, EnchantmaxProfile> find_swap(EnchantmaxProfile build, ItemStack result){
+        if (build.group == null) return null;
+        var result_enchants = enchantments_of(result);
+        for (var entry : ACTIVE_TASKS.entrySet()) {
+            var other_item = enchantments_of(entry.getKey().inner());
+            for (var other : entry.getValue()) {
+                if (other == build || !build.group.equals(other.group)) continue;
+                if (clashes(other, result_enchants)) continue;
+                if (clashes(build, other_item)) continue;
+                return new Tuple<>(entry.getKey(), other);
+            }
+        }
+        return null;
+    }
+
+    /** The goals of {@code target} that {@code stack} doesn't meet yet. */
+    public static ArrayList<EnchantmentInstance> still_needed(List<EnchantmentInstance> target, ItemStack stack){
+        var have = enchantments_of(stack);
+        ArrayList<EnchantmentInstance> left = new ArrayList<>();
+        for (var goal : target) {
+            boolean met = false;
+            for (var h : have) {
+                if (same_enchantment(h, goal) && h.level() >= goal.level()) { met = true; break; }
+            }
+            if (!met) left.add(goal);
+        }
+        return left;
+    }
+
+    /** The stack's enchantments (stored ones for books) as a list. */
+    public static ArrayList<EnchantmentInstance> enchantments_of(ItemStack stack){
+        var data = effective_enchantments(stack);
+        ArrayList<EnchantmentInstance> list = new ArrayList<>();
+        for (var ench : data.keySet()) {
+            list.add(new EnchantmentInstance(ench, data.getLevel(ench)));
+        }
+        return list;
+    }
+
+    private static boolean same_enchantment(EnchantmentInstance a, EnchantmentInstance b){
+        return a.enchantment().getRegisteredName().equals(b.enchantment().getRegisteredName());
     }
 
     /** Grinding strips every (non-curse) enchantment off the item, so its active task no
-     * longer applies: drop the task entirely. */
+     * longer applies: drop it. With several builds on identical items, one is dropped (the
+     * oldest), since one item was ground. */
     public static void grindstone_task(ItemStack item){
         var key = new ItemStackKey(item);
-        if (ACTIVE_TASKS.remove(key) == null) return;
+        var list = ACTIVE_TASKS.get(key);
+        if (list == null || list.isEmpty()) return;
+        remove_build(key, list.get(0));
         net.nosam08.enchantmaxxing.profiles.ProfileStore.save();
     }
-
-
-
-
-
-
 
     /**
      * Returns a copy of the given ItemStack with all enchantments removed, but WP maintained.
