@@ -160,8 +160,10 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
 
         var cost = cost_label(order.cost).margins(Insets.horizontal(2));
 
+        var wp = wp_label(order.final_pwp()).margins(Insets.horizontal(2));
+
         var task = UIContainers.horizontalFlow(Sizing.content(), Sizing.content())
-        .children(Arrays.asList(graph_button, AnvilMenu.order(order), cost, x_button))
+        .children(Arrays.asList(graph_button, AnvilMenu.order(order), cost, wp, x_button))
         // .padding(Insets.both(0, 2))
         .verticalAlignment(VerticalAlignment.CENTER)
         .horizontalAlignment(HorizontalAlignment.CENTER)
@@ -254,6 +256,21 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         label.tooltip(Component.literal("Total Level Cost"));
 
         return label;
+    }
+    
+    ///Creates the label of the work penalty the item will have once the order is done.
+    public static UIComponent wp_label(int pwp){
+        LabelComponent label = UIComponents.label(Component.literal("WP: " + pwp));
+        label.color(Color.ofArgb(0xFFAAAAAA)); // gray, so it reads as secondary to the cost
+        label.shadow(true);
+        label.tooltip(Component.literal(wp_tooltip(pwp)));
+        return label;
+    }
+
+    /** Tooltip text explaining the work penalty number. */
+    public static String wp_tooltip(int pwp){
+        return "Work Penalty after this order: adds " + pwp + " level" + (pwp == 1 ? "" : "s")
+            + " to the item's next anvil use";
     }
     
     /** Builds the components based on the given order. */
