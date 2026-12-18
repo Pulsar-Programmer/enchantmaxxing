@@ -39,5 +39,11 @@
 
     "option.enchantify.enchantmax.back": "Back",
     "option.enchantify.enchantmax.apply": "Apply",
-    "enchantment.level.0": "Ø"
+    "enchantment.level.0": "Ø",
+
+    "command.enchantify.ftt.applied": "Applied %s to %s",
+    "command.enchantify.ftt.removed": "Removed %s from %s",
+    "command.enchantify.ftt.unknown": "Unknown enchantment: %s",
+    "command.enchantify.ftt.empty_hand": "Hold the item you want to enchant in your main hand",
+    "command.enchantify.ftt.not_creative": "/ftt only works in creative mode"
 }

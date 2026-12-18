@@ -39,6 +39,17 @@ FTT runs the math so you do not have to. Press Y and it hands you the cheapest o
 
 The solver thinks on its own thread, so even a monster build never stalls your game. You will see a quiet "Calculating..." while it works, then the answer drops in the moment it is ready. It remembers what it solved, so you only pay for the thinking once.
 
+# The /ftt Command
+
+Building gear in creative mode? Skip the anvil. Hold the item and type `/ftt mending 1`, and it lands on the item in your main hand.
+
+- `/ftt <enchantment>` applies the enchantment's highest level, so `/ftt sharpness` gives Sharpness V.
+- `/ftt <enchantment> <level>` sets exactly that level, up to 255. It replaces the level already on the item, so it can lower one too.
+- `/ftt <enchantment> 0` takes the enchantment off.
+- Hold a plain book and it becomes an enchanted book.
+
+Names tab-complete, modded enchantments included, and `minecraft:` is optional. Like everything else in creative, `/ftt` does not stop you from stacking enchantments that normally clash. It only works while you are in creative mode, and since it runs on your side it works on any world or server where you are.
+
 # Particularities
 
 To open the maxing menu, you can press X while:
