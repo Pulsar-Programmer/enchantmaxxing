@@ -99,7 +99,8 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
             .margins(Insets.horizontal(3)
         );
 
-        var scroller = UIContainers.verticalScroll(Sizing.content(), Sizing.fill(), 
+        // expand, not fill: the scroller takes the height left under the checklist header row.
+        var scroller = UIContainers.verticalScroll(Sizing.content(), Sizing.expand(), 
             flow
         )
         .scrollbarThiccness(4)
@@ -107,7 +108,29 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         .verticalAlignment(VerticalAlignment.CENTER)
         .horizontalAlignment(HorizontalAlignment.CENTER);
         
+        // Header row: a shortcut to the Enchantment Checklist (issue #106).
+        LabelComponent checklist = UIComponents.label(Component.literal("☑ Checklist (P)"));
+        checklist.color(Color.ofArgb(0xFFFFFFFF)); // White
+        checklist.shadow(true);
+        checklist.cursorStyle(CursorStyle.HAND);
+        checklist.tooltip(Component.literal("Open the Enchantment Checklist"));
+        checklist.mouseEnter().subscribe(() -> checklist.color(Color.ofArgb(0xFF40FF40))); // Green
+        checklist.mouseLeave().subscribe(() -> checklist.color(Color.ofArgb(0xFFFFFFFF))); // White
+        checklist.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
+            if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) { // Left click
+                minecraft.gui.setScreen(net.nosam08.enchantmaxxing.checklist.ChecklistMenu.open());
+                minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 1.0F);
+                return true;
+            }
+            return false;
+        });
+        var header = UIContainers.horizontalFlow(Sizing.fill(), Sizing.content())
+            .child(checklist)
+            .horizontalAlignment(HorizontalAlignment.RIGHT)
+            .margins(Insets.bottom(3));
+
         var padder = UIContainers.verticalFlow(Sizing.fill(85), Sizing.fill(85))
+            .child(header)
             .child(scroller)
             .padding(Insets.of(5))
             .surface(Surface.DARK_PANEL)
