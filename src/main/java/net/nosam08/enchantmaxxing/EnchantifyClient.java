@@ -28,6 +28,7 @@ import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
 import net.nosam08.enchantmaxxing.emm.ds.ArchetypesInsert;
 import net.nosam08.enchantmaxxing.mixins.HandledScreenAccessor;
+import net.nosam08.enchantmaxxing.notes.ItemNotes;
 import net.nosam08.enchantmaxxing.profiles.ProfileStore;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
@@ -133,6 +134,9 @@ public class EnchantifyClient implements ClientModInitializer {
         // Load this world's saved profiles once joined; flush them on disconnect.
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> ProfileStore.on_join(client));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ProfileStore.on_disconnect());
+
+        // /itemnote and the notes it shows in tooltips. After ProfileStore, which notes share their folder with.
+        ItemNotes.init();
     }
 
     /** This is called when the Anvil Menu Key is pressed. */

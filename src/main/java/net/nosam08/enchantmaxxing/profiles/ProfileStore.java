@@ -100,6 +100,30 @@ public class ProfileStore {
         Enchantips.ACTIVE_TASKS.clear();
     }
 
+    /** Folder of the world we are connected to, or null when not in a world. Shared with
+     * {@link net.nosam08.enchantmaxxing.notes.ItemNotes}, which keeps its notes beside the profiles. */
+    public static Path world_directory() {
+        return current_dir;
+    }
+
+    /** Registry lookup of the active connection, or null when not in a world. */
+    public static HolderLookup.Provider registry_lookup() {
+        return lookup;
+    }
+
+    /** Queues a write of {@code bytes} to {@code name} inside {@code dir} on the profile I/O thread,
+     * so every per-world file is written off the client thread and in order. */
+    public static void write_async(Path dir, String name, byte[] bytes) {
+        IO.execute(() -> {
+            try {
+                Files.createDirectories(dir);
+                Files.write(dir.resolve(name), bytes);
+            } catch (IOException e) {
+                EnchantifyClient.LOGGER.error("Failed to save {}", name, e);
+            }
+        });
+    }
+
     private static Path file() {
         return current_dir.resolve("profiles.json");
     }
@@ -144,16 +168,7 @@ public class ProfileStore {
         // Snapshot path + bytes now, then hand the blocking write off-thread.
         final Path dir = current_dir;
         final byte[] bytes = GSON.toJson(root).getBytes(StandardCharsets.UTF_8);
-        IO.execute(() -> write(dir, bytes));
-    }
-
-    private static void write(Path dir, byte[] bytes) {
-        try {
-            Files.createDirectories(dir);
-            Files.write(dir.resolve("profiles.json"), bytes);
-        } catch (IOException e) {
-            EnchantifyClient.LOGGER.error("Failed to save enchant profiles", e);
-        }
+        write_async(dir, "profiles.json", bytes);
     }
 
     /** Replaces the in-memory active tasks with whatever is saved for this world. */

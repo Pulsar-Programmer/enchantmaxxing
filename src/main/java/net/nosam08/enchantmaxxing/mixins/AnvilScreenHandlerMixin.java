@@ -12,6 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.nosam08.enchantmaxxing.notes.ItemNotes;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 
 @Mixin(AnvilMenu.class)
@@ -39,6 +40,7 @@ public class AnvilScreenHandlerMixin {
         ///we wanna take the difference from before and after enchantments
         ArrayList<EnchantmentInstance> added_enchantments = Enchantips.added_enchantments(captured_old, stack);
         Enchantips.shift_active_task(captured_old, added_enchantments, stack);
+        ItemNotes.move(captured_old, stack);
         captured_old = null;
     }
 }

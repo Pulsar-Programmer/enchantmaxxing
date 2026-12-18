@@ -38,6 +38,9 @@ public class EnchantifyConfigDefinition implements WalksyLibConfig {
             .option(color("Enchantment Tooltip Hover Color",
                 () -> cfg.hoverColor, def.hoverColor, v -> cfg.hoverColor = v,
                 "The color of needed enchantments that appear under the item."))
+            .option(color("Item Note Color",
+                () -> cfg.noteColor, def.noteColor, v -> cfg.noteColor = v,
+                "The color of notes added to items with /itemnote, shown in the item's tooltip."))
             .option(bool("Static Enchantmax Notes",
                 () -> cfg.is_static, def.is_static, v -> cfg.is_static = v,
                 "Determines whether to enchantmax enchantments that are already applied."))
