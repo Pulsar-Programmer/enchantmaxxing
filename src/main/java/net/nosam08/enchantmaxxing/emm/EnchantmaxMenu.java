@@ -327,6 +327,10 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
     // }
 
     public void on_enchant_click(ButtonComponent b, UIComponent horizontal){
+        if(!EnchantifyClient.CONFIG.choose_levels){
+            toggle_max_level((EnchantmentButton) b, (ParentUIComponent) horizontal);
+            return;
+        }
         if(selected_level_button != null){
             selected_level_button.active = true;
             var selected_level_horizontal = selected_level_button.parent().children().get(1);
@@ -336,6 +340,23 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         // selected_level_horizontal = horizontal;
         b.active = false;
         horizontal.horizontalSizing(Sizing.content());
+    }
+
+    /**
+     * Toggle mode (the default, see {@link net.nosam08.enchantmaxxing.config.EnchantifyConfig#choose_levels}):
+     * no level row is shown. A click selects the enchantment at its highest level, and a click on a selected
+     * enchantment deselects it. Works by pressing the hidden level buttons, so selection, bucket swapping and
+     * profiles behave exactly as they do in level mode.
+     */
+    private void toggle_max_level(EnchantmentButton button, ParentUIComponent level_row){
+        var levels = level_row.children();
+        if(levels.isEmpty()){
+            return;
+        }
+        // The first level button is the item's current level (deselects); the last is the max level.
+        var target = button.enchanted ? levels.get(0) : levels.get(levels.size() - 1);
+        selected_level_button = button;
+        ((ButtonComponent) target).onPress(); // programmatic press: the real click already made its sound
     }
 
     public void on_level_select(ButtonComponent lvl_btn, int level, int reg_level, Holder<Enchantment> ench){
