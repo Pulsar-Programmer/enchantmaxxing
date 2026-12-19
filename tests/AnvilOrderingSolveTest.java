@@ -17,7 +17,7 @@ import net.nosam08.enchantmaxxing.aom.ds.SimItem;
 import net.nosam08.enchantmaxxing.aom.actors.*;
 
 /**
- * Checks the anvil-ordering solver (the memoized DP in {@link AnvilOrdering#solve}) against an
+ * Checks the anvil-ordering solver (the subset DP in {@link AnvilOrdering#solve}) against an
  * independent brute force, and checks that the order string it returns really costs what it claims.
  */
 class AnvilOrderingSolveTest {
@@ -159,10 +159,12 @@ class AnvilOrderingSolveTest {
     void solverMatchesBruteForceOnRandomPools() {
         var rng = new Random(107);
         for (int round = 0; round < 300; round++) {
-            int n = 1 + rng.nextInt(5);
+            int n = 1 + rng.nextInt(6);
             var e = new ArrayList<SimEnchantment>();
             for (int i = 0; i < n; i++) {
-                e.add(new SimEnchantment(rng.nextInt(2) == 0 ? 0 : rng.nextInt(4), 1 + rng.nextInt(8), "e" + i + ";1"));
+                // Books start with no work penalty: that's what request() passes, and the subset DP
+                // only models fresh books.
+                e.add(new SimEnchantment(0, 1 + rng.nextInt(8), "e" + i + ";1"));
             }
             int objPwp = new int[]{0, 1, 3, 7}[rng.nextInt(4)];
 
