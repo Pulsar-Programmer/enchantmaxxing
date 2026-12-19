@@ -36,6 +36,7 @@
     "key.enchantify.opengui": "Open Enchantmaxxing Modification Menu",
     "key.enchantify.ordering": "Open Anvil Ordering Menu",
     "key.enchantify.graph": "Open Order Graph for Hovered Item",
+    "key.enchantify.workspace": "Add Hovered Item to / Open Anvil Workspace",
 
     "option.enchantify.enchantmax.back": "Back",
     "option.enchantify.enchantmax.apply": "Apply",

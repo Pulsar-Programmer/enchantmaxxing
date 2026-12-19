@@ -39,6 +39,21 @@ FTT runs the math so you do not have to. Press Y and it hands you the cheapest o
 
 The solver thinks on its own thread, so even a monster build never stalls your game. You will see a quiet "Calculating..." while it works, then the answer drops in the moment it is ready. It remembers what it solved, so you only pay for the thinking once.
 
+# Anvil Workspace
+The workspace plans a build with the books and gear you already have, and tells you where to get the rest.
+- **Add items:** in any container, hover an item and press `J`. A copy goes into the workspace; your real item stays where it is. Press `J` anywhere else, or click the gold link in the `Y` menu, to open it.
+- **Work penalty counted:** every item keeps its own work penalty, so books you combined before, gear that has been to the anvil and books from trades all plan correctly. The planner follows vanilla's rules exactly (the result's penalty is twice the larger side's, plus one) and avoids any step of 40 levels or more when it can.
+- **Drag it like an inventory:** drag items between the 9 by 4 slots, or press "Lay out by plan" to line them up in the order you'll use them. Numbers on the slots show the step each item is first used in.
+- **Where it came from:** right-click a slot to say where you got the item (enchanting table, villager, chest loot, fishing, trial vault, bartering, mob gear, or made at the anvil). Each source has its own color across the menu.
+- **Where to start:** the build can start on the task's own item or on any workspace item of the same kind, such as a sword you enchanted at the table. "Where to start" compares them and stars the cheapest; click one, or double-click its slot, to build on it.
+- **Still to get:** each missing enchantment lists where it comes from, as colored chips. Hover a chip for the place and tips.
+
+Sources come from the enchantment's tags plus `assets/enchantmaxxing/ftt_sources/minecraft.json`. To add or correct entries, for example for modded enchantments, put a file of the same shape in `config/ftt/sources/`:
+```json
+{ "enchantments": { "mymod:frostbite": { "exclusive": true, "sources": [ { "kind": "loot", "where": "Igloo chests", "note": "" } ] } } }
+```
+Kinds: `table`, `villager`, `loot`, `fishing`, `vault`, `bartering`, `mob`, `anvil`. With `"exclusive": true` only the listed sources show; otherwise they are added to what the tags say.
+
 # Particularities
 
 To open the maxing menu, you can press X while:

@@ -81,6 +81,14 @@ public class EnchantifyClient implements ClientModInitializer {
         KEY_CATEGORY
     ));
 
+    /** Over an item in a container: adds it to the Anvil Workspace. Anywhere else: opens the workspace. */
+    public static KeyMapping WORKSPACE = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+        "key.enchantify.workspace",
+        InputConstants.Type.KEYBOARD,
+        InputConstants.KEY_J,
+        KEY_CATEGORY
+    ));
+
     public static ArchetypesInsert GLOBAL_ARCHETYPES;
 
     @Override
@@ -98,6 +106,10 @@ public class EnchantifyClient implements ClientModInitializer {
                 if (GRAPH.matches(keyInput)) {
                     on_graph_open(client);
                 }
+                // Not while typing, e.g. in the anvil's rename box.
+                if (WORKSPACE.matches(keyInput) && !(screen.getFocused() instanceof net.minecraft.client.gui.components.EditBox)) {
+                    on_workspace_key(client, screen);
+                }
             });
         });
 
@@ -112,6 +124,9 @@ public class EnchantifyClient implements ClientModInitializer {
             }
             while (GRAPH.consumeClick()){
                 on_graph_open(client);
+            }
+            while (WORKSPACE.consumeClick()){
+                client.gui.setScreen(new net.nosam08.enchantmaxxing.workspace.WorkspaceMenu());
             }
         });
 
@@ -133,8 +148,44 @@ public class EnchantifyClient implements ClientModInitializer {
         });
 
         // Load this world's saved profiles once joined; flush them on disconnect.
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> ProfileStore.on_join(client));
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ProfileStore.on_disconnect());
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+            ProfileStore.on_join(client);
+            net.nosam08.enchantmaxxing.workspace.WorkspaceStore.on_join(client); // after profiles, so its task is there
+        });
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            ProfileStore.on_disconnect();
+            net.nosam08.enchantmaxxing.workspace.WorkspaceStore.on_disconnect();
+        });
+    }
+
+    /**
+     * The workspace key inside a screen. Over an item in a container it adds a copy of that item to
+     * the Anvil Workspace; in the workspace itself it closes it; anywhere else it opens it.
+     */
+    public static void on_workspace_key(Minecraft client, net.minecraft.client.gui.screens.Screen screen){
+        if (screen instanceof net.nosam08.enchantmaxxing.workspace.WorkspaceMenu) {
+            screen.onClose();
+            return;
+        }
+        if (screen instanceof AbstractContainerScreen<?> handledScreen) {
+            var slotWidget = ((HandledScreenAccessor)handledScreen).enchantify$getHoveredSlot();
+            var slot = slotWidget == null ? null : slotWidget.slot();
+            ItemStack stack = slot != null ? slot.getItem() : ItemStack.EMPTY;
+            if (stack != null && !stack.isEmpty()) {
+                int at = net.nosam08.enchantmaxxing.workspace.Workspace.add(stack);
+                net.minecraft.network.chat.Component message = at < 0
+                    ? net.minecraft.network.chat.Component.literal("The workspace is full. Press J outside a container to tidy it.")
+                    : net.minecraft.network.chat.Component.literal("Added " + stack.getHoverName().getString()
+                        + " to the workspace (" + net.nosam08.enchantmaxxing.workspace.Workspace.count() + "/"
+                        + net.nosam08.enchantmaxxing.workspace.Workspace.SIZE + ")");
+                client.gui.hud.setOverlayMessage(message, false);
+                if (client.player != null && at >= 0) {
+                    client.player.playSound(SoundEvents.BOOK_PAGE_TURN, 1.0F, 1.0F);
+                }
+                return;
+            }
+        }
+        client.gui.setScreen(new net.nosam08.enchantmaxxing.workspace.WorkspaceMenu());
     }
 
     /** This is called when the Anvil Menu Key is pressed. */
