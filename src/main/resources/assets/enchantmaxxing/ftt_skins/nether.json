@@ -1,0 +1,24 @@
+{
+  "name": "Nether",
+  "backdrop": { "top": "#C0200404", "bottom": "#D8120202" },
+  "panel": { "fill": "#FF3A1212", "light": "#FF6B2418", "shade": "#FF1C0707", "rim": "#FF0D0202" },
+  "light_panel": { "fill": "#FFC79A7A", "light": "#FFF2CFA8", "shade": "#FF6B3A2A", "rim": "#FF1C0707" },
+  "inset": { "fill": "#FF5A2020", "shadow": "#FF240808", "light": "#FFB0503A" },
+  "text": "#FFE8D2",
+  "button": {
+    "style": "flat",
+    "fill": "#FF5C1A14",
+    "hovered_fill": "#FF8A2A16",
+    "disabled_fill": "#FF2E0E0C",
+    "border": "#FFB8401C",
+    "hovered_border": "#FFFFB03A",
+    "text": "#FFFFE8D2",
+    "hovered_text": "#FFFFD27A",
+    "disabled_text": "#FF8A5A50"
+  },
+  "scrollbar": { "style": "flat", "track": "#60240808", "handle": "#FFB8401C" },
+  "recolor": {
+    "#40FF40": "#FFB03A",
+    "#55AAFF": "#5FD0C8"
+  }
+}

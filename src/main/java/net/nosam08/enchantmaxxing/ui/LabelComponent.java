@@ -3,6 +3,7 @@ package net.nosam08.enchantmaxxing.ui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.nosam08.enchantmaxxing.menus.skin.MenuSkins;
 
 /** A single line of text. */
 public class LabelComponent extends UIComponent {
@@ -52,6 +53,8 @@ public class LabelComponent extends UIComponent {
 
     @Override
     public void draw(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks, float delta) {
-        context.text(Minecraft.getInstance().font, this.text, this.x, this.y, this.color.argb(), this.shadow);
+        // The skin may swap this color for its own (white follows its text color; others via "recolor").
+        int color = MenuSkins.current().recolor(this.color.argb());
+        context.text(Minecraft.getInstance().font, this.text, this.x, this.y, color, this.shadow);
     }
 }

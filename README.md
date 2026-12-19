@@ -39,6 +39,16 @@ FTT runs the math so you do not have to. Press Y and it hands you the cheapest o
 
 The solver thinks on its own thread, so even a monster build never stalls your game. You will see a quiet "Calculating..." while it works, then the answer drops in the moment it is ready. It remembers what it solved, so you only pay for the thinking once.
 
+# Your Own Menus and Skins
+
+Press U for the menu hub. Click the arrows at the bottom to change the skin of every FTT menu: Classic, Enchanted, Nether, The End or Parchment, or any skin a resource pack adds. The menus restyle as you click.
+
+The hub also lists your quick menus: your own little menus of buttons, written as JSON files in `config/ftt/menus`. A button can max the item you're holding, start one of your saved Profiles on it, open the anvil order, switch skins, open another menu, or run a chat command like `/home`. Give a menu `"pin_to": ["ftt:maxing_bar"]` and it gets its own button in the X menu. The first time you open the hub, FTT writes `my_first_menu.json` there for you to copy.
+
+Resource packs can add skins (`assets/<namespace>/ftt_skins`), with their own button pictures, and menus (`assets/<namespace>/ftt_menus`). Other mods can add buttons to FTT's menus, new button actions and skins through the `ftt-menus` entrypoint.
+
+The whole guide, with every field and an example of each, is in [`docs/custom-menus.md`](docs/custom-menus.md).
+
 # Particularities
 
 To open the maxing menu, you can press X while:
@@ -63,6 +73,7 @@ Everything this mod remembers lives under `config`, in plain readable files you 
 - `config/ftt/profiles/{profile_name}.json` is one file per green Profile you make. The name you type becomes the file name.
 - `config/ftt/sp/<world>/profiles.json` and `config/ftt/mp/<server>/profiles.json` hold the live maxxing jobs you have started, kept per world and per server so a singleplayer save and a multiplayer server never step on each other.
 - The White **Default** Profiles ride along inside the mod at `assets/enchantmaxxing/defaults.json`.
+- `config/ftt/menus/{menu_name}.json` is one file per quick menu you make, and `config/ftt/skin.json` remembers your menu skin.
 
 # Version Nomenclature
 

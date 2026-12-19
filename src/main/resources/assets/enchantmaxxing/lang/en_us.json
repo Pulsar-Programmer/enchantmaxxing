@@ -36,8 +36,26 @@
     "key.enchantify.opengui": "Open Enchantmaxxing Modification Menu",
     "key.enchantify.ordering": "Open Anvil Ordering Menu",
     "key.enchantify.graph": "Open Order Graph for Hovered Item",
+    "key.enchantify.menus": "Open Menus and Skins",
 
     "option.enchantify.enchantmax.back": "Back",
     "option.enchantify.enchantmax.apply": "Apply",
-    "enchantment.level.0": "Ø"
+    "enchantment.level.0": "Ø",
+
+    "ftt.menus.hub": "Menus",
+    "ftt.menus.back": "Back",
+    "ftt.menus.close": "Close",
+    "ftt.menus.reload": "Reload",
+    "ftt.menus.skin": "Skin: %s",
+    "ftt.menus.skin_now": "Menu skin: %s",
+    "ftt.menus.problems": "%s menu or skin files have problems (hover)",
+    "ftt.menus.make_your_own": "Make your own in %s",
+    "ftt.menus.make_your_own.tooltip": "Copy my_first_menu.json there and change it, then press Reload. Resource packs can add menus (ftt_menus) and skins (ftt_skins) too. The guide is docs/custom-menus.md in the mod's GitHub repo.",
+    "ftt.menus.need_item": "Hover over or hold an item first",
+    "ftt.menus.nothing_to_max": "Nothing to max on this item",
+    "ftt.menus.no_task": "This item has no maxing task yet",
+    "ftt.menus.no_such_menu": "No menu called %s",
+    "ftt.menus.no_such_profile": "No saved profile called %s",
+    "ftt.menus.profile_nothing_left": "%s has nothing left to add to this item",
+    "ftt.menus.button_failed": "That button stopped with an error; see the log"
 }

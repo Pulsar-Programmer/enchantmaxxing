@@ -1,0 +1,23 @@
+{
+  "name": "The End",
+  "backdrop": { "top": "#C8080610", "bottom": "#E0040308" },
+  "panel": { "fill": "#FF15111F", "light": "#FF2E2640", "shade": "#FF0A0810", "rim": "#FF000000" },
+  "light_panel": { "fill": "#FFE4E0B4", "light": "#FFFFFFE0", "shade": "#FF8E8A62", "rim": "#FF15111F" },
+  "inset": { "fill": "#FF221B33", "shadow": "#FF0A0810", "light": "#FF6E5A9A" },
+  "text": "#F4F0C8",
+  "button": {
+    "style": "flat",
+    "fill": "#FF1E1830",
+    "hovered_fill": "#FF33285A",
+    "disabled_fill": "#FF120F1C",
+    "border": "#FFD8D4A0",
+    "hovered_border": "#FFE07BFF",
+    "text": "#FFF4F0C8",
+    "hovered_text": "#FFF0B8FF",
+    "disabled_text": "#FF6A6480"
+  },
+  "scrollbar": { "style": "flat", "track": "#600A0810", "handle": "#FFD8D4A0" },
+  "recolor": {
+    "#40FF40": "#E07BFF"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "name": "Parchment",
+  "backdrop": {
+    "top": "#A0201408",
+    "bottom": "#B8140C04"
+  },
+  "panel": {
+    "fill": "#FFE8D9B0",
+    "light": "#FFFFF6DC",
+    "shade": "#FFA88E5C",
+    "rim": "#FF4A3418"
+  },
+  "light_panel": {
+    "fill": "#FFF4E8C8",
+    "light": "#FFFFFFFF",
+    "shade": "#FFB89E6C",
+    "rim": "#FF4A3418"
+  },
+  "inset": {
+    "fill": "#FFD2BE8C",
+    "shadow": "#FF8A6E3C",
+    "light": "#FFFFF6DC"
+  },
+  "text": "#3A2810",
+  "button": {
+    "style": "flat",
+    "fill": "#FFD6C08E",
+    "hovered_fill": "#FFE8D4A4",
+    "disabled_fill": "#FFC8B898",
+    "border": "#FF7A5A2A",
+    "hovered_border": "#FF3A2810",
+    "text": "#FF3A2810",
+    "hovered_text": "#FF1A1006",
+    "disabled_text": "#FF9A8868",
+    "text_shadow": false
+  },
+  "scrollbar": {
+    "style": "flat",
+    "track": "#40A88E5C",
+    "handle": "#FF7A5A2A"
+  },
+  "recolor": {
+    "#40FF40": "#2E7A1E",
+    "#80FF80": "#3E9A2A",
+    "#FFFF55": "#8A5A00",
+    "#55AAFF": "#1E5AA0",
+    "#80C8FF": "#2E70C0",
+    "#FF5555": "#B02020",
+    "#DDDDDD": "#7A5A2A",
+    "#A0A0A0": "#6A5A40",
+    "#FF6060": "#B02020",
+    "#80FF20": "#3E7A10",
+    "#FF0000": "#B02020"
+  }
+}
