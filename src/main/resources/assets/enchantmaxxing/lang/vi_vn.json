@@ -1,0 +1,59 @@
+{
+    "title.enchantify.config": "Cài đặt FTT",
+    "key.category.enchantify.main": "Cài đặt FTT",
+
+    "category.enchantify.general": "Chung",
+    "option.enchantify.defaultX": "Mặc định tối đa hóa vật phẩm",
+    "option.enchantify.defaultX.tooltip": "Bỏ qua việc nhấn nút `X` cần thiết để bắt đầu tối đa hóa một vật phẩm.",
+    "option.enchantify.hoverColor": "Màu phù phép trong chú thích",
+    "option.enchantify.hoverColor.tooltip": "Màu của các phù phép cần có hiển thị bên dưới vật phẩm.",
+    "option.enchantify.is_static": "Ghi chú Enchantmax cố định",
+    "option.enchantify.is_static.tooltip": "Quyết định có tối đa hóa cả những phù phép đã được áp dụng hay không.",
+
+    "category.enchantify.menu": "Menu",
+    "option.enchantify.do_autofuse": "Dùng Afterfuse trong menu",
+    "option.enchantify.do_autofuse.tooltip": "Quyết định có dùng tính năng Afterfuse của menu chỉnh sửa phù phép hay không.",
+    "option.enchantify.anvil_apply_sound": "Âm thanh đe khi áp dụng",
+    "option.enchantify.anvil_apply_sound.tooltip": "Quyết định có phát âm thanh đe khi bấm Áp dụng cho vật phẩm hay không.",
+    "option.enchantify.do_fancy_menu": "Menu đẹp",
+    "option.enchantify.do_fancy_menu.tooltip": "Quyết định dùng menu đẹp hay menu thường.",
+    "option.enchantify.force_combinable": "Buộc phù phép kết hợp được",
+    "option.enchantify.force_combinable.tooltip": "Bỏ qua mọi sự loại trừ giữa các phù phép để phù phép nào cũng có thể cộng dồn (ví dụ mọi loại bảo vệ). Dùng với các mod tương thích cho phép kết hợp ở đe nhưng không qua bước kiểm tra canBeCombined của trò chơi. Các mod thay đổi canBeCombined được tự động nhận ra và không cần tùy chọn này.",
+    "option.enchantify.curse_order": "Thứ tự lời nguyền",
+    "option.enchantify.curse_order.tooltip": "Quyết định thứ tự của các lời nguyền trong menu.",
+    "option.enchantify.top": "TRÊN CÙNG",
+    "option.enchantify.bottom": "DƯỚI CÙNG",
+    "option.enchantify.off": "TẮT",
+    "option.enchantify.random": "NGẪU NHIÊN",
+
+    "category.enchantify.anvil": "Ưu tiên trên đe",
+    "option.enchantify.do_anvil_notes": "Ghi chú ưu tiên trên đe",
+    "option.enchantify.do_anvil_notes.tooltip": "Quyết định có hiện ghi chú ưu tiên trên đe hay không.",
+    "option.enchantify.next_fuse_color": "Màu của lần ghép tiếp theo",
+    "option.enchantify.next_fuse_color.tooltip": "Màu của ghi chú ưu tiên trên đe.",
+
+    "key.enchantify.opengui": "Mở menu chỉnh sửa Enchantmaxxing",
+    "key.enchantify.ordering": "Mở menu thứ tự ghép trên đe",
+    "key.enchantify.graph": "Mở biểu đồ thứ tự cho vật phẩm đang trỏ",
+
+    "option.enchantify.enchantmax.back": "Quay lại",
+    "option.enchantify.enchantmax.apply": "Áp dụng",
+    "enchantment.level.0": "Ø",
+
+    "gui.enchantify.profile.none": "Không có",
+    "gui.enchantify.profile.default": "Mặc định",
+    "gui.enchantify.profile.select": "Chọn hồ sơ",
+    "gui.enchantify.profile.add": "Thêm hồ sơ",
+    "gui.enchantify.profile.save": "Lưu hồ sơ",
+    "gui.enchantify.profile.delete": "Xóa hồ sơ",
+    "gui.enchantify.profile.create": "Tạo hồ sơ",
+
+    "gui.enchantify.calculating": "Đang tính…",
+    "gui.enchantify.task.cancel": "Hủy nhiệm vụ",
+    "gui.enchantify.task.view_graph": "Xem biểu đồ thứ tự",
+    "gui.enchantify.task.total_cost": "Tổng chi phí cấp độ",
+    "gui.enchantify.graph.cost": "Chi phí: %s",
+    "message.enchantify.calculating_order": "Đang tính thứ tự…",
+
+    "modmenu.descriptionTranslation.enchantify": "Mod giúp tối đa hóa phù phép trên vật phẩm."
+}

@@ -157,7 +157,7 @@ public class EnchantifyClient implements ClientModInitializer {
         if(order == null){
             // Still computing on the background thread — tell the player and bail; the result is
             // cached, so pressing the key again in a moment will open the graph instantly.
-            client.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.literal("Calculating order…"), false);
+            client.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.translatable("message.enchantify.calculating_order"), false);
             return;
         }
         client.gui.setScreen(new net.nosam08.enchantmaxxing.aom.graph.TaskGraphMenu(order.object, order));
