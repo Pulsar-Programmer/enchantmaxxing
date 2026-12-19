@@ -125,6 +125,8 @@ public class EnchantifyClient implements ClientModInitializer {
         });
 
         ItemTooltipCallback.EVENT.register((stack, _context, _type, lines) -> {
+            // Runs for every tooltip every frame; skip copying the stack into a key when there are no tasks.
+            if(Enchantips.ACTIVE_TASKS.isEmpty()) return;
             var profile = Enchantips.ACTIVE_TASKS.get(new ItemStackKey(stack));
             if(profile != null){
                 Enchantips.generate_tooltips(lines, profile, stack);
