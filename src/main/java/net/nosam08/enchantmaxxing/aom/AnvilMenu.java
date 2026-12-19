@@ -161,7 +161,8 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
 
         var graph_button = graph_button(order, minecraft);
 
-        var cost = cost_label(order.cost).margins(Insets.horizontal(2));
+        // The real level total of this order under vanilla's rules, the same figure the graph shows.
+        var cost = cost_label(net.nosam08.enchantmaxxing.aom.graph.PlanItems.total(order)).margins(Insets.horizontal(2));
 
         // The checklist (#106): its own screen, or boxes on the books with Labs "Inline".
         var order_row = AnvilMenu.order(order);

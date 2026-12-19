@@ -3,126 +3,223 @@ package net.nosam08.enchantmaxxing.aom.graph;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.nosam08.enchantmaxxing.ui.UIComponents;
-import net.nosam08.enchantmaxxing.ui.UIContainers;
-import net.nosam08.enchantmaxxing.ui.FlowLayout;
-import net.nosam08.enchantmaxxing.ui.HorizontalAlignment;
+import org.jetbrains.annotations.Nullable;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.nosam08.enchantmaxxing.ui.Positioning;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 import net.nosam08.enchantmaxxing.ui.Sizing;
-import net.nosam08.enchantmaxxing.ui.Surface;
-import net.nosam08.enchantmaxxing.ui.VerticalAlignment;
+import net.nosam08.enchantmaxxing.ui.UIComponent;
 
 /**
- * Fixed-size canvas that lays the {@link OrderNode} tree out as a top-down graph: leaf items sit
- * in boxes positioned absolutely by their column/depth, and the connector lines + combine
- * junctions are drawn underneath the boxes in {@link #draw}.
+ * The combine graph, read left to right like a crafting recipe: every ingredient sits in the first
+ * column, each round of combines gets its own column, and the finished item sits on the right in a
+ * big result slot. Each combine shows its step number above it and its level cost below it, in the
+ * anvil's own green (red when Survival would say "Too Expensive!").
+ *
+ * <p>Connectors are bracket-shaped, built only from 2-pixel, axis-aligned fills on whole pixels, so
+ * they stay crisp at every GUI scale (the old diagonal lines were rotated quads, which is what made
+ * them look jagged). The upper arm of a bracket comes from the left (target) input and is drawn
+ * light; the lower arm comes from the right (sacrifice) input and is drawn enchanting purple.
+ *
+ * <p>Everything is drawn here rather than as child components, so the lines, slots, items and text
+ * always stack in that order. Hovering a combine highlights it here and in the steps table.
  */
-public class GraphContainer extends FlowLayout {
+public class GraphContainer extends UIComponent {
 
-    /** Horizontal spacing per column, vertical spacing per depth row, and leaf box size. */
-    private static final int H_SPACING = 54;
-    private static final int V_SPACING = 60;
-    private static final int BOX = 32;
-    private static final int PAD = 18;
+    static final int SLOT = 18;
+    static final int RESULT = 26;
+    static final int COL = 46;
+    static final int ROW = 24;
+    static final int PAD_X = 10;
+    static final int HEADER = 14;
+    static final int PAD_TOP = HEADER + 12;
+    static final int PAD_BOTTOM = 18;
+    static final int THICK = 2;
 
-    private static final int LINE_COLOR = 0xFFFFFFFF;
-    private static final double LINE_THICKNESS = 1.5;
-    private static final int JUNCTION_COLOR = 0xFFFFFFFF;
-    private static final int JUNCTION_HALF = 3;
+    private final AnvilPlan plan;
+    private final PlanItems items;
+    private final StepFocus focus;
+    private final List<AnvilPlan.Node> nodes = new ArrayList<>();
 
-    private final List<OrderNode> nodes = new ArrayList<>();
+    /** The graph's full size, before any scroller crops it. */
+    public final int full_width, full_height;
 
-    private GraphContainer(OrderNode root, int width, int height) {
-        super(Sizing.fixed(width), Sizing.fixed(height), Algorithm.VERTICAL);
-        OrderNode.collect(root, this.nodes);
+    @Nullable private AnvilPlan.Node under_mouse;
 
-        for (OrderNode node : this.nodes) {
-            if (!node.leaf) continue;
-            child(leaf_box(node).positioning(Positioning.absolute(left_of(node), top_of(node))));
-        }
+    private GraphContainer(PlanItems items, StepFocus focus, int width, int height) {
+        super(Sizing.fixed(width), Sizing.fixed(height));
+        this.full_width = width;
+        this.full_height = height;
+        this.items = items;
+        this.plan = items.plan;
+        this.focus = focus;
+        collect(this.plan.root, this.nodes);
     }
 
-    /** Builds a container sized to fully contain the laid-out tree. */
-    public static GraphContainer of(OrderNode root) {
-        int width = PAD * 2 + (int) Math.round(OrderNode.max_column(root) * H_SPACING) + BOX;
-        int height = PAD * 2 + OrderNode.max_depth(root) * V_SPACING + BOX;
-        return new GraphContainer(root, width, height);
+    /** A graph sized to hold the whole plan. */
+    public static GraphContainer of(PlanItems items, StepFocus focus) {
+        var plan = items.plan;
+        int width = PAD_X * 2 + plan.columns() * COL + (plan.steps.isEmpty() ? SLOT : RESULT);
+        int height = PAD_TOP + Math.max(0, plan.leaves.size() - 1) * ROW + SLOT + PAD_BOTTOM;
+        return new GraphContainer(items, focus, width, height);
     }
 
-    /** A bordered box holding the leaf's item, with the vanilla tooltip on hover. */
-    private static FlowLayout leaf_box(OrderNode node) {
-        FlowLayout box = UIContainers.verticalFlow(Sizing.fixed(BOX), Sizing.fixed(BOX));
-        box.child(UIComponents.item(node.stack).showOverlay(true).setTooltipFromStack(true));
-        box.surface(Surface.DARK_PANEL.and(Surface.outline(0xFFFFFFFF)));
-        box.horizontalAlignment(HorizontalAlignment.CENTER);
-        box.verticalAlignment(VerticalAlignment.CENTER);
-        return box;
+    private static void collect(AnvilPlan.Node node, List<AnvilPlan.Node> out) {
+        out.add(node);
+        if (node.is_leaf()) return;
+        collect(node.target, out);
+        collect(node.sacrifice, out);
     }
 
-    /** Left pixel of a leaf box, relative to the container. */
-    private static int left_of(OrderNode node) {
-        return PAD + (int) Math.round(node.col * H_SPACING);
+    // ------------------------------------------------------------------ geometry (screen space)
+
+    private boolean is_result(AnvilPlan.Node node) {
+        return node == this.plan.root && !node.is_leaf();
     }
 
-    private static int top_of(OrderNode node) {
-        return PAD + node.depth * V_SPACING;
+    private int size(AnvilPlan.Node node) {
+        return this.is_result(node) ? RESULT : SLOT;
     }
 
-    /** Absolute (screen-space) centre of a node, leaf or junction. */
-    private int center_x(OrderNode node) {
-        return this.x() + PAD + (int) Math.round(node.col * H_SPACING) + BOX / 2;
+    private int center_y(AnvilPlan.Node node) {
+        return this.y + PAD_TOP + (int) Math.round(node.row * ROW) + SLOT / 2;
     }
 
-    private int center_y(OrderNode node) {
-        return this.y() + PAD + node.depth * V_SPACING + BOX / 2;
+    private int left(AnvilPlan.Node node) {
+        return this.x + PAD_X + node.column * COL;
     }
+
+    private int top(AnvilPlan.Node node) {
+        return this.center_y(node) - this.size(node) / 2;
+    }
+
+    private int right(AnvilPlan.Node node) {
+        return this.left(node) + this.size(node);
+    }
+
+    /** x of the vertical bar of the bracket that feeds a combine. */
+    private int bar_x(AnvilPlan.Node node) {
+        return this.left(node) - 11;
+    }
+
+    private boolean over(AnvilPlan.Node node, double mx, double my) {
+        int l = this.left(node), t = this.top(node), s = this.size(node);
+        return mx >= l && mx < l + s && my >= t && my < t + s;
+    }
+
+    // ------------------------------------------------------------------ drawing
 
     @Override
     public void draw(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks, float delta) {
-        // Edges first so the boxes/junctions paint over the line ends. We draw them as rotated
-        // fill() quads rather than a line primitive: lines submit a LineElementRenderState on a
-        // separate pipeline that the 1.21.6+ GUI renderer layers ABOVE the item/panel pipelines, so
-        // the lines floated on top of the boxes. fill() shares the same colored-quad pipeline as the
-        // junctions and obeys submission order, keeping the edges underneath the leaf boxes.
-        for (OrderNode node : this.nodes) {
-            if (node.leaf) continue;
-            int px = center_x(node);
-            int py = center_y(node);
-            draw_edge(context, px, py, center_x(node.left), center_y(node.left));
-            draw_edge(context, px, py, center_x(node.right), center_y(node.right));
+        Font font = Minecraft.getInstance().font;
+
+        this.under_mouse = null;
+        if (this.hovered) {
+            for (AnvilPlan.Node node : this.nodes) {
+                if (this.over(node, mouseX, mouseY)) this.under_mouse = node;
+            }
+        }
+        this.focus.graph_step = this.under_mouse != null && !this.under_mouse.is_leaf() ? this.under_mouse.step : 0;
+        int lit = this.focus.step();
+
+        // Background well, with a faint band behind every other column so the rounds read like table columns.
+        GraphStyle.well(context, this.x, this.y, this.width, this.height);
+        for (int c = 0; c <= this.plan.columns(); c++) {
+            int cx = this.x + PAD_X + c * COL;
+            boolean last = c == this.plan.columns() && !this.plan.steps.isEmpty();
+            int slot = last ? RESULT : SLOT;
+            if (c % 2 == 1) {
+                context.fill(cx - 14, this.y + 2, Math.min(cx + COL - 14, this.x + this.width - 2), this.y + this.height - 2, GraphStyle.BAND);
+            }
+            Component head = c == 0 ? GraphStyle.tr("column.items") : last ? GraphStyle.tr("column.result") : GraphStyle.tr("column.round", c);
+            context.text(font, head, cx + slot / 2 - font.width(head) / 2, this.y + 5, GraphStyle.MUTED, false);
         }
 
-        // Combine junctions as small square markers.
-        for (OrderNode node : this.nodes) {
-            if (node.leaf) continue;
-            int px = center_x(node);
-            int py = center_y(node);
-            context.fill(px - JUNCTION_HALF, py - JUNCTION_HALF, px + JUNCTION_HALF, py + JUNCTION_HALF, JUNCTION_COLOR);
+        // Connectors first, so slots cover their ends.
+        for (AnvilPlan.Node node : this.nodes) {
+            if (node.is_leaf()) continue;
+            boolean hot = node.step == lit;
+            this.bracket(context, node, node.target, hot ? GraphStyle.GOLD : GraphStyle.TARGET_LINE);
+            this.bracket(context, node, node.sacrifice, hot ? GraphStyle.GOLD : GraphStyle.SACRIFICE_LINE);
+            int cy = this.center_y(node);
+            this.line(context, this.bar_x(node), cy - 1, this.left(node), cy + 1, hot ? GraphStyle.GOLD : GraphStyle.TARGET_LINE);
         }
 
-        // Then the leaf boxes (children).
-        super.draw(context, mouseX, mouseY, partialTicks, delta);
+        // Slots and items.
+        for (AnvilPlan.Node node : this.nodes) {
+            int l = this.left(node), t = this.top(node), s = this.size(node);
+            int frame;
+            if (!node.is_leaf() && node.step == lit) frame = GraphStyle.GOLD;
+            else if (node.too_expensive()) frame = GraphStyle.RED;
+            else if (this.is_result(node)) frame = GraphStyle.RESULT_FRAME;
+            else if (node.is_leaf() && node.holds_object) frame = GraphStyle.OBJECT_FRAME;
+            else frame = 0;
+            GraphStyle.slot(context, l, t, s, frame);
+            if (this.under_mouse == node) context.fill(l + 1, t + 1, l + s - 1, t + s - 1, GraphStyle.SLOT_HOVER);
+            context.item(this.items.stack(node), l + (s - 16) / 2, t + (s - 16) / 2);
+        }
+
+        // Step numbers above, and level costs below, each combine.
+        for (AnvilPlan.Node node : this.nodes) {
+            if (node.is_leaf()) continue;
+            int l = this.left(node), t = this.top(node), s = this.size(node);
+            boolean hot = node.step == lit;
+            context.text(font, Component.literal(String.valueOf(node.step)), l, t - 9, hot ? GraphStyle.GOLD : GraphStyle.STEP, true);
+            String cost = String.valueOf(node.cost);
+            int color = node.too_expensive() ? GraphStyle.RED : GraphStyle.ANVIL_GREEN;
+            context.text(font, Component.literal(cost), l + s / 2 - font.width(cost) / 2, t + s + 2, color, true);
+        }
     }
 
-    /**
-     * Draws a connector as a thin rotated rectangle via {@link GuiGraphicsExtractor#fill}, so it uses the
-     * standard colored-quad GUI pipeline (same as the junctions) and stays beneath the leaf boxes,
-     * instead of a line primitive, which renders on a pipeline layered above them.
-     */
-    private static void draw_edge(GuiGraphicsExtractor context, int x1, int y1, int x2, int y2) {
-        double dx = x2 - x1;
-        double dy = y2 - y1;
-        double len = Math.sqrt(dx * dx + dy * dy);
-        if (len < 1e-3) return;
+    /** One arm of a bracket: from the input's right edge across to the combine's bar, then along the bar to the combine's row. */
+    private void bracket(GuiGraphicsExtractor context, AnvilPlan.Node parent, AnvilPlan.Node child, int color) {
+        int bar = this.bar_x(parent);
+        int cy = this.center_y(child);
+        int py = this.center_y(parent);
+        this.line(context, this.right(child), cy - 1, bar + THICK, cy + 1, color);
+        this.line(context, bar, Math.min(cy, py) - 1, bar + THICK, Math.max(cy, py) + 1, color);
+    }
 
-        int half = Math.max(1, (int) Math.round(LINE_THICKNESS / 2));
-        var matrices = context.pose();
-        matrices.pushMatrix();
-        matrices.translate((float) x1, (float) y1);
-        matrices.rotate((float) Math.atan2(dy, dx));
-        // Rectangle runs along +x from the origin (x1,y1) to the far node, centred on the axis.
-        context.fill(0, -half, (int) Math.round(len), half, LINE_COLOR);
-        matrices.popMatrix();
+    /** A crisp axis-aligned bar with a one-pixel drop shadow, like vanilla's GUI text. */
+    private void line(GuiGraphicsExtractor context, int x1, int y1, int x2, int y2, int color) {
+        if (x2 <= x1 || y2 <= y1) return;
+        context.fill(x1 + 1, y1 + 1, x2 + 1, y2 + 1, GraphStyle.LINE_SHADOW);
+        context.fill(x1, y1, x2, y2, color);
+    }
+
+    // ------------------------------------------------------------------ tooltips
+
+    @Override
+    @Nullable
+    public List<Component> tooltip() {
+        AnvilPlan.Node node = this.under_mouse;
+        if (node == null) return null;
+        if (node.is_leaf()) {
+            var lines = new ArrayList<Component>(Screen.getTooltipFromItem(Minecraft.getInstance(), this.items.stack(node)));
+            lines.add(GraphStyle.tr(node.holds_object ? "leaf.object" : "leaf.ingredient")
+                .withColor(GraphStyle.rgb(GraphStyle.MUTED)));
+            return lines;
+        }
+        return step_tooltip(this.items, node);
+    }
+
+    /** The wiki-style breakdown of one step, shared by the graph and the steps table. */
+    static List<Component> step_tooltip(PlanItems items, AnvilPlan.Node node) {
+        var lines = new ArrayList<Component>();
+        lines.add(GraphStyle.tr("step.title", node.step, node.round).withColor(GraphStyle.rgb(GraphStyle.GOLD)));
+        lines.add(GraphStyle.tr("step.left", items.name(node.target)));
+        lines.add(GraphStyle.tr("step.right", items.name(node.sacrifice)));
+        lines.add(GraphStyle.tr("step.enchantments", node.enchant_cost));
+        lines.add(GraphStyle.tr("step.penalty", node.target_pwp, node.sacrifice_pwp));
+        lines.add(GraphStyle.tr("step.cost", node.cost)
+            .withColor(GraphStyle.rgb(node.too_expensive() ? GraphStyle.RED : GraphStyle.ANVIL_GREEN)));
+        lines.add(GraphStyle.tr("step.after", node.pwp).withColor(GraphStyle.rgb(GraphStyle.WP)));
+        if (node.too_expensive()) {
+            lines.add(GraphStyle.tr("too_expensive").withColor(GraphStyle.rgb(GraphStyle.RED)));
+        }
+        return lines;
     }
 }

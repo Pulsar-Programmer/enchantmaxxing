@@ -108,6 +108,8 @@ Anvils keep score. Every combine raises the prior work penalty, and a clumsy ord
 
 FTT runs the math so you do not have to. Press Y and it hands you the cheapest order to fuse your books and gear together, plus exactly what that order will cost. Bind a key in Controls and you can pull the same plan up as a graph for whatever item you are hovering, a little tree of what marries what and when.
 
+The plan screen shows the whole job at once, laid out like the Minecraft Wiki's anvil guides. Up top: the total levels, the number of steps and rounds, the biggest single step, and the work penalty the item ends on, with the 0, 1, 3, 7, 15, 31, 63 ladder so you can see how many anvil uses it has burned. Below that, a left-to-right graph in vanilla slots shows what goes in which anvil slot each round, with each step's level cost under it in anvil green, or red if Survival would call it Too Expensive. Next to it, a step table lists every anvil use: what goes in the left and right slots, the enchantment cost, both work penalties, the levels and the penalty after. Point at a step in either one and it lights up in both.
+
 The solver thinks on its own thread, so even a monster build never stalls your game. You will see a quiet "Calculating..." while it works, then the answer drops in the moment it is ready. It remembers what it solved, so you only pay for the thinking once.
 
 # The Checklist
