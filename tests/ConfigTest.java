@@ -1,10 +1,9 @@
-package net.nosam08.enchantmaxxing.config;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.HashSet;
 
 import org.junit.jupiter.api.Test;
+import net.nosam08.enchantmaxxing.config.*;
 
 class ConfigTest {
 

@@ -1,5 +1,3 @@
-package net.nosam08.enchantmaxxing;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.IOException;
@@ -19,6 +17,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import net.nosam08.enchantmaxxing.config.CurseOrderOptions;
+import net.nosam08.enchantmaxxing.*;
 
 /**
  * Checks worth running before every release (issue #107): the shipped metadata, resources and

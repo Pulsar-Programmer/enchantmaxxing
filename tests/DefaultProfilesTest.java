@@ -1,5 +1,3 @@
-package net.nosam08.enchantmaxxing.profiles;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.InputStreamReader;
@@ -20,7 +18,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.nosam08.enchantmaxxing.testutil.Mc;
+import net.nosam08.enchantmaxxing.profiles.*;
 
 /** The bundled best-in-slot defaults: lookup, and a release check of the data file itself. */
 class DefaultProfilesTest {

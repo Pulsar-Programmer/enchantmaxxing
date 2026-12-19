@@ -1,5 +1,3 @@
-package net.nosam08.enchantmaxxing.aom.actors;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayDeque;
@@ -16,6 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import net.nosam08.enchantmaxxing.aom.ds.SimEnchantment;
 import net.nosam08.enchantmaxxing.aom.ds.SimItem;
+import net.nosam08.enchantmaxxing.aom.actors.*;
 
 /**
  * Checks the anvil-ordering solver (the memoized DP in {@link AnvilOrdering#solve}) against an

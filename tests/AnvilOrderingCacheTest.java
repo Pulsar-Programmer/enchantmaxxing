@@ -1,5 +1,3 @@
-package net.nosam08.enchantmaxxing.aom.actors;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -11,9 +9,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
-import net.nosam08.enchantmaxxing.testutil.Mc;
 import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
+import net.nosam08.enchantmaxxing.aom.actors.*;
 
 /** The solved-order cache: its key, seeding/peeking, and the background solver. */
 class AnvilOrderingCacheTest {

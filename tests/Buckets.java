@@ -1,5 +1,3 @@
-package net.nosam08.enchantmaxxing.testutil;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -16,10 +14,10 @@ import net.nosam08.enchantmaxxing.emm.ds.BucketGroup;
  * Letter shorthand for the menu-building tests: "A" is an enchantment named A, "ABC" a bucket of
  * A, B and C, and "A|BC" a group of two buckets. Mirrors the helpers in the mod's own Tests class.
  */
-public final class Buckets {
+public abstract class Buckets {
     private static final Map<String, Enchantment> CACHE = new HashMap<>();
 
-    private Buckets() {}
+    protected Buckets() {}
 
     public static synchronized Enchantment e(String name) {
         return CACHE.computeIfAbsent(name, Mc::bare);

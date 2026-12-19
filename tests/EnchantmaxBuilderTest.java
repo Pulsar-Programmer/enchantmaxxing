@@ -1,5 +1,3 @@
-package net.nosam08.enchantmaxxing.emm;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
@@ -19,7 +17,7 @@ import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.config.CurseOrderOptions;
 import net.nosam08.enchantmaxxing.config.EnchantifyConfig;
 import net.nosam08.enchantmaxxing.emm.ds.BucketGroup;
-import net.nosam08.enchantmaxxing.testutil.Mc;
+import net.nosam08.enchantmaxxing.emm.*;
 
 /** Exclusivity tables and the compatibility check, using a small registry of fake enchantments. */
 class EnchantmaxBuilderTest {

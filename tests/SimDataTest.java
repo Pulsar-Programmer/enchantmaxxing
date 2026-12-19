@@ -1,11 +1,9 @@
-package net.nosam08.enchantmaxxing.aom.ds;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
-import net.nosam08.enchantmaxxing.testutil.Mc;
+import net.nosam08.enchantmaxxing.aom.ds.*;
 
 class SimDataTest {
 

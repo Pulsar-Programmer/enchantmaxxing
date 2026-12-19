@@ -1,5 +1,3 @@
-package net.nosam08.enchantmaxxing.profiles;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.IOException;
@@ -12,6 +10,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import net.nosam08.enchantmaxxing.profiles.*;
 
 /**
  * Saved enchant presets. These live in config/ftt/profiles relative to the working directory; the

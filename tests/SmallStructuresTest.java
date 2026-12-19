@@ -1,6 +1,3 @@
-package net.nosam08.enchantmaxxing.emm.ds;
-
-import static net.nosam08.enchantmaxxing.testutil.Buckets.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
@@ -10,9 +7,10 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import net.nosam08.enchantmaxxing.Tuple;
+import net.nosam08.enchantmaxxing.emm.ds.*;
 
 /** ArchetypesInsert, ComparePool and MenuInstructions. */
-class SmallStructuresTest {
+class SmallStructuresTest extends Buckets {
 
     @Test
     void prepareRegistersAnEmptySet() {

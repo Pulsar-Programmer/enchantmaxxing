@@ -1,5 +1,3 @@
-package net.nosam08.enchantmaxxing.aom.graph;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
@@ -10,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.nosam08.enchantmaxxing.aom.ds.OrderString;
-import net.nosam08.enchantmaxxing.testutil.Mc;
+import net.nosam08.enchantmaxxing.aom.graph.*;
 
 /**
  * Parsing and layout of the combine-order tree. Leaves here use item ids and OBJ, which resolve

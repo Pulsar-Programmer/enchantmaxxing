@@ -1,8 +1,7 @@
-package net.nosam08.enchantmaxxing.ui;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
+import net.nosam08.enchantmaxxing.ui.*;
 
 class UiValueTypesTest {
 

@@ -69,6 +69,14 @@ dependencies {
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
 
+// All tests live together in the top-level "tests" folder, apart from the mod's code in src/main.
+sourceSets {
+	test {
+		java.srcDirs = ["tests"]
+		resources.srcDirs = []
+	}
+}
+
 test {
 	useJUnitPlatform()
 	// Profiles/ProfileStore write to "config/ftt/..." relative to the working directory, so give the

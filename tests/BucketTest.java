@@ -1,6 +1,3 @@
-package net.nosam08.enchantmaxxing.emm.ds;
-
-import static net.nosam08.enchantmaxxing.testutil.Buckets.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.HashSet;
@@ -9,9 +6,9 @@ import org.junit.jupiter.api.Test;
 
 import net.nosam08.enchantmaxxing.config.CurseOrderOptions;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
-import net.nosam08.enchantmaxxing.testutil.Mc;
+import net.nosam08.enchantmaxxing.emm.ds.*;
 
-class BucketTest {
+class BucketTest extends Buckets {
 
     @Test
     void constructors() {

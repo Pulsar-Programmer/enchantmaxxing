@@ -1,6 +1,3 @@
-package net.nosam08.enchantmaxxing.emm;
-
-import static net.nosam08.enchantmaxxing.testutil.Buckets.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
@@ -20,6 +17,7 @@ import net.nosam08.enchantmaxxing.Tuple;
 import net.nosam08.enchantmaxxing.emm.ds.ArchetypesInsert;
 import net.nosam08.enchantmaxxing.emm.ds.BucketGroup;
 import net.nosam08.enchantmaxxing.emm.ds.ComparePool;
+import net.nosam08.enchantmaxxing.emm.*;
 
 /**
  * The menu-building pipeline: ArchetypesInsert -> stc (group enchantments that interact) ->
@@ -27,7 +25,7 @@ import net.nosam08.enchantmaxxing.emm.ds.ComparePool;
  *
  * Enchantments are letters; "exclusive" pairs are what vanilla calls exclusive sets.
  */
-class OppositeArchetypesTest {
+class OppositeArchetypesTest extends Buckets {
 
     // ---- helpers ---------------------------------------------------------------------------
 

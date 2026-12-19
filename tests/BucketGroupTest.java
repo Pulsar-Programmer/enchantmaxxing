@@ -1,14 +1,12 @@
-package net.nosam08.enchantmaxxing.emm.ds;
-
-import static net.nosam08.enchantmaxxing.testutil.Buckets.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
+import net.nosam08.enchantmaxxing.emm.ds.*;
 
-class BucketGroupTest {
+class BucketGroupTest extends Buckets {
 
     @Test
     void fromInsertMakesPivotBucketAndRestBucket() {

@@ -1,5 +1,3 @@
-package net.nosam08.enchantmaxxing.tooltips;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.HashMap;
@@ -12,8 +10,8 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.nosam08.enchantmaxxing.Tuple;
 import net.nosam08.enchantmaxxing.emm.component_data.EnchantmentButton;
-import net.nosam08.enchantmaxxing.testutil.Mc;
 import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tooltips.*;
 
 class EnchantmaxProfileTest {
 

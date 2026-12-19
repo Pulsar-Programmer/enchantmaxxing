@@ -1,5 +1,3 @@
-package net.nosam08.enchantmaxxing.testutil;
-
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;

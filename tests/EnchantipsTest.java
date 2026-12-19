@@ -1,5 +1,3 @@
-package net.nosam08.enchantmaxxing.tooltips;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
@@ -17,9 +15,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
-import net.nosam08.enchantmaxxing.testutil.Mc;
 import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
+import net.nosam08.enchantmaxxing.tooltips.*;
 
 /** Task tracking on items: keys, stripping, what an anvil step added, and task shifting. */
 class EnchantipsTest {
