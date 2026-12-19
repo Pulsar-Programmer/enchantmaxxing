@@ -3,6 +3,7 @@ package net.nosam08.enchantmaxxing;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -14,12 +15,12 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.KeyMapping;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
-import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.Registries;
@@ -32,6 +33,9 @@ import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
 import net.nosam08.enchantmaxxing.emm.ds.ArchetypesInsert;
 import net.nosam08.enchantmaxxing.info.EnchantmentCatalogMenu;
 import net.nosam08.enchantmaxxing.info.EnchantmentInfoMenu;
+import net.nosam08.enchantmaxxing.info.EnchantmentPickerMenu;
+import net.nosam08.enchantmaxxing.info.ViewerTarget;
+import net.nosam08.enchantmaxxing.info.viewers.RecipeViewers;
 import net.nosam08.enchantmaxxing.mixins.HandledScreenAccessor;
 import net.nosam08.enchantmaxxing.profiles.ProfileStore;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
@@ -86,10 +90,15 @@ public class EnchantifyClient implements ClientModInitializer {
         KEY_CATEGORY
     ));
 
+    /**
+     * Opens the Enchantment Viewer, or the page of the enchantment under the mouse (inventory slots and
+     * EMI, JEI or REI panels alike). I, for "info": vanilla leaves it free, and so do the recipe viewers
+     * (R, U and A) and FTT's other keys.
+     */
     public static KeyMapping VIEWER = KeyMappingHelper.registerKeyMapping(new KeyMapping(
         "key.enchantify.viewer",
         InputConstants.Type.KEYBOARD,
-        InputConstants.UNKNOWN.getValue(), // unbound by default — assign it in Controls
+        InputConstants.KEY_I,
         KEY_CATEGORY
     ));
 
@@ -110,8 +119,15 @@ public class EnchantifyClient implements ClientModInitializer {
                 if (GRAPH.matches(keyInput)) {
                     on_graph_open(client);
                 }
-                if (VIEWER.matches(keyInput)) {
-                    on_viewer_open(client);
+                // In container screens the viewer key is handled by ContainerScreenKeyMixin, which only
+                // fires when nothing else (a search box, the anvil's name field) used the key. Elsewhere it
+                // only reacts over a recipe viewer's stack, e.g. on a JEI or EMI recipe page, so typing an
+                // "i" on a sign or in a book never opens the viewer.
+                if (VIEWER.matches(keyInput) && !(screen instanceof AbstractContainerScreen<?>)) {
+                    var hovered = RecipeViewers.hoveredStack(screen);
+                    if (!hovered.isEmpty()) {
+                        open_viewer_for(client, hovered, screen);
+                    }
                 }
             });
         });
@@ -180,32 +196,68 @@ public class EnchantifyClient implements ClientModInitializer {
     }
 
     /**
-     * Opens the Enchantment Viewer. If the hovered item carries exactly one enchantment (an
-     * enchanted book, usually), jumps straight to that enchantment's info page instead.
+     * Opens the Enchantment Viewer for the item under the mouse (see {@link #viewer_target}): its
+     * enchantment's page if it carries one, a pick list if it carries several, else the whole grid.
      */
     public static void on_viewer_open(Minecraft client){
         if(client.getConnection() == null){
             return; // No world, no enchantment registry.
         }
         var current = client.gui.screen();
-        if(current instanceof EnchantmentCatalogMenu || current instanceof EnchantmentInfoMenu){
-            return; // Already viewing; Escape goes back.
-        }
         // Container screens (chests, the inventory) can't be re-shown once replaced, so closing the
         // viewer from one returns to the game, the same as closing the Enchantmax menu does.
         var parent = current instanceof AbstractContainerScreen<?> ? null : current;
-        var item = detect_hovered_item(client);
+        open_viewer_for(client, viewer_target(client), parent);
+    }
+
+    /** Opens the page, pick list or grid for {@code item}; closing it returns to {@code parent}. */
+    public static void open_viewer_for(Minecraft client, ItemStack item, @Nullable Screen parent){
+        if(client.getConnection() == null){
+            return;
+        }
+        var current = client.gui.screen();
+        if(current instanceof EnchantmentCatalogMenu || current instanceof EnchantmentInfoMenu
+            || current instanceof EnchantmentPickerMenu){
+            return; // Already viewing; Escape goes back.
+        }
+        ItemEnchantments enchants = null;
         if(!item.isEmpty()){
-            ItemEnchantments enchants = EnchantmaxBuilder.is_book(item)
+            enchants = EnchantmaxBuilder.is_book(item)
                 ? item.get(DataComponents.STORED_ENCHANTMENTS)
                 : item.getEnchantments();
-            if(enchants != null && enchants.keySet().size() == 1){
-                Holder<Enchantment> only = enchants.keySet().iterator().next();
-                client.gui.setScreen(new EnchantmentInfoMenu(only, parent));
-                return;
+        }
+        switch (ViewerTarget.forCount(enchants == null ? 0 : enchants.keySet().size())) {
+            case PAGE -> client.gui.setScreen(new EnchantmentInfoMenu(enchants.keySet().iterator().next(), parent));
+            case PICKER -> client.gui.setScreen(new EnchantmentPickerMenu(item, enchants, parent));
+            case CATALOG -> client.gui.setScreen(new EnchantmentCatalogMenu(parent));
+        }
+    }
+
+    /**
+     * The item the viewer key means: the one on the cursor, else the one in the hovered slot, else the
+     * one under the mouse in an EMI, JEI or REI panel, else the one in the main hand.
+     */
+    public static ItemStack viewer_target(Minecraft client){
+        var screen = client.gui.screen();
+        if(screen instanceof AbstractContainerScreen<?> handledScreen){
+            var cursor = handledScreen.getMenu().getCarried();
+            if(!cursor.isEmpty()){
+                return cursor;
+            }
+            var slotWidget = ((HandledScreenAccessor)handledScreen).enchantify$getHoveredSlot();
+            var slot = slotWidget == null ? null : slotWidget.slot();
+            if(slot != null){
+                var stack = slot.getItem();
+                return stack == null ? ItemStack.EMPTY : stack;
             }
         }
-        client.gui.setScreen(new EnchantmentCatalogMenu(parent));
+        if(screen != null){
+            var hovered = RecipeViewers.hoveredStack(screen);
+            if(!hovered.isEmpty()){
+                return hovered;
+            }
+        }
+        return client.player == null ? ItemStack.EMPTY : client.player.getMainHandItem();
     }
 
     /** This is called when the Enchantmaxxing Menu Key is pressed. */

@@ -40,6 +40,8 @@
     "enchantify.viewer.count": "in this world",
     "enchantify.viewer.no_world": "Join a world to browse its enchantments.",
     "enchantify.viewer.button": "Enchantments",
+    "enchantify.viewer.pick.title": "Pick an Enchantment",
+    "enchantify.viewer.pick.heading": "Which enchantment?",
     "enchantify.info.right_click_hint": "Right-click for details",
     "enchantify.info.data_pack": "data pack",
     "enchantify.info.stats": "Stats",

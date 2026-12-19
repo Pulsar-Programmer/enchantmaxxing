@@ -4,8 +4,11 @@
 - Every enchantment has its own 16x16 sprite, read from
   `assets/enchantify/textures/gui/sprites/enchantment/<namespace>/<path>.png`, so resource packs can replace them or
   add sprites for modded enchantments; `enchantment/unknown` and `enchantment/curse` are the fallbacks (#94)
-- New keybind "Open Enchantment Viewer", unbound by default; over an item with exactly one enchantment (such as an
-  enchanted book) it opens that enchantment's page directly
+- New keybind "Open Enchantment Viewer" (I by default); over an item with exactly one enchantment (such as an
+  enchanted book) it opens that enchantment's page directly, and over one with several it lists them to pick from
+- The viewer key also reads the item under the mouse in EMI, JEI and REI (side panel, bookmarks and recipe pages),
+  through small optional hooks that do nothing when those mods aren't installed; in inventories it only fires when
+  no search box or name field took the key
 - In the X menu, right-click an enchantment for its info page (Back returns to your selection), and a new
   Enchantments button opens the Viewer
 

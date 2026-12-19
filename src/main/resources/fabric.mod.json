@@ -16,6 +16,9 @@
 	"icon": "assets/enchantmaxxing/icon.png",
 	"environment": "client",
 	"accessWidener": "enchantify.accesswidener",
+	"languageAdapters": {
+		"enchantify_viewers": "net.nosam08.enchantmaxxing.info.viewers.ViewerPluginAdapter"
+	},
 	"entrypoints": {
 		"client": [
 			"net.nosam08.enchantmaxxing.EnchantifyClient"
@@ -23,6 +26,10 @@
 
 		"walksylib": [
 			"net.nosam08.enchantmaxxing.config.EnchantifyWalksyApi"
+		],
+
+		"jei_mod_plugin": [
+			{ "adapter": "enchantify_viewers", "value": "jei" }
 		]
 	},
 	"mixins": [
