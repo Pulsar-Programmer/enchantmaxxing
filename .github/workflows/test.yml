@@ -1,0 +1,61 @@
+name: Test
+
+# Runs the JUnit suite (tests/) on every push and pull request, so problems show up before a
+# release. The publish workflow's "./gradlew build" runs the same tests again when a tag is pushed.
+on:
+  push:
+    branches:
+      - main
+      - '[0-9]*'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+
+      - name: Build the jar
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assemble --stacktrace
+          ls -l build/libs
+          unzip -p build/libs/enchantmaxxing-*[!s].jar fabric.mod.json || true
+
+      - name: Tests as they are
+        id: plain
+        continue-on-error: true
+        run: ./gradlew test --stacktrace
+
+      - name: Tests with WalksyLib's Minecraft pin ignored
+        if: always()
+        run: |
+          mkdir -p build/test-run/config
+          echo '{"version":1,"overrides":{"walksylib":{"-depends":{"minecraft":""}}}}' > build/test-run/config/fabric_loader_dependencies.json
+          ./gradlew test --stacktrace --rerun
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as E
+          t=f=s=0
+          for p in glob.glob('build/test-results/test/*.xml'):
+              r=E.parse(p).getroot(); t+=int(r.get('tests')); f+=int(r.get('failures'))+int(r.get('errors')); s+=int(r.get('skipped'))
+          print('TOTAL', t, 'FAILED', f, 'SKIPPED', s)
+          PY
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: build/reports/tests/test/
+          if-no-files-found: ignore

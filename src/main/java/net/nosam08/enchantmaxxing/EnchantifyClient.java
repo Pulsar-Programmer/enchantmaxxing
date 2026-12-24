@@ -60,31 +60,40 @@ public class EnchantifyClient implements ClientModInitializer {
     public static final KeyMapping.Category KEY_CATEGORY =
         new KeyMapping.Category(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
 
-    public static KeyMapping MAXXING = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-        "key.enchantify.opengui",
-        InputConstants.Type.KEYBOARD,
-        InputConstants.KEY_X,
-        KEY_CATEGORY
-    )); //does OWO Lib have something to make this better?
+    // Registered in onInitializeClient rather than in static initializers, so that reading
+    // EnchantifyClient.CONFIG (as the unit tests do) doesn't need a running Minecraft client.
+    public static KeyMapping MAXXING;
+    public static KeyMapping ORDERING;
+    public static KeyMapping GRAPH;
 
-    public static KeyMapping ORDERING = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-        "key.enchantify.ordering",
-        InputConstants.Type.KEYBOARD,
-        InputConstants.KEY_Y,
-        KEY_CATEGORY
-    ));
+    private static void registerKeyMappings() {
+        MAXXING = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+            "key.enchantify.opengui",
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_X,
+            KEY_CATEGORY
+        )); //does OWO Lib have something to make this better?
 
-    public static KeyMapping GRAPH = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-        "key.enchantify.graph",
-        InputConstants.Type.KEYBOARD,
-        InputConstants.UNKNOWN.getValue(), // unbound by default — assign it in Controls
-        KEY_CATEGORY
-    ));
+        ORDERING = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+            "key.enchantify.ordering",
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_Y,
+            KEY_CATEGORY
+        ));
+
+        GRAPH = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+            "key.enchantify.graph",
+            InputConstants.Type.KEYBOARD,
+            InputConstants.UNKNOWN.getValue(), // unbound by default — assign it in Controls
+            KEY_CATEGORY
+        ));
+    }
 
     public static ArchetypesInsert GLOBAL_ARCHETYPES;
 
     @Override
     public void onInitializeClient() {
+        registerKeyMappings();
         Tests.testing();
 
         ScreenEvents.BEFORE_INIT.register((client, _screen, scaledWidth, scaledHeight) -> {
