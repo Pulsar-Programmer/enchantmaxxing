@@ -1,6 +1,6 @@
 2.1.0+26.4.1
 - Updated to Minecraft 26.4.1 (fabric.mod.json now declares `minecraft ">=26.4.1 <26.5"`; 26.4 lives on the `26.4` branch)
-- Bumped dependencies for 26.4.1: Fabric API 0.170.0+26.4.1, Mod Menu 22.0.0-rc.2
+- Bumped dependencies for 26.4.1: Fabric API 0.170.1+26.4.1, Mod Menu 22.0.0-rc.3
 - Anvil orders are now solved with a subset DP instead of a move-by-move search: same optimal cost, much faster on
   items with many enchantments (#118)
 - Item tooltips skip the task lookup when there are no active tasks
