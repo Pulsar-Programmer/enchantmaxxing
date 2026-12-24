@@ -17,7 +17,7 @@ class ScratchMixinTargetsTest {
 
     @Test
     void mixinsApply() throws Exception {
-        Mc.start();
+        Mc.boot();
         assertTrue(mixedIn(load("net.minecraft.world.inventory.AnvilMenu"), "onAnvil"));
         assertTrue(mixedIn(load("net.minecraft.world.inventory.AbstractContainerMenu"), "onSlotClick"));
         assertTrue(mixedIn(load("net.minecraft.world.inventory.GrindstoneMenu$4"), "onGrindOutputTaken"));
