@@ -31,7 +31,6 @@
     "option.enchantify.do_anvil_notes.tooltip": "Determines whether to do anvil prioritization notes.",
     "option.enchantify.next_fuse_color": "Next Fuse Color",
     "option.enchantify.next_fuse_color.tooltip": "The color of anvil prioritization notes.",
-    
 
     "key.enchantify.opengui": "Open Enchantmaxxing Modification Menu",
     "key.enchantify.ordering": "Open Anvil Ordering Menu",
@@ -40,5 +39,22 @@
 
     "option.enchantify.enchantmax.back": "Back",
     "option.enchantify.enchantmax.apply": "Apply",
-    "enchantment.level.0": "Ø"
+    "enchantment.level.0": "Ø",
+
+    "gui.enchantify.profile.none": "None",
+    "gui.enchantify.profile.default": "Default",
+    "gui.enchantify.profile.select": "Select Profile",
+    "gui.enchantify.profile.add": "Add Profile",
+    "gui.enchantify.profile.save": "Save Profile",
+    "gui.enchantify.profile.delete": "Delete Profile",
+    "gui.enchantify.profile.create": "Create Profile",
+
+    "gui.enchantify.calculating": "Calculating…",
+    "gui.enchantify.task.cancel": "Cancel Task",
+    "gui.enchantify.task.view_graph": "View Order Graph",
+    "gui.enchantify.task.total_cost": "Total Level Cost",
+    "gui.enchantify.graph.cost": "Cost: %s",
+    "message.enchantify.calculating_order": "Calculating order…",
+
+    "modmenu.descriptionTranslation.enchantify": "Mod that helps max out enchants on items."
 }

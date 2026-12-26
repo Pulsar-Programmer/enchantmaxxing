@@ -1,0 +1,59 @@
+{
+    "title.enchantify.config": "Pengaturan FTT",
+    "key.category.enchantify.main": "Pengaturan FTT",
+
+    "category.enchantify.general": "Umum",
+    "option.enchantify.defaultX": "Maksimalkan barang secara bawaan",
+    "option.enchantify.defaultX.tooltip": "Melewati penekanan tombol `X` yang diperlukan untuk mulai memaksimalkan barang.",
+    "option.enchantify.hoverColor": "Warna pesona di keterangan",
+    "option.enchantify.hoverColor.tooltip": "Warna pesona yang dibutuhkan yang muncul di bawah barang.",
+    "option.enchantify.is_static": "Catatan Enchantmax statis",
+    "option.enchantify.is_static.tooltip": "Menentukan apakah pesona yang sudah terpasang juga dimaksimalkan.",
+
+    "category.enchantify.menu": "Menu",
+    "option.enchantify.do_autofuse": "Afterfuse di menu",
+    "option.enchantify.do_autofuse.tooltip": "Menentukan apakah peningkatan Afterfuse pada menu pengubah pesona digunakan.",
+    "option.enchantify.anvil_apply_sound": "Suara landasan saat menerapkan",
+    "option.enchantify.anvil_apply_sound.tooltip": "Menentukan apakah suara landasan diputar saat kamu mengklik Terapkan.",
+    "option.enchantify.do_fancy_menu": "Menu mewah",
+    "option.enchantify.do_fancy_menu.tooltip": "Menentukan apakah menu mewah atau menu biasa yang digunakan.",
+    "option.enchantify.force_combinable": "Paksa pesona bisa digabung",
+    "option.enchantify.force_combinable.tooltip": "Mengabaikan semua eksklusivitas pesona sehingga pesona apa pun bisa ditumpuk (mis. semua perlindungan). Gunakan dengan mod kompatibilitas yang membuka penggabungan di landasan tetapi tidak lolos pemeriksaan canBeCombined dari game. Mod yang mengubah canBeCombined terdeteksi otomatis dan tidak memerlukan ini.",
+    "option.enchantify.curse_order": "Urutan kutukan",
+    "option.enchantify.curse_order.tooltip": "Menentukan urutan kutukan di menu.",
+    "option.enchantify.top": "ATAS",
+    "option.enchantify.bottom": "BAWAH",
+    "option.enchantify.off": "MATI",
+    "option.enchantify.random": "ACAK",
+
+    "category.enchantify.anvil": "Prioritas landasan",
+    "option.enchantify.do_anvil_notes": "Catatan prioritas landasan",
+    "option.enchantify.do_anvil_notes.tooltip": "Menentukan apakah catatan prioritas landasan ditampilkan.",
+    "option.enchantify.next_fuse_color": "Warna penggabungan berikutnya",
+    "option.enchantify.next_fuse_color.tooltip": "Warna catatan prioritas landasan.",
+
+    "key.enchantify.opengui": "Buka menu pengubah Enchantmaxxing",
+    "key.enchantify.ordering": "Buka menu urutan landasan",
+    "key.enchantify.graph": "Buka grafik urutan untuk barang yang ditunjuk",
+
+    "option.enchantify.enchantmax.back": "Kembali",
+    "option.enchantify.enchantmax.apply": "Terapkan",
+    "enchantment.level.0": "Ø",
+
+    "gui.enchantify.profile.none": "Tidak ada",
+    "gui.enchantify.profile.default": "Bawaan",
+    "gui.enchantify.profile.select": "Pilih profil",
+    "gui.enchantify.profile.add": "Tambah profil",
+    "gui.enchantify.profile.save": "Simpan profil",
+    "gui.enchantify.profile.delete": "Hapus profil",
+    "gui.enchantify.profile.create": "Buat profil",
+
+    "gui.enchantify.calculating": "Menghitung…",
+    "gui.enchantify.task.cancel": "Batalkan tugas",
+    "gui.enchantify.task.view_graph": "Lihat grafik urutan",
+    "gui.enchantify.task.total_cost": "Total biaya level",
+    "gui.enchantify.graph.cost": "Biaya: %s",
+    "message.enchantify.calculating_order": "Menghitung urutan…",
+
+    "modmenu.descriptionTranslation.enchantify": "Mod yang membantu memaksimalkan pesona pada barang."
+}
