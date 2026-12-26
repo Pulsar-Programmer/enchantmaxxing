@@ -202,7 +202,10 @@ public class EnchantifyClient implements ClientModInitializer {
             //     Enchantify.LOGGER.info(bucketGroup.display());
             // }
 
-            client.gui.setScreen(CONFIG.classic_menu ? EnchantmaxMenu.direct(item, instructions) : new StarChartMenu(item, instructions));
+            client.gui.setScreen(switch(CONFIG.menu_style){
+                case CLASSIC -> EnchantmaxMenu.direct(item, instructions);
+                case STAR_CHART -> new StarChartMenu(item, instructions);
+            });
         } else {
             var instructions = EnchantmaxBuilder.build_afterfuse(item);
             if(instructions.rows.isEmpty()){

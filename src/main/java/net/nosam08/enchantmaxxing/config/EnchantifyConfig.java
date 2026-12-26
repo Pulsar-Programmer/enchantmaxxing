@@ -38,8 +38,8 @@ public class EnchantifyConfig {
     /** Determines whether to use the Anvil sound when clicking apply to your item. */
     public boolean anvil_apply_sound = false;
 
-    /** Opens the older list of buttons instead of the star chart. */
-    public boolean classic_menu = false;
+    /** Which menu opens to choose enchantments. */
+    public MenuStyle menu_style = MenuStyle.CLASSIC;
 
     /** Determines whether to implement the fancy menu or the regular one. */
     public boolean do_fancy_menu = false; //TODO

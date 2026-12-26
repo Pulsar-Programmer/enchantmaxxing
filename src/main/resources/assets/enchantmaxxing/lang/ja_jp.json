@@ -49,11 +49,9 @@
     "gui.enchantify.profile.delete": "プロファイルを削除",
     "gui.enchantify.profile.create": "プロファイルを作成",
 
-    "gui.enchantify.stars.lit": "点灯中の星: %s",
     "gui.enchantify.stars.on_item": "アイテムの現在のレベル: %s",
     "gui.enchantify.stars.rivals": "併用不可: %s",
-    "gui.enchantify.stars.complete": "星座が完成",
-    "gui.enchantify.stars.hint": "名前をクリックで最大レベル、星をクリックで好きなレベルを選択",
+    "gui.enchantify.stars.hint": "名前をクリックで最大レベル、点をクリックでそのレベルを選択",
 
     "gui.enchantify.calculating": "計算中…",
     "gui.enchantify.task.cancel": "タスクを取り消す",

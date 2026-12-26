@@ -49,11 +49,9 @@
     "gui.enchantify.profile.delete": "Profiel verwijderen",
     "gui.enchantify.profile.create": "Profiel aanmaken",
 
-    "gui.enchantify.stars.lit": "Brandende sterren: %s",
     "gui.enchantify.stars.on_item": "Op het voorwerp: %s",
     "gui.enchantify.stars.rivals": "Gaat niet samen met %s",
-    "gui.enchantify.stars.complete": "Sterrenbeeld voltooid",
-    "gui.enchantify.stars.hint": "Klik op een naam voor het hoogste niveau, of op een ster voor het niveau dat je wilt",
+    "gui.enchantify.stars.hint": "Klik op een naam voor het hoogste niveau, of op een punt voor een bepaald niveau",
 
     "gui.enchantify.calculating": "Berekenen…",
     "gui.enchantify.task.cancel": "Taak annuleren",

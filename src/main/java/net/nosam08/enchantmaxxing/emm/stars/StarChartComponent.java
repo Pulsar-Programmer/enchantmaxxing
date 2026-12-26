@@ -403,7 +403,7 @@ public class StarChartComponent extends UIComponent {
         return Component.literal(this.font.plainSubstrByWidth(name.getString(), Math.max(0, width - this.font.width("…"))) + "…");
     }
 
-    /** Top left: what is under the mouse, or how the build stands. */
+    /** Top left: what is under the mouse, or the item and, until something is chosen, how to choose. */
     private void drawCaption(GuiGraphicsExtractor context, ChartLayout at, @Nullable Hit hit, boolean complete) {
         List<Component> lines = new ArrayList<>();
         int title = 0xFFFFFFFF;
@@ -419,9 +419,7 @@ public class StarChartComponent extends UIComponent {
             }
         } else {
             lines.add(this.item.getHoverName());
-            lines.add(complete ? Component.translatable("gui.enchantify.stars.complete")
-                : this.chart.chosenCount() == 0 ? Component.translatable("gui.enchantify.stars.hint")
-                : Component.translatable("gui.enchantify.stars.lit", this.chart.chosenCount()));
+            if (this.chart.chosenCount() == 0) lines.add(Component.translatable("gui.enchantify.stars.hint"));
             if (complete) title = GOLD;
         }
         // Wrap it narrower until it is clear of the names around the circle.

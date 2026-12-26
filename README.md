@@ -3,29 +3,23 @@
 FTT helps you fully max out the enchantments on your gear. It is even compatible with mods that add new or modify existing enchantments!
 
 To start, hover over an item and press X to open up a menu to that lets you choose which enchantments should be present in your maxed out items.
-The menu shows every enchantment the item can take, with a bracket joining the ones that can't all go together. (ex. Sharpness | Bane of Arthropods | Smite; Loyalty, Channeling | Riptide)
+The menu features the list of all enchantments in the game, with the bars indicating incompatible paths. (ex. Sharpness | Bane of Arthropods | Smite; Loyalty, Channeling | Riptide)
 It will let you choose certain profiles to save and configure.
 If you have default profiles on, what is regarded as the best build will be automatically configured - note that this does not consider modded enchants.
 
 Hovering over an item that is configured will list in orange the enchantments that need to be applied to the item to max it out. You can choose which items to show this menu on, including modded ones.
 
-# The Star Chart
+# Star Chart Menu
 
-Press X and the sky opens up. Your item hangs in the middle, and every enchantment it can take is a star on its own ray. The further out a star sits, the higher its level; the rim is the highest level there is.
+Set `Menu Style` to `STAR_CHART` in the config and X opens a star chart instead of the list of buttons. Each enchantment the item can take has a ray around it, and a point further out is a higher level.
 
-![The star chart with a sword's build half finished](https://raw.githubusercontent.com/Pulsar-Programmer/enchantmaxxing/main/docs/star-chart.png)
+![The star chart menu](https://raw.githubusercontent.com/Pulsar-Programmer/enchantmaxxing/main/docs/star-chart.png)
 
-Light the stars you want and they join into a constellation. Every build draws its own shape, and a dent in it is a level you left behind.
-
-- Click a name to jump straight to its highest level. Click it again to put it out.
-- Click a mark on a ray, or drag along it, to choose that level. The mouse wheel moves it one step, and a right click clears it.
-- Enchantments that can't go together sit side by side under one bracket. Light one and the others go dim; light a dim one and it takes over.
-- Blue means the item already has it.
-- Books know too many enchantments for one sky. Scroll over empty space, or use the arrows, to turn to the next.
-
-Light everything there is to light and the whole rim turns gold.
-
-If you liked the list of buttons better, turn on `Classic Menu` in the config.
+- Click a name for its highest level. Click it again to clear it.
+- Click a point on a ray, or drag along it, for an exact level. The mouse wheel changes it by one, and a right click clears it.
+- Enchantments that exclude each other are joined by a bracket. Choosing one replaces the other.
+- Blue points are levels the item already has.
+- Books have two pages. Scroll over empty space or use the arrows.
 
 # Profiles
 

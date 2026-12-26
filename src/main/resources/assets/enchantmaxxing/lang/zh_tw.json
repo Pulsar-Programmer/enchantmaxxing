@@ -49,11 +49,9 @@
     "gui.enchantify.profile.delete": "刪除設定檔",
     "gui.enchantify.profile.create": "建立設定檔",
 
-    "gui.enchantify.stars.lit": "已點亮的星：%s",
     "gui.enchantify.stars.on_item": "物品目前等級：%s",
     "gui.enchantify.stars.rivals": "無法與 %s 共存",
-    "gui.enchantify.stars.complete": "星座已完成",
-    "gui.enchantify.stars.hint": "點擊名稱選擇最高等級，點擊星星選擇想要的等級",
+    "gui.enchantify.stars.hint": "點擊名稱選擇最高等級，點擊圓點選擇具體等級",
 
     "gui.enchantify.calculating": "計算中…",
     "gui.enchantify.task.cancel": "取消任務",

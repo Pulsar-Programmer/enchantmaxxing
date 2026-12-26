@@ -38,9 +38,9 @@ import net.nosam08.enchantmaxxing.ui.UIContainers;
 import net.nosam08.enchantmaxxing.ui.VerticalAlignment;
 
 /**
- * The Enchantmax menu as a night sky. The item hangs in the middle, every enchantment is a star on
- * its own ray, and the ones you light join into your build's constellation. Further out is a higher
- * level, so the shape shows at a glance how close the item is to maxed.
+ * The Enchantmax menu as a star chart, used when the config's menu style is STAR_CHART. The item is
+ * in the middle, each enchantment has its own ray, and further out is a higher level. Lines join the
+ * chosen levels.
  */
 public class StarChartMenu extends BaseUIScreen<FlowLayout> {
 

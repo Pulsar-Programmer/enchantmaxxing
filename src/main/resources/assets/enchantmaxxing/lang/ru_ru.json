@@ -49,11 +49,9 @@
     "gui.enchantify.profile.delete": "Удалить профиль",
     "gui.enchantify.profile.create": "Создать профиль",
 
-    "gui.enchantify.stars.lit": "Зажжено звёзд: %s",
     "gui.enchantify.stars.on_item": "На предмете: %s",
     "gui.enchantify.stars.rivals": "Не сочетается с: %s",
-    "gui.enchantify.stars.complete": "Созвездие собрано",
-    "gui.enchantify.stars.hint": "Нажмите на название для высшего уровня или на звезду для нужного уровня",
+    "gui.enchantify.stars.hint": "Нажмите на название для высшего уровня или на точку для нужного уровня",
 
     "gui.enchantify.calculating": "Расчёт…",
     "gui.enchantify.task.cancel": "Отменить задачу",

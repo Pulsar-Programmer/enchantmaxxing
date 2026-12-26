@@ -49,11 +49,9 @@
     "gui.enchantify.profile.delete": "Supprimer le profil",
     "gui.enchantify.profile.create": "Créer le profil",
 
-    "gui.enchantify.stars.lit": "Étoiles allumées : %s",
     "gui.enchantify.stars.on_item": "Sur l'objet : %s",
     "gui.enchantify.stars.rivals": "Incompatible avec %s",
-    "gui.enchantify.stars.complete": "Constellation complète",
-    "gui.enchantify.stars.hint": "Cliquez sur un nom pour le niveau maximal, ou sur une étoile pour le niveau voulu",
+    "gui.enchantify.stars.hint": "Cliquez sur un nom pour le niveau maximal, ou sur un point pour un niveau précis",
 
     "gui.enchantify.calculating": "Calcul en cours…",
     "gui.enchantify.task.cancel": "Annuler la tâche",

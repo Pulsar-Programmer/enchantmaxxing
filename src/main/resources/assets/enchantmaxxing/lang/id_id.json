@@ -49,11 +49,9 @@
     "gui.enchantify.profile.delete": "Hapus profil",
     "gui.enchantify.profile.create": "Buat profil",
 
-    "gui.enchantify.stars.lit": "Bintang menyala: %s",
     "gui.enchantify.stars.on_item": "Pada item: %s",
     "gui.enchantify.stars.rivals": "Tidak bisa digabung dengan %s",
-    "gui.enchantify.stars.complete": "Rasi bintang lengkap",
-    "gui.enchantify.stars.hint": "Klik nama untuk level tertinggi, atau bintang untuk level yang diinginkan",
+    "gui.enchantify.stars.hint": "Klik nama untuk level tertinggi, atau titik untuk level tertentu",
 
     "gui.enchantify.calculating": "Menghitung…",
     "gui.enchantify.task.cancel": "Batalkan tugas",

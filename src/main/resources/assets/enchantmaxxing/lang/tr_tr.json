@@ -49,11 +49,9 @@
     "gui.enchantify.profile.delete": "Profili sil",
     "gui.enchantify.profile.create": "Profil oluştur",
 
-    "gui.enchantify.stars.lit": "Yanan yıldızlar: %s",
     "gui.enchantify.stars.on_item": "Eşyanın üzerinde: %s",
     "gui.enchantify.stars.rivals": "Şununla birleşmez: %s",
-    "gui.enchantify.stars.complete": "Takımyıldız tamamlandı",
-    "gui.enchantify.stars.hint": "En yüksek seviye için bir ada, istediğin seviye için bir yıldıza tıkla",
+    "gui.enchantify.stars.hint": "En yüksek seviye için bir ada, belirli bir seviye için bir noktaya tıkla",
 
     "gui.enchantify.calculating": "Hesaplanıyor…",
     "gui.enchantify.task.cancel": "Görevi iptal et",

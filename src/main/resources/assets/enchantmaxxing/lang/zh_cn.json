@@ -49,11 +49,9 @@
     "gui.enchantify.profile.delete": "删除方案",
     "gui.enchantify.profile.create": "创建方案",
 
-    "gui.enchantify.stars.lit": "已点亮的星：%s",
     "gui.enchantify.stars.on_item": "物品当前等级：%s",
     "gui.enchantify.stars.rivals": "无法与 %s 共存",
-    "gui.enchantify.stars.complete": "星座已完成",
-    "gui.enchantify.stars.hint": "点击名称选择最高等级，点击星星选择想要的等级",
+    "gui.enchantify.stars.hint": "点击名称选择最高等级，点击圆点选择具体等级",
 
     "gui.enchantify.calculating": "计算中…",
     "gui.enchantify.task.cancel": "取消任务",

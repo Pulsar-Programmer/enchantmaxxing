@@ -49,11 +49,9 @@
     "gui.enchantify.profile.delete": "Xóa hồ sơ",
     "gui.enchantify.profile.create": "Tạo hồ sơ",
 
-    "gui.enchantify.stars.lit": "Sao đang sáng: %s",
     "gui.enchantify.stars.on_item": "Trên vật phẩm: %s",
     "gui.enchantify.stars.rivals": "Không thể kết hợp với %s",
-    "gui.enchantify.stars.complete": "Chòm sao đã hoàn thành",
-    "gui.enchantify.stars.hint": "Nhấp vào tên để chọn cấp cao nhất, hoặc vào ngôi sao để chọn cấp bạn muốn",
+    "gui.enchantify.stars.hint": "Nhấp vào tên để chọn cấp cao nhất, hoặc vào một điểm để chọn cấp cụ thể",
 
     "gui.enchantify.calculating": "Đang tính…",
     "gui.enchantify.task.cancel": "Hủy nhiệm vụ",

@@ -49,11 +49,9 @@
     "gui.enchantify.profile.delete": "프로필 삭제",
     "gui.enchantify.profile.create": "프로필 만들기",
 
-    "gui.enchantify.stars.lit": "켜진 별: %s",
     "gui.enchantify.stars.on_item": "아이템의 현재 레벨: %s",
     "gui.enchantify.stars.rivals": "함께 쓸 수 없음: %s",
-    "gui.enchantify.stars.complete": "별자리 완성",
-    "gui.enchantify.stars.hint": "이름을 클릭하면 최고 레벨, 별을 클릭하면 원하는 레벨을 선택합니다",
+    "gui.enchantify.stars.hint": "이름을 클릭하면 최고 레벨, 점을 클릭하면 해당 레벨을 선택합니다",
 
     "gui.enchantify.calculating": "계산 중…",
     "gui.enchantify.task.cancel": "작업 취소",

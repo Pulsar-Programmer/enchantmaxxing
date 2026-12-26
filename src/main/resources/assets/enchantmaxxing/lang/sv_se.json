@@ -49,11 +49,9 @@
     "gui.enchantify.profile.delete": "Ta bort profil",
     "gui.enchantify.profile.create": "Skapa profil",
 
-    "gui.enchantify.stars.lit": "Tända stjärnor: %s",
     "gui.enchantify.stars.on_item": "På föremålet: %s",
     "gui.enchantify.stars.rivals": "Går inte ihop med %s",
-    "gui.enchantify.stars.complete": "Stjärnbilden är klar",
-    "gui.enchantify.stars.hint": "Klicka på ett namn för högsta nivån, eller på en stjärna för nivån du vill ha",
+    "gui.enchantify.stars.hint": "Klicka på ett namn för högsta nivån, eller på en punkt för en viss nivå",
 
     "gui.enchantify.calculating": "Beräknar…",
     "gui.enchantify.task.cancel": "Avbryt uppgift",
