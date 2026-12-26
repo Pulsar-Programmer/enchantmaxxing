@@ -63,7 +63,7 @@ public final class FttControls {
                 .option(keybind("Open Order Graph", GRAPH,
                     "Opens the order graph for the item you are hovering or holding, if it has an active task."))
                 .option(keybind("Open Enchantment Viewer", VIEWER,
-                    "Shows the enchantment you are hovering, or all of them."))
+                    "Shows the enchantments of the item you are hovering, or all of them."))
                 .build())
             .build();
     }
