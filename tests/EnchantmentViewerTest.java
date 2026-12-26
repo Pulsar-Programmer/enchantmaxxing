@@ -19,27 +19,21 @@ import net.nosam08.enchantmaxxing.ui.*;
 /** The Enchantment Viewer's icons and its smaller scale. */
 class EnchantmentViewerTest {
 
-    private static String sprite(String id, boolean curse, IconSet set, int candidate) {
-        return EnchantmentSprites.candidates(id, curse, set).get(candidate).toString();
+    private static String sprite(String id, IconSet set, int candidate) {
+        return EnchantmentSprites.candidates(id, set).get(candidate).toString();
     }
 
     @Test
     void resourcePackIconsWinOverThePickedSet() {
-        assertEquals("enchantify:enchantment/minecraft/sharpness", sprite("minecraft:sharpness", false, IconSet.ICON_SET_1, 0));
-        assertEquals("enchantify:enchantment_set_1/minecraft/sharpness", sprite("minecraft:sharpness", false, IconSet.ICON_SET_1, 1));
-        assertEquals("enchantify:enchantment_set_2/minecraft/sharpness", sprite("minecraft:sharpness", false, IconSet.ICON_SET_2, 1));
-    }
-
-    @Test
-    void enchantmentsWithoutAnIconFallBackWithinTheSet() {
-        assertEquals("enchantify:enchantment_set_2/unknown", sprite("mymod:frostbite", false, IconSet.ICON_SET_2, 3));
-        assertEquals("enchantify:enchantment_set_1/curse", sprite("mymod:doom", true, IconSet.ICON_SET_1, 3));
+        assertEquals("enchantify:enchantment/minecraft/sharpness", sprite("minecraft:sharpness", IconSet.ICON_SET_1, 0));
+        assertEquals("enchantify:enchantment_set_1/minecraft/sharpness", sprite("minecraft:sharpness", IconSet.ICON_SET_1, 1));
+        assertEquals("enchantify:enchantment_set_2/minecraft/sharpness", sprite("minecraft:sharpness", IconSet.ICON_SET_2, 1));
     }
 
     @Test
     void bothSetsCoverTheSameEnchantments() throws Exception {
         var one = icons("enchantment_set_1");
-        assertEquals(45, one.size());
+        assertEquals(43, one.size());
         assertEquals(one, icons("enchantment_set_2"));
         assertEquals(IconSet.ICON_SET_1, LabsConfig.icon_set);
     }
@@ -54,9 +48,20 @@ class EnchantmentViewerTest {
     }
 
     @Test
-    void compactScaleFollowsTheGuiScaleInWholePixels() {
-        int[] expected = {1, 2, 2, 2, 3, 3, 4, 4};
-        for (int scale = 1; scale <= 8; scale++) assertEquals(expected[scale - 1], ScaledContainer.compact(scale));
+    void theViewerFollowsTheGuiScaleInWholePixels() {
+        int[] regular = {1, 2, 3, 3, 4, 5, 6, 6};
+        int[] condensed = {1, 2, 2, 2, 3, 3, 4, 4};
+        for (int scale = 1; scale <= 8; scale++) {
+            assertEquals(regular[scale - 1], ScaledContainer.shrink(scale, 0.75));
+            assertEquals(condensed[scale - 1], ScaledContainer.shrink(scale, 0.5));
+        }
+    }
+
+    @Test
+    void labsHasASectionPerFeature() {
+        var sections = LabsConfig.category().groups().stream().map(group -> group.getName()).toList();
+        assertEquals(java.util.List.of("Enchantmaxxing Menu", "Anvil Ordering", "Checklist", "Enchantment Viewer"), sections);
+        assertFalse(LabsConfig.condensed);
     }
 
     /** At half scale a 100x100 screen has room for 200x200, and the mouse lands where things are drawn. */

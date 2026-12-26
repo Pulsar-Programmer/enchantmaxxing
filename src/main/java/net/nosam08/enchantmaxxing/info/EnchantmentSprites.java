@@ -2,10 +2,11 @@ package net.nosam08.enchantmaxxing.info;
 
 import java.util.List;
 
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.nosam08.enchantmaxxing.labs.LabsConfig;
 
@@ -21,28 +22,23 @@ public final class EnchantmentSprites {
     private static final String NAMESPACE = "enchantify";
     private static final String OVERRIDES = "enchantment";
 
-    /** The first of {@link #candidates} that has a texture. */
+    /** The enchantment's icon, or {@code null} if neither a resource pack nor the picked set has one. */
+    @Nullable
     public static Identifier sprite(Holder<Enchantment> enchantment) {
         var resources = Minecraft.getInstance().getResourceManager();
-        var candidates = candidates(enchantment.getRegisteredName(), enchantment.is(EnchantmentTags.CURSE), LabsConfig.icon_set);
-        for (var sprite : candidates) {
+        for (var sprite : candidates(enchantment.getRegisteredName(), LabsConfig.icon_set)) {
             var texture = sprite.withPath(path -> "textures/gui/sprites/" + path + ".png");
             if (resources.getResource(texture).isPresent()) return sprite;
         }
-        return candidates.getLast();
+        return null;
     }
 
-    /** The sprites to try, best first: the enchantment's own icon, then the curse or unknown fallback. */
-    public static List<Identifier> candidates(String enchantmentId, boolean curse, IconSet set) {
-        String own = enchantmentId.replace(':', '/');
-        String fallback = curse ? "curse" : "unknown";
+    /** The sprites to try, best first. */
+    public static List<Identifier> candidates(String enchantmentId, IconSet set) {
+        String name = enchantmentId.replace(':', '/');
         return List.of(
-            id(OVERRIDES, own), id(set.folder, own),
-            id(OVERRIDES, fallback), id(set.folder, fallback)
+            Identifier.fromNamespaceAndPath(NAMESPACE, OVERRIDES + "/" + name),
+            Identifier.fromNamespaceAndPath(NAMESPACE, set.folder + "/" + name)
         );
-    }
-
-    private static Identifier id(String folder, String name) {
-        return Identifier.fromNamespaceAndPath(NAMESPACE, folder + "/" + name);
     }
 }

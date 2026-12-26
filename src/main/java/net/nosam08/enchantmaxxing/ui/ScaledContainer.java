@@ -27,15 +27,15 @@ public class ScaledContainer<C extends UIComponent> extends ParentUIComponent {
         this.adopt(child);
     }
 
-    /** Half the GUI scale, in whole screen pixels so text stays sharp. Scales 1 and 2 are already small. */
-    public static int compact(int guiScale) {
-        return guiScale <= 2 ? guiScale : (guiScale + 1) / 2;
+    /** A part of the GUI scale, rounded up to whole screen pixels so text stays sharp. Scales 1 and 2 are already small. */
+    public static int shrink(int guiScale, double size) {
+        return guiScale <= 2 ? guiScale : (int) Math.ceil(guiScale * size);
     }
 
-    /** What to multiply the current GUI scale by to get its {@link #compact} scale. */
-    public static double compactRatio() {
+    /** What to multiply the current GUI scale by to {@link #shrink} it. */
+    public static double ratio(double size) {
         int guiScale = Minecraft.getInstance().getWindow().getGuiScale();
-        return compact(guiScale) / (double) guiScale;
+        return shrink(guiScale, size) / (double) guiScale;
     }
 
     public C child() {

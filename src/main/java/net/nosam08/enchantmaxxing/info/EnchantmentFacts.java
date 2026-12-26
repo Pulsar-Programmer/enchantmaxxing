@@ -12,6 +12,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Holder;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
@@ -57,7 +58,38 @@ final class EnchantmentFacts {
 
     /** Levels a max-level book adds at the anvil, before work penalties. */
     static int bookCost(Holder<Enchantment> e) {
-        return Math.max(1, e.value().getAnvilCost() / 2) * e.value().getMaxLevel();
+        return bookCostPerLevel(e) * e.value().getMaxLevel();
+    }
+
+    /** Anvil levels per enchantment level from a book: half of what it costs from an item. */
+    static int bookCostPerLevel(Holder<Enchantment> e) {
+        return Math.max(1, e.value().getAnvilCost() / 2);
+    }
+
+    /** The name for a rarity weight, which is how often tables and loot pick the enchantment. */
+    static String rarityKey(int weight) {
+        if (weight >= 10) return "enchantify.info.rarity.common";
+        if (weight >= 5) return "enchantify.info.rarity.uncommon";
+        if (weight >= 2) return "enchantify.info.rarity.rare";
+        return "enchantify.info.rarity.very_rare";
+    }
+
+    /** The equipment slots it works in, e.g. {@code mainhand}. */
+    static List<String> slots(Holder<Enchantment> e) {
+        return e.value().definition().slots().stream().map(slot -> slot.getSerializedName()).toList();
+    }
+
+    /** A colored tag; {@code key} is its translation key. */
+    record Flag(String key, int color) {}
+
+    static List<Flag> flags(Holder<Enchantment> e) {
+        List<Flag> flags = new ArrayList<>();
+        if (e.is(EnchantmentTags.CURSE)) flags.add(new Flag("enchantify.info.flag.curse", 0xFFFA655D));
+        if (e.is(EnchantmentTags.TREASURE)) flags.add(new Flag("enchantify.info.flag.treasure", 0xFFFFC94A));
+        if (e.is(EnchantmentTags.IN_ENCHANTING_TABLE)) flags.add(new Flag("enchantify.info.flag.table", 0xFFB58CFF));
+        if (e.is(EnchantmentTags.TRADEABLE)) flags.add(new Flag("enchantify.info.flag.tradeable", 0xFF6BDB6B));
+        if (e.is(EnchantmentTags.ON_RANDOM_LOOT)) flags.add(new Flag("enchantify.info.flag.loot", 0xFF5FC8E8));
+        return flags;
     }
 
     /** The enchantments that can't share an item with this one, respecting compat mods and Force Combinable. */

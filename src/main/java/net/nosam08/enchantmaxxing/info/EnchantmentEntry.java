@@ -4,12 +4,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
 import net.nosam08.enchantmaxxing.ui.CursorStyle;
@@ -24,13 +22,15 @@ class EnchantmentEntry extends UIComponent {
     private static final int PAD = 2;
     private static final int GAP = 4;
 
-    private final Identifier sprite;
+    private final EnchantmentIcon icon;
     private final Component name;
     private final Runnable onPress;
+    /** Focused by a click, which leaves no highlight behind; only keyboard focus shows. */
+    private boolean clicked = false;
 
     EnchantmentEntry(Holder<Enchantment> enchantment, int width, Runnable onPress) {
         super(Sizing.fixed(width), Sizing.fixed(HEIGHT));
-        this.sprite = EnchantmentSprites.sprite(enchantment);
+        this.icon = new EnchantmentIcon(enchantment);
         this.name = name(enchantment);
         this.onPress = onPress;
         this.cursorStyle(CursorStyle.HAND);
@@ -47,10 +47,10 @@ class EnchantmentEntry extends UIComponent {
 
     @Override
     public void draw(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks, float delta) {
-        if (this.hovered || this.focused) {
+        if (this.hovered || (this.focused && !this.clicked)) {
             context.fill(this.x, this.y, this.x + this.width, this.y + this.height, 0x30FFFFFF);
         }
-        context.blitSprite(GuiPipeline.TEXTURED, this.sprite, this.x + PAD, this.y + PAD, ICON, ICON);
+        this.icon.draw(context, this.x + PAD, this.y + PAD, ICON);
         var font = Minecraft.getInstance().font;
         context.text(font, this.name, this.x + PAD + ICON + GAP, this.y + (this.height - font.lineHeight) / 2 + 1, 0xFFFFFFFF, true);
     }
@@ -61,8 +61,15 @@ class EnchantmentEntry extends UIComponent {
     }
 
     @Override
+    public void setFocused(boolean focused) {
+        super.setFocused(focused);
+        this.clicked = false;
+    }
+
+    @Override
     public boolean onMouseDown(MouseButtonEvent click, boolean doubled) {
         if (click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
+        this.clicked = true;
         this.onPress.run();
         return true;
     }
