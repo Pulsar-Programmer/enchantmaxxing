@@ -3,15 +3,17 @@ package net.nosam08.enchantmaxxing.trims;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import org.jetbrains.annotations.Nullable;
 
 import com.google.gson.JsonParser;
 
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -22,14 +24,15 @@ import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.equipment.trim.ArmorTrim;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
-import net.nosam08.enchantmaxxing.trims.TrimPlan.Pick;
-import net.nosam08.enchantmaxxing.trims.TrimPlan.Slot;
+import net.nosam08.enchantmaxxing.trims.TrimPlan.Step;
+import net.nosam08.enchantmaxxing.trims.TrimPlan.Task;
 
 /**
  * What the game knows about trims, by the ids {@link TrimPlan} saves. Patterns and materials come from
@@ -37,15 +40,17 @@ import net.nosam08.enchantmaxxing.trims.TrimPlan.Slot;
  */
 final class TrimCatalog {
 
-    /** Mod id of Tool Trims, which puts vanilla's trim component on tools. */
-    private static final String TOOL_TRIMS = "tooltrims";
+    /** What takes trims: armor, and tools with the Tool Trims mod. */
+    private static final List<TagKey<Item>> TRIMMABLE = List.of(ItemTags.TRIMMABLE_ARMOR,
+        TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("tooltrims", "trimmable_tools")));
     /** How template ids end, after the pattern's own id. */
     private static final List<String> TEMPLATES = List.of(
-        "_armor_trim_smithing_template", "_tool_trim_smithing_template", "_trim_smithing_template", "_smithing_template");
+        "_armor_trim_smithing_template", "_tool_trim_smithing_template", "_trim_smithing_template", "_smithing_template", "_template");
     private static final String FACTS_PATH = "trims/trim_sources.json";
 
     @Nullable private static TrimFacts facts;
     @Nullable private static Map<String, Item> materials;
+    @Nullable private static Map<TrimPiece, List<String>> gear;
 
     private TrimCatalog() {}
 
@@ -53,10 +58,7 @@ final class TrimCatalog {
     static void clearCache() {
         facts = null;
         materials = null;
-    }
-
-    static boolean toolTrimsLoaded() {
-        return FabricLoader.getInstance().isModLoaded(TOOL_TRIMS);
+        gear = null;
     }
 
     // ---------------------------------------------------------------- patterns and materials
@@ -97,7 +99,7 @@ final class TrimCatalog {
 
     static boolean isTool(String pattern) {
         var known = facts().pattern(pattern);
-        return known != null ? known.isTool() : pattern.startsWith(TOOL_TRIMS + ":")
+        return known != null ? known.isTool() : pattern.startsWith("tooltrims:")
             || BuiltInRegistries.ITEM.getKey(template(pattern).getItem()).getPath().contains("tool_trim");
     }
 
@@ -125,7 +127,7 @@ final class TrimCatalog {
         for (var ending : TEMPLATES) {
             if (!id.endsWith(ending)) continue;
             var pattern = id.substring(0, id.length() - ending.length());
-            return holder(Registries.TRIM_PATTERN, pattern) == null ? null : pattern;
+            if (holder(Registries.TRIM_PATTERN, pattern) != null) return pattern;
         }
         return null;
     }
@@ -142,78 +144,93 @@ final class TrimCatalog {
             ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.getValue(id));
     }
 
-    /** The gear a slot shows on {@code base}, with its trim. A pick without a material shows in quartz. */
-    static ItemStack preview(Slot slot, String base, Pick pick) {
-        var stack = base.equals(TrimPlan.WORN) ? gear(slot, pick).copy() : ItemStack.EMPTY;
-        if (stack.isEmpty()) {
-            var material = switch (base) {
-                case TrimPlan.WORN -> "netherite";
-                case "chainmail" -> slot.tool ? "iron" : base;
-                case "leather" -> slot.tool ? "wooden" : base;
-                default -> base;
-            };
-            stack = item("minecraft:" + material + "_" + slot.itemSuffix);
+    // ---------------------------------------------------------------- gear
+
+    /** Every piece of gear that takes trims, by kind. */
+    private static Map<TrimPiece, List<String>> gear() {
+        if (gear == null) {
+            gear = new EnumMap<>(TrimPiece.class);
+            for (var item : BuiltInRegistries.ITEM) {
+                var id = BuiltInRegistries.ITEM.getKey(item).toString();
+                var piece = TrimPiece.of(id);
+                if (piece != null && takesTrims(new ItemStack(item))) gear.computeIfAbsent(piece, p -> new ArrayList<>()).add(id);
+            }
         }
-        stack.remove(DataComponents.ENCHANTMENTS); // The glint would hide the trim.
-        if (pick.isEmpty()) return stack;
-        var pattern = holder(Registries.TRIM_PATTERN, pick.pattern());
-        var material = holder(Registries.TRIM_MATERIAL, pick.material() == null ? "minecraft:quartz" : pick.material());
-        if (pattern != null && material != null) stack.set(DataComponents.TRIM, new ArmorTrim(material, pattern));
+        return gear;
+    }
+
+    static List<TrimPiece> pieces() {
+        return List.copyOf(gear().keySet());
+    }
+
+    static List<String> gear(TrimPiece piece) {
+        return gear().getOrDefault(piece, List.of());
+    }
+
+    private static boolean takesTrims(ItemStack stack) {
+        return TRIMMABLE.stream().anyMatch(stack::is);
+    }
+
+    /** The id of an item that can be the gear of a task, or null. */
+    @Nullable
+    static String gearId(ItemStack stack) {
+        var id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        return takesTrims(stack) && TrimPiece.of(id) != null ? id : null;
+    }
+
+    /** A piece of gear with a trim on. */
+    static ItemStack trimmed(String gear, String pattern, String material) {
+        var stack = item(gear);
+        var trim = holder(Registries.TRIM_PATTERN, pattern);
+        var color = holder(Registries.TRIM_MATERIAL, material);
+        if (trim != null && color != null) stack.set(DataComponents.TRIM, new ArmorTrim(color, trim));
         return stack;
     }
 
-    // ---------------------------------------------------------------- your gear
-
-    /** What you are wearing in an armor slot, or the best match for a tool slot in your inventory. */
-    private static ItemStack gear(Slot slot, Pick wanted) {
-        var player = Minecraft.getInstance().player;
-        if (!slot.tool) {
-            var worn = player.getItemBySlot(equipment(slot));
-            return isGear(worn, slot) ? worn : ItemStack.EMPTY;
-        }
-        var first = ItemStack.EMPTY;
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            var stack = player.getInventory().getItem(i);
-            if (!isGear(stack, slot)) continue;
-            if (matches(stack, wanted)) return stack;
-            if (first.isEmpty()) first = stack;
-        }
-        return first;
+    static ItemStack trimmed(Task task) {
+        return trimmed(task.gear(), task.pattern(), task.material());
     }
 
-    static EquipmentSlot equipment(Slot slot) {
-        return switch (slot) {
-            case HEAD -> EquipmentSlot.HEAD;
-            case CHEST -> EquipmentSlot.CHEST;
-            case LEGS -> EquipmentSlot.LEGS;
-            case FEET -> EquipmentSlot.FEET;
-            default -> EquipmentSlot.MAINHAND;
+    // ---------------------------------------------------------------- your inventory
+
+    /** Your inventory, armor included. */
+    private static Stream<ItemStack> inventory() {
+        var inventory = Minecraft.getInstance().player.getInventory();
+        return IntStream.range(0, inventory.getContainerSize()).mapToObj(inventory::getItem);
+    }
+
+    private static int count(Item item) {
+        return inventory().filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
+    }
+
+    static boolean carries(String gear) {
+        return count(item(gear).getItem()) > 0;
+    }
+
+    /** Whether you carry a task's gear with its trim on. */
+    static boolean carriesTrimmed(Task task) {
+        var gear = item(task.gear()).getItem();
+        return inventory().anyMatch(stack -> {
+            var trim = stack.get(DataComponents.TRIM);
+            return trim != null && stack.is(gear) && trim.pattern().getRegisteredName().equals(task.pattern())
+                && trim.material().getRegisteredName().equals(task.material());
+        });
+    }
+
+    /** Whether your inventory has what a step asks for. Tasks that need the same thing are supplied in order. */
+    static boolean carries(TrimPlan plan, Task task, Step step) {
+        return switch (step) {
+            case GEAR -> carriesAtLeast(item(task.gear()), plan.turn(task, Task::gear));
+            case MATERIAL -> carriesAtLeast(materialItem(task.material()), plan.turn(task, Task::material));
         };
     }
 
-    private static boolean isGear(ItemStack stack, Slot slot) {
-        return !stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().endsWith("_" + slot.itemSuffix);
+    private static boolean carriesAtLeast(ItemStack stack, int count) {
+        return !stack.isEmpty() && count(stack.getItem()) >= count;
     }
 
-    private static boolean matches(ItemStack stack, Pick pick) {
-        var trim = stack.get(DataComponents.TRIM);
-        return trim != null && trim.pattern().getRegisteredName().equals(pick.pattern())
-            && (pick.material() == null || trim.material().getRegisteredName().equals(pick.material()));
-    }
-
-    /** Whether your own gear already has this trim. */
-    static boolean isDone(Slot slot, Pick pick) {
-        return !pick.isEmpty() && matches(gear(slot, pick), pick);
-    }
-
-    static boolean carries(String material, int count) {
-        var item = materials().get(material);
-        int carried = 0;
-        var inventory = Minecraft.getInstance().player.getInventory();
-        for (int i = 0; item != null && i < inventory.getContainerSize(); i++) {
-            if (inventory.getItem(i).is(item)) carried += inventory.getItem(i).getCount();
-        }
-        return item != null && carried >= count;
+    static boolean has(TrimPlan plan, Task task, Step step) {
+        return task.has(step, carries(plan, task, step));
     }
 
     // ---------------------------------------------------------------- where to find
@@ -258,6 +275,18 @@ final class TrimCatalog {
         if (!odds.isEmpty()) lines.add(Component.literal(odds));
         for (var biome : structure.biomes()) {
             lines.add(Component.literal(biomeName(biome)).withColor(TrimWidgets.MUTED & 0xFFFFFF));
+        }
+        return lines;
+    }
+
+    /** The trim and everywhere it is found. */
+    static List<Component> patternTooltip(String pattern) {
+        var lines = new ArrayList<Component>();
+        lines.add(patternName(pattern));
+        for (var source : sources(pattern)) {
+            var odds = odds(source);
+            lines.add(Component.literal(source.structure().name() + (odds.isEmpty() ? "" : ", " + odds))
+                .withColor(dimensionColor(source.structure()) & 0xFFFFFF));
         }
         return lines;
     }

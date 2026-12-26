@@ -56,11 +56,7 @@ public class TextBoxComponent extends UIComponent {
     private void syncBounds() {
         this.box.setX(this.x);
         this.box.setY(this.y);
-        if (this.box.getWidth() != this.width) {
-            this.box.setWidth(this.width);
-            // Text set before the box had its width is scrolled out of sight. Placing the cursor scrolls it back.
-            this.box.setCursorPosition(this.box.getCursorPosition());
-        }
+        this.box.setWidth(this.width);
         this.box.setHeight(this.height);
     }
 

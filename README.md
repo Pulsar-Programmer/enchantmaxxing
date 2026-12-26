@@ -229,19 +229,19 @@ Pick the note's color with **Item Note Color** in the same section. Notes stay o
 
 # Trim Maxxing
 
-Turn on **Trim Maxxing** in **Labs**, then press J to plan your armor trims. Pressing J while pointing at a template or a trimmed piece in an inventory or chest opens that trim's page.
+Final Tinted Touch is meant to be the ultimate gear planner, and gear is not finished until it looks the part. X and Y plan its enchantments; J plans its trims, the same way. Turn on **Trim Maxxing** in **Labs** first.
 
-**To-do** lists the trims you still want, with the materials each one needs. Click a template or a material to tick it off, or right-click a row to open the trim's page. FTT ticks templates by itself when it sees one in your inventory or in a container you open, and remembers them after you use them up. Materials are ticked while you carry enough of them. Anything you tick or untick by hand stays that way. **Found** shows or hides the trims you have found.
+Press J for your trim tasks. **New Task** makes one: pick a piece of gear, a trim and a material, then Done. Press J while pointing at a piece of armor to start with that piece.
 
-**Trims** shows every trim there is. A check means found and a star means it is on your to-do list. Click one for its page, or right-click it to add it to the list or take it off. The page shows where the template is found and how likely it is, what else is found there and what copying it takes.
+A task looks like one in the Anvil Ordering Menu: the gear and its template in one box, the material around it. Everything has a checkbox on it. Click an item to check it off, and once a box has all it needs it turns gray. FTT checks items off by itself too: gear and materials while you carry enough of them, a template once it has been in your inventory or a container you opened, and the whole task once you have the trimmed piece. What you check or uncheck by hand stays that way.
 
-**Loadouts** are whole outfits. Pick trims, materials and the armor to show them on; the armor stand icon means whatever you are wearing, with netherite standing in for missing pieces. A click changes the whole set. To work on one piece, click it on the right first, and click it again to go back to the whole set. Under the pieces are the materials to bring, which you can tick too. Every trim in a loadout goes on your to-do list, and a check on a piece means you are wearing it with that very trim. With the Tool Trims mod installed, loadouts have tool slots as well.
+Point at a template to see where to find it and how likely it is. Right-click it for its page, with everything else found there and what copying it takes. J over a template, or over gear that already has a trim, opens the same page.
 
-Drag the armor stand to turn and tilt it.
+Click the circle next to a task to preview it on an armor stand, and drag the stand to turn and tilt it. Click the ✕ to cancel a task.
 
-Trims from data packs and mods show up too. To say where one is found, add `assets/<namespace>/trims/trim_sources.json` to a resource pack, laid out like [the one FTT ships](src/main/resources/assets/enchantmaxxing/trims/trim_sources.json). Entries with the same id replace FTT's.
+With the [Tool Trims](https://modrinth.com/mod/tool-trims-mod) mod installed, swords, tools, spears, bows, crossbows, tridents and maces can have tasks as well. Trims from data packs and other mods show up too. To say where one is found, add `assets/<namespace>/trims/trim_sources.json` to a resource pack, laid out like [the one FTT ships](src/main/resources/assets/enchantmaxxing/trims/trim_sources.json). Entries with the same id replace FTT's.
 
-The plan is saved per world in `trims.json`, next to `profiles.json`.
+Tasks are saved per world in `trims.json`, next to `profiles.json`.
 
 # Owo Lib
 

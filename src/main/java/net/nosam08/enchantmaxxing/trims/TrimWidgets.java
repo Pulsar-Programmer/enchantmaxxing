@@ -1,6 +1,7 @@
 package net.nosam08.enchantmaxxing.trims;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
@@ -11,6 +12,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.nosam08.enchantmaxxing.ui.Color;
 import net.nosam08.enchantmaxxing.ui.CursorStyle;
 import net.nosam08.enchantmaxxing.ui.FlowLayout;
+import net.nosam08.enchantmaxxing.ui.Insets;
 import net.nosam08.enchantmaxxing.ui.LabelComponent;
 import net.nosam08.enchantmaxxing.ui.Sizing;
 import net.nosam08.enchantmaxxing.ui.UIComponent;
@@ -23,9 +25,6 @@ final class TrimWidgets {
 
     static final int WHITE = 0xFFFFFFFF;
     static final int MUTED = 0xFF8A8A8A;
-    static final int GREEN = 0xFF55FF55;
-    static final int GOLD = 0xFFFFAA00;
-    static final int RED = 0xFFFF5555;
 
     private TrimWidgets() {}
 
@@ -41,9 +40,26 @@ final class TrimWidgets {
         return onClick(label(text, color), action, null);
     }
 
-    /** "☑ Found" or "☐ Found". */
-    static LabelComponent toggle(String key, boolean on, Runnable action) {
-        return link(Component.literal(on ? "☑ " : "☐ ").append(Component.translatable(key)), on ? GREEN : WHITE, action);
+    /** A checkbox with a name. */
+    static UIComponent toggle(String key, boolean on, Runnable action) {
+        var toggle = row();
+        toggle.child(new TrimCheck(on, action));
+        toggle.child(link(Component.translatable(key), WHITE, action).margins(Insets.left(4)));
+        return toggle;
+    }
+
+    /** A symbol to press that changes color under the mouse, like the ones beside an anvil task. */
+    static LabelComponent icon(String symbol, int hover, String tooltip, Runnable action) {
+        var icon = link(Component.literal(symbol), WHITE, action);
+        icon.tooltip(Component.translatable(tooltip));
+        icon.mouseEnter().subscribe(() -> icon.color(Color.ofArgb(hover)));
+        icon.mouseLeave().subscribe(() -> icon.color(Color.ofArgb(WHITE)));
+        return icon;
+    }
+
+    static UIComponent materials(String picked, Consumer<String> pick, int columns) {
+        return grid(TrimCatalog.materials().keySet().stream().map(material -> new TrimCell(TrimCatalog.materialItem(material))
+            .picked(material.equals(picked)).onLeft(() -> pick.accept(material))).toList(), columns);
     }
 
     static FlowLayout row() {
@@ -62,23 +78,6 @@ final class TrimWidgets {
             grid.child(row().children(cells.subList(i, Math.min(i + columns, cells.size()))));
         }
         return grid;
-    }
-
-    /** Pushes what follows it in a row to the right edge. */
-    static UIComponent spacer() {
-        return UIComponents.box(Sizing.expand(), Sizing.fixed(1)).color(Color.ofArgb(0));
-    }
-
-    static UIComponent progress(int done, int total, int width) {
-        var bar = UIContainers.horizontalFlow(Sizing.fixed(width), Sizing.fixed(5));
-        bar.surface((context, c) -> {
-            context.fill(c.x(), c.y(), c.x() + c.width(), c.y() + c.height(), 0xFF000000);
-            context.fill(c.x() + 1, c.y() + 1, c.x() + c.width() - 1, c.y() + c.height() - 1, 0xFF3A3A3A);
-            int fill = total == 0 ? 0 : (c.width() - 2) * done / total;
-            context.fill(c.x() + 1, c.y() + 1, c.x() + 1 + fill, c.y() + c.height() - 1, GREEN);
-        });
-        bar.tooltip(Component.literal(done + "/" + total));
-        return bar;
     }
 
     /** Runs {@code left} or {@code right} (which may be null) when the component is clicked. */

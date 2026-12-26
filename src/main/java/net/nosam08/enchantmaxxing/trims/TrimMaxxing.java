@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.world.item.ItemStack;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.config.FttControls;
 import net.nosam08.enchantmaxxing.info.viewers.RecipeViewers;
@@ -39,17 +40,19 @@ public final class TrimMaxxing {
         });
     }
 
-    /** Opens the page of the template or trimmed gear being pointed at, or else the to-do list. */
+    /** Opens the page of the template or trim being pointed at, a new task for bare gear, or else your tasks. */
     private static void open(Minecraft client, @Nullable Screen parent) {
         if (!LabsConfig.trims || client.player == null) return;
         TrimCatalog.clearCache();
-        String pattern = null;
-        if (parent != null) {
-            var item = EnchantifyClient.detect_hovered_item(client);
-            pattern = TrimCatalog.templatePattern(item);
-            if (pattern == null) pattern = TrimCatalog.trimPattern(item);
-        }
-        client.gui.setScreen(pattern == null ? new TrimHubMenu(parent) : new TrimPageMenu(pattern, parent));
+        client.gui.setScreen(screen(parent == null ? ItemStack.EMPTY : EnchantifyClient.detect_hovered_item(client), parent));
+    }
+
+    private static Screen screen(ItemStack item, @Nullable Screen parent) {
+        var pattern = TrimCatalog.templatePattern(item);
+        if (pattern == null) pattern = TrimCatalog.trimPattern(item);
+        if (pattern != null) return new TrimPageMenu(pattern, parent);
+        var gear = TrimCatalog.gearId(item);
+        return gear != null ? new TrimTaskMenu(gear, null, parent) : new TrimMenu(parent);
     }
 
     /** The open menu includes your inventory, and with nothing open it is your inventory. */
@@ -57,6 +60,11 @@ public final class TrimMaxxing {
         // The creative tabs list every template there is.
         if (client.gui.screen() instanceof CreativeModeInventoryScreen) return;
         boolean news = false;
+        for (var task : TrimStore.PLAN.tasks()) {
+            if (task.isDone() || !TrimCatalog.carriesTrimmed(task) || !task.markDone()) continue;
+            TrimStore.PLAN.markSeen(task.pattern());
+            news = true;
+        }
         for (var stack : client.player.containerMenu.getItems()) {
             var pattern = TrimCatalog.templatePattern(stack);
             if (pattern != null) news |= TrimStore.PLAN.markSeen(pattern);

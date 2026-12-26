@@ -147,10 +147,7 @@
     "gui.enchantify.graph.repair.row.after": "WP -> %s",
     "gui.enchantify.graph.repair.refused": "Too Exp.",
 
-    "enchantify.trims.todo": "To-do",
-    "enchantify.trims.all": "Trims",
-    "enchantify.trims.loadouts": "Loadouts",
-    "enchantify.trims.found": "Found",
-    "enchantify.trims.copy": "Copy",
-    "enchantify.trims.worn": "Worn"
+    "enchantify.trims.new": "New Task",
+    "enchantify.trims.preview": "Preview",
+    "enchantify.trims.found": "Found"
 }

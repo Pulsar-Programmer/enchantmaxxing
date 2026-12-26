@@ -1,6 +1,7 @@
 package net.nosam08.enchantmaxxing.trims;
 
 import java.util.List;
+import java.util.Locale;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -9,56 +10,92 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.nosam08.enchantmaxxing.trims.TrimPlan.Pick;
-import net.nosam08.enchantmaxxing.trims.TrimPlan.Slot;
+import net.nosam08.enchantmaxxing.trims.TrimPlan.Task;
 import net.nosam08.enchantmaxxing.ui.FlowLayout;
 import net.nosam08.enchantmaxxing.ui.Insets;
+import net.nosam08.enchantmaxxing.ui.ScrollContainer;
+import net.nosam08.enchantmaxxing.ui.Sizing;
 import net.nosam08.enchantmaxxing.ui.UIComponent;
 import net.nosam08.enchantmaxxing.ui.UIComponents;
+import net.nosam08.enchantmaxxing.ui.UIContainers;
+import net.nosam08.enchantmaxxing.ui.VerticalAlignment;
 
-/** One trim: where it is found, what else is there, how to copy it, and how it looks in any material. */
-final class TrimPageMenu extends TrimStudio {
+/**
+ * One trim: where it is found, what else is there, how to copy it, and an armor stand to drag around
+ * that shows it. For a task the stand wears that piece with the rest of your armor.
+ */
+final class TrimPageMenu extends TrimScreen {
+
+    private static final int COLUMNS = 6;
+    private static final int SCROLLBAR = 4;
+    /** What a trim is shown on when there is no task. */
+    private static final String BASE = "minecraft:netherite_";
 
     private final String pattern;
-    private final boolean tool;
+    /** The gear of the task this previews, or null for the trim itself. */
+    @Nullable private final String gear;
     private String material = "minecraft:gold";
-    private String base = TrimPlan.WORN;
-    /** The tool the stand holds, for tool trims. */
-    private Slot held = Slot.SWORD;
+
+    private final ArmorStandComponent stand = new ArmorStandComponent(this::shown);
+    /** The scrolling column on the left. Kept, so refilling it doesn't lose the scroll position. */
+    private final FlowLayout facts = TrimWidgets.column();
+    private final ScrollContainer<FlowLayout> scroller =
+        UIContainers.verticalScroll(Sizing.content(), Sizing.fixed(0), this.facts);
 
     TrimPageMenu(String pattern, @Nullable Screen parent) {
+        this(pattern, null, parent);
+    }
+
+    TrimPageMenu(Task task, @Nullable Screen parent) {
+        this(task.pattern(), task.gear(), parent);
+        this.material = task.material();
+    }
+
+    private TrimPageMenu(String pattern, @Nullable String gear, @Nullable Screen parent) {
         super(parent);
         this.pattern = pattern;
-        this.tool = TrimCatalog.isTool(pattern);
+        this.gear = gear;
+        this.facts.margins(Insets.right(SCROLLBAR + 2));
+        this.scroller.scrollbarThiccness(SCROLLBAR).scrollbar(ScrollContainer.Scrollbar.vanilla());
+        this.scroller.verticalAlignment(VerticalAlignment.CENTER);
+        this.scroller.margins(Insets.right(GAP));
     }
 
     @Override
-    protected void fillChoices(FlowLayout choices) {
+    protected void fill() {
+        this.facts.clearChildren();
+        this.fillFacts();
+        var row = TrimWidgets.row();
+        row.child(this.scroller);
+        row.child(this.stand);
+        this.panel.child(row);
+
+        var height = Sizing.fixed(Math.clamp(this.height - 4 * GAP, 100, 260));
+        this.scroller.verticalSizing(height);
+        this.stand.sizing(Sizing.fixed(Math.clamp(this.width / 3, 80, 180)), height);
+    }
+
+    private void fillFacts() {
         var title = TrimWidgets.row();
         title.child(UIComponents.item(TrimCatalog.template(this.pattern)));
         title.child(TrimWidgets.label(TrimCatalog.patternName(this.pattern), TrimWidgets.WHITE).margins(Insets.left(4)));
-        choices.child(title);
+        this.facts.child(title);
+        this.facts.child(TrimWidgets.toggle("enchantify.trims.found", this.plan.isFound(this.pattern),
+            () -> this.change(() -> this.plan.toggleFound(this.pattern))).margins(Insets.top(4)));
 
-        var ticks = TrimWidgets.row();
-        ticks.child(TrimWidgets.toggle("enchantify.trims.found", this.plan.isFound(this.pattern),
-            () -> this.change(() -> this.plan.toggleFound(this.pattern))));
-        ticks.child(TrimWidgets.toggle("enchantify.trims.todo", this.plan.isWanted(this.pattern),
-            () -> this.change(() -> this.plan.toggleWanted(this.pattern))).margins(Insets.left(10)));
-        choices.child(ticks.margins(Insets.top(4)));
-
-        for (var source : TrimCatalog.sources(this.pattern)) choices.child(this.source(source).margins(Insets.top(GAP)));
+        for (var source : TrimCatalog.sources(this.pattern)) this.facts.child(this.source(source).margins(Insets.top(GAP)));
 
         var copying = this.copying();
-        if (copying != null) choices.child(copying.margins(Insets.top(GAP)));
+        if (copying != null) this.facts.child(copying.margins(Insets.top(GAP)));
 
-        choices.child(materialGrid(this.material::equals, material -> {
+        this.facts.child(TrimWidgets.materials(this.material, material -> {
             this.material = material;
             this.refresh();
-        }).margins(Insets.top(GAP)));
-        choices.child(baseGrid(this.base::equals, base -> {
-            this.base = base;
-            this.refresh();
-        }).margins(Insets.top(GAP)));
+        }, COLUMNS).margins(Insets.top(GAP)));
+        if (this.gear == null && !(this.parent instanceof TrimTaskMenu)) {
+            this.facts.child(UIComponents.button(Component.translatable("enchantify.trims.new"),
+                button -> this.open(new TrimTaskMenu(null, this.pattern, this.parent))).margins(Insets.top(GAP)));
+        }
     }
 
     /** The structure with the odds under its name, then the other templates found there. */
@@ -84,7 +121,7 @@ final class TrimPageMenu extends TrimStudio {
         var others = TrimCatalog.facts().patternsFoundIn(structure.id()).stream()
             .filter(other -> !other.equals(this.pattern) && TrimCatalog.patterns().contains(other))
             .map(other -> new TrimCell(TrimCatalog.template(other), List.of(TrimCatalog.patternName(other)))
-                .done(() -> this.plan.isFound(other))
+                .done(this.plan.isFound(other))
                 .onLeft(() -> this.open(new TrimPageMenu(other, this.parent)))).toList();
 
         var block = TrimWidgets.column();
@@ -115,22 +152,18 @@ final class TrimPageMenu extends TrimStudio {
         return icon.margins(Insets.right(4));
     }
 
-    @Override
-    protected UIComponent side() {
-        var slots = this.tool ? Slot.tools() : Slot.armor();
-        return TrimWidgets.grid(slots.stream().map(slot -> new TrimCell(this.piece(slot), LoadoutMenu.pieceTooltip(this.piece(slot)))
-            .picked(() -> this.tool && slot == this.held)
-            .onLeft(() -> this.held = slot)).toList(), 1);
-    }
-
-    private ItemStack piece(Slot slot) {
-        return TrimCatalog.preview(slot, this.base, new Pick(this.pattern, this.material));
-    }
-
-    @Override
-    protected ItemStack shown(EquipmentSlot place) {
-        if (place == EquipmentSlot.MAINHAND) return this.tool ? this.piece(this.held) : ItemStack.EMPTY;
-        if (this.tool) return ItemStack.EMPTY;
-        return this.piece(Slot.armor().stream().filter(slot -> TrimCatalog.equipment(slot) == place).findFirst().orElseThrow());
+    private ItemStack shown(EquipmentSlot place) {
+        if (this.gear != null && TrimPiece.of(this.gear).place == place) {
+            return TrimCatalog.trimmed(this.gear, this.pattern, this.material);
+        }
+        if (this.gear != null) {
+            return place == EquipmentSlot.MAINHAND ? ItemStack.EMPTY : this.minecraft.player.getItemBySlot(place);
+        }
+        var piece = TrimCatalog.isTool(this.pattern) ? TrimPiece.SWORD : TrimPiece.HELMET;
+        if (!piece.tool() && place != EquipmentSlot.MAINHAND) {
+            piece = TrimPiece.armor().stream().filter(armor -> armor.place == place).findFirst().orElseThrow();
+        }
+        return piece.place != place ? ItemStack.EMPTY
+            : TrimCatalog.trimmed(BASE + piece.name().toLowerCase(Locale.ROOT), this.pattern, this.material);
     }
 }

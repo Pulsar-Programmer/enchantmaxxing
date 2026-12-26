@@ -109,12 +109,14 @@
                                  "found_in": [{ "structure": "trial_chambers", "how": "Vault", "chance": "6.3%" }] },
 
         "tooltrims:linear":    { "kind": "tool", "duplicate_with": "minecraft:terracotta",
-                                 "found_in": [{ "structure": "trail_ruins" }, { "structure": "mineshaft" }] },
+                                 "found_in": [{ "structure": "trail_ruins", "how": "Suspicious gravel (rare)", "chance": "7.7%" },
+                                              { "structure": "mineshaft", "how": "Chests", "chance": "7%" }] },
         "tooltrims:tracks":    { "kind": "tool", "duplicate_with": "minecraft:cobblestone",
-                                 "found_in": [{ "structure": "pillager_outpost" }, { "structure": "woodland_mansion" }] },
+                                 "found_in": [{ "structure": "pillager_outpost", "how": "Chests, 2 at a time", "chance": "37.5%" },
+                                              { "structure": "woodland_mansion", "how": "Chests", "chance": "50%" }] },
         "tooltrims:charge":    { "kind": "tool", "duplicate_with": "minecraft:cobbled_deepslate",
-                                 "found_in": [{ "structure": "ancient_city" }] },
+                                 "found_in": [{ "structure": "ancient_city", "how": "Chests", "chance": "5%" }] },
         "tooltrims:frost":     { "kind": "tool", "duplicate_with": "minecraft:snow_block",
-                                 "found_in": [{ "structure": "igloo" }] }
+                                 "found_in": [{ "structure": "igloo", "how": "Chest", "chance": "40%" }] }
     }
 }

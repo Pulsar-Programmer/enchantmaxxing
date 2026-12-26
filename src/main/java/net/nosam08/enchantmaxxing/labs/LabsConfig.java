@@ -90,7 +90,7 @@ public final class LabsConfig {
             .group(ItemNotesConfig.group())
             .group(OptionGroup.builder("Trim Maxxing")
                 .option(Options.ofBoolean("Trim Maxxing", () -> trims, false, v -> trims = v)
-                    .description("A menu to plan your armor trims.")
+                    .description("Tasks for the trims on your gear.")
                     .build())
                 .build())
             .build();
