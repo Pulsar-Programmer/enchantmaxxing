@@ -68,6 +68,8 @@ public class EnchantifyClient implements ClientModInitializer {
     public static KeyMapping MAXXING;
     public static KeyMapping ORDERING;
     public static KeyMapping GRAPH;
+    /** Opens the menu hub: your own quick menus and the skin picker. */
+    public static KeyMapping MENUS;
 
     private static void registerKeyMappings() {
         MAXXING = KeyMappingHelper.registerKeyMapping(new KeyMapping(
@@ -90,15 +92,14 @@ public class EnchantifyClient implements ClientModInitializer {
             InputConstants.UNKNOWN.getValue(), // unbound by default — assign it in Controls
             KEY_CATEGORY
         ));
-    }
 
-    /** Opens the menu hub: your own quick menus and the skin picker. */
-    public static KeyMapping MENUS = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-        "key.enchantify.menus",
-        InputConstants.Type.KEYBOARD,
-        InputConstants.KEY_U,
-        KEY_CATEGORY
-    ));
+        MENUS = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+            "key.enchantify.menus",
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_U,
+            KEY_CATEGORY
+        ));
+    }
 
     public static ArchetypesInsert GLOBAL_ARCHETYPES;
 
