@@ -150,7 +150,7 @@ public final class QuickActions {
         }
         var order = AnvilOrdering.request(key, profile);
         if (order == null) {
-            ctx.notify(Component.literal("Calculating order…"));
+            ctx.notify(Component.translatable("message.enchantify.calculating_order"));
             return;
         }
         ctx.open(new TaskGraphMenu(order.object, order));

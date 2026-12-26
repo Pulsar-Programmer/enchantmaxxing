@@ -1,0 +1,59 @@
+{
+    "title.enchantify.config": "FTT-inställningar",
+    "key.category.enchantify.main": "FTT-inställningar",
+
+    "category.enchantify.general": "Allmänt",
+    "option.enchantify.defaultX": "Maxa föremål som standard",
+    "option.enchantify.defaultX.tooltip": "Hoppar över tryckningen på `X`-knappen som behövs för att börja maxa ett föremål.",
+    "option.enchantify.hoverColor": "Färg på förtrollningar i verktygstips",
+    "option.enchantify.hoverColor.tooltip": "Färgen på de förtrollningar som behövs och visas under föremålet.",
+    "option.enchantify.is_static": "Statiska Enchantmax-anteckningar",
+    "option.enchantify.is_static.tooltip": "Avgör om förtrollningar som redan är applicerade också ska maxas.",
+
+    "category.enchantify.menu": "Meny",
+    "option.enchantify.do_autofuse": "Afterfuse i menyn",
+    "option.enchantify.do_autofuse.tooltip": "Avgör om Afterfuse-förbättringen i förtrollningsmenyn ska användas.",
+    "option.enchantify.anvil_apply_sound": "Städljud vid applicering",
+    "option.enchantify.anvil_apply_sound.tooltip": "Avgör om städets ljud spelas när du klickar på Applicera.",
+    "option.enchantify.do_fancy_menu": "Snygg meny",
+    "option.enchantify.do_fancy_menu.tooltip": "Avgör om den snygga eller den vanliga menyn används.",
+    "option.enchantify.force_combinable": "Tvinga kombinerbara förtrollningar",
+    "option.enchantify.force_combinable.tooltip": "Ignorerar all uteslutning mellan förtrollningar så att alla kan staplas (t.ex. alla skydd). Använd med kompatibilitetsmoddar som tillåter kombinering i städet men inte spelets canBeCombined-kontroll. Moddar som ändrar canBeCombined upptäcks automatiskt och behöver inte detta.",
+    "option.enchantify.curse_order": "Förbannelsernas ordning",
+    "option.enchantify.curse_order.tooltip": "Avgör förbannelsernas ordning i menyn.",
+    "option.enchantify.top": "ÖVERST",
+    "option.enchantify.bottom": "UNDERST",
+    "option.enchantify.off": "AV",
+    "option.enchantify.random": "SLUMPVIS",
+
+    "category.enchantify.anvil": "Städprioritering",
+    "option.enchantify.do_anvil_notes": "Städprioriteringsanteckningar",
+    "option.enchantify.do_anvil_notes.tooltip": "Avgör om städprioriteringsanteckningar visas.",
+    "option.enchantify.next_fuse_color": "Färg för nästa sammanslagning",
+    "option.enchantify.next_fuse_color.tooltip": "Färgen på städprioriteringsanteckningar.",
+
+    "key.enchantify.opengui": "Öppna Enchantmaxxings ändringsmeny",
+    "key.enchantify.ordering": "Öppna städets ordningsmeny",
+    "key.enchantify.graph": "Öppna ordningsgraf för föremålet under pekaren",
+
+    "option.enchantify.enchantmax.back": "Tillbaka",
+    "option.enchantify.enchantmax.apply": "Applicera",
+    "enchantment.level.0": "Ø",
+
+    "gui.enchantify.profile.none": "Ingen",
+    "gui.enchantify.profile.default": "Standard",
+    "gui.enchantify.profile.select": "Välj profil",
+    "gui.enchantify.profile.add": "Lägg till profil",
+    "gui.enchantify.profile.save": "Spara profil",
+    "gui.enchantify.profile.delete": "Ta bort profil",
+    "gui.enchantify.profile.create": "Skapa profil",
+
+    "gui.enchantify.calculating": "Beräknar…",
+    "gui.enchantify.task.cancel": "Avbryt uppgift",
+    "gui.enchantify.task.view_graph": "Visa ordningsgraf",
+    "gui.enchantify.task.total_cost": "Total kostnad i nivåer",
+    "gui.enchantify.graph.cost": "Kostnad: %s",
+    "message.enchantify.calculating_order": "Beräknar ordning…",
+
+    "modmenu.descriptionTranslation.enchantify": "Modd som hjälper dig att maxa förtrollningarna på föremål."
+}

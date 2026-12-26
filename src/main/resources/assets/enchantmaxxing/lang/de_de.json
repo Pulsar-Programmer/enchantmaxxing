@@ -1,0 +1,59 @@
+{
+    "title.enchantify.config": "FTT-Einstellungen",
+    "key.category.enchantify.main": "FTT-Einstellungen",
+
+    "category.enchantify.general": "Allgemein",
+    "option.enchantify.defaultX": "Gegenstände standardmäßig maximieren",
+    "option.enchantify.defaultX.tooltip": "Überspringt den Druck auf die `X`-Schaltfläche, der zum Maximieren eines Gegenstands nötig ist.",
+    "option.enchantify.hoverColor": "Farbe der Verzauberungen im Tooltip",
+    "option.enchantify.hoverColor.tooltip": "Die Farbe der benötigten Verzauberungen unter dem Gegenstand.",
+    "option.enchantify.is_static": "Statische Enchantmax-Notizen",
+    "option.enchantify.is_static.tooltip": "Legt fest, ob bereits angewendete Verzauberungen maximiert werden.",
+
+    "category.enchantify.menu": "Menü",
+    "option.enchantify.do_autofuse": "Afterfuse im Menü",
+    "option.enchantify.do_autofuse.tooltip": "Legt fest, ob die Afterfuse-Verbesserung des Verzauberungs-Änderungsmenüs ausgeführt wird.",
+    "option.enchantify.anvil_apply_sound": "Amboss-Geräusch beim Anwenden",
+    "option.enchantify.anvil_apply_sound.tooltip": "Legt fest, ob beim Klick auf Anwenden das Amboss-Geräusch abgespielt wird.",
+    "option.enchantify.do_fancy_menu": "Schickes Menü",
+    "option.enchantify.do_fancy_menu.tooltip": "Legt fest, ob das schicke oder das normale Menü verwendet wird.",
+    "option.enchantify.force_combinable": "Kombinierbarkeit erzwingen",
+    "option.enchantify.force_combinable.tooltip": "Ignoriert jeden Ausschluss zwischen Verzauberungen, sodass sich alle stapeln lassen (z. B. jeder Schutz). Für Kompatibilitäts-Mods, die das Kombinieren am Amboss freischalten, aber nicht die canBeCombined-Prüfung des Spiels. Mods, die canBeCombined anpassen, werden automatisch erkannt und brauchen das nicht.",
+    "option.enchantify.curse_order": "Reihenfolge der Flüche",
+    "option.enchantify.curse_order.tooltip": "Legt die Reihenfolge der Flüche im Menü fest.",
+    "option.enchantify.top": "OBEN",
+    "option.enchantify.bottom": "UNTEN",
+    "option.enchantify.off": "AUS",
+    "option.enchantify.random": "ZUFÄLLIG",
+
+    "category.enchantify.anvil": "Amboss-Priorisierung",
+    "option.enchantify.do_anvil_notes": "Amboss-Priorisierungsnotizen",
+    "option.enchantify.do_anvil_notes.tooltip": "Legt fest, ob Amboss-Priorisierungsnotizen angezeigt werden.",
+    "option.enchantify.next_fuse_color": "Farbe der nächsten Kombination",
+    "option.enchantify.next_fuse_color.tooltip": "Die Farbe der Amboss-Priorisierungsnotizen.",
+
+    "key.enchantify.opengui": "Enchantmaxxing-Änderungsmenü öffnen",
+    "key.enchantify.ordering": "Amboss-Reihenfolgemenü öffnen",
+    "key.enchantify.graph": "Reihenfolgegraph für Gegenstand unter Zeiger öffnen",
+
+    "option.enchantify.enchantmax.back": "Zurück",
+    "option.enchantify.enchantmax.apply": "Anwenden",
+    "enchantment.level.0": "Ø",
+
+    "gui.enchantify.profile.none": "Keins",
+    "gui.enchantify.profile.default": "Standard",
+    "gui.enchantify.profile.select": "Profil auswählen",
+    "gui.enchantify.profile.add": "Profil hinzufügen",
+    "gui.enchantify.profile.save": "Profil speichern",
+    "gui.enchantify.profile.delete": "Profil löschen",
+    "gui.enchantify.profile.create": "Profil erstellen",
+
+    "gui.enchantify.calculating": "Wird berechnet …",
+    "gui.enchantify.task.cancel": "Aufgabe abbrechen",
+    "gui.enchantify.task.view_graph": "Reihenfolgegraph ansehen",
+    "gui.enchantify.task.total_cost": "Gesamtkosten in Leveln",
+    "gui.enchantify.graph.cost": "Kosten: %s",
+    "message.enchantify.calculating_order": "Reihenfolge wird berechnet …",
+
+    "modmenu.descriptionTranslation.enchantify": "Mod, der beim Maximieren der Verzauberungen von Gegenständen hilft."
+}

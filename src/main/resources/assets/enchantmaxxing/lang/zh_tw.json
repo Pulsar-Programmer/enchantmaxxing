@@ -1,0 +1,59 @@
+{
+    "title.enchantify.config": "FTT 設定",
+    "key.category.enchantify.main": "FTT 設定",
+
+    "category.enchantify.general": "一般",
+    "option.enchantify.defaultX": "預設將物品附魔至滿級",
+    "option.enchantify.defaultX.tooltip": "略過開始將物品附魔至滿級時需要按下的 `X` 按鈕。",
+    "option.enchantify.hoverColor": "提示框附魔顏色",
+    "option.enchantify.hoverColor.tooltip": "物品下方顯示的所需附魔的顏色。",
+    "option.enchantify.is_static": "靜態 Enchantmax 備註",
+    "option.enchantify.is_static.tooltip": "決定是否也為已套用的附魔規劃滿級。",
+
+    "category.enchantify.menu": "選單",
+    "option.enchantify.do_autofuse": "在選單中執行 Afterfuse",
+    "option.enchantify.do_autofuse.tooltip": "決定是否啟用附魔修改選單的 Afterfuse 強化功能。",
+    "option.enchantify.anvil_apply_sound": "套用時播放鐵砧音效",
+    "option.enchantify.anvil_apply_sound.tooltip": "決定點擊「套用」時是否播放鐵砧音效。",
+    "option.enchantify.do_fancy_menu": "精美選單",
+    "option.enchantify.do_fancy_menu.tooltip": "決定使用精美選單還是一般選單。",
+    "option.enchantify.force_combinable": "強制附魔可合併",
+    "option.enchantify.force_combinable.tooltip": "忽略所有附魔互斥，讓任何附魔都能疊加（例如所有保護類附魔）。適用於允許在鐵砧合併、但未通過遊戲 canBeCombined 檢查的相容模組。修改 canBeCombined 的模組會自動偵測，不需要開啟此項。",
+    "option.enchantify.curse_order": "詛咒排序",
+    "option.enchantify.curse_order.tooltip": "決定詛咒在選單中的位置。",
+    "option.enchantify.top": "頂端",
+    "option.enchantify.bottom": "底端",
+    "option.enchantify.off": "關閉",
+    "option.enchantify.random": "隨機",
+
+    "category.enchantify.anvil": "鐵砧優先順序",
+    "option.enchantify.do_anvil_notes": "鐵砧優先順序備註",
+    "option.enchantify.do_anvil_notes.tooltip": "決定是否顯示鐵砧優先順序備註。",
+    "option.enchantify.next_fuse_color": "下一次合併顏色",
+    "option.enchantify.next_fuse_color.tooltip": "鐵砧優先順序備註的顏色。",
+
+    "key.enchantify.opengui": "開啟 Enchantmaxxing 修改選單",
+    "key.enchantify.ordering": "開啟鐵砧順序選單",
+    "key.enchantify.graph": "開啟游標所指物品的合併順序圖",
+
+    "option.enchantify.enchantmax.back": "返回",
+    "option.enchantify.enchantmax.apply": "套用",
+    "enchantment.level.0": "Ø",
+
+    "gui.enchantify.profile.none": "無",
+    "gui.enchantify.profile.default": "預設",
+    "gui.enchantify.profile.select": "選擇設定檔",
+    "gui.enchantify.profile.add": "新增設定檔",
+    "gui.enchantify.profile.save": "儲存設定檔",
+    "gui.enchantify.profile.delete": "刪除設定檔",
+    "gui.enchantify.profile.create": "建立設定檔",
+
+    "gui.enchantify.calculating": "計算中…",
+    "gui.enchantify.task.cancel": "取消任務",
+    "gui.enchantify.task.view_graph": "檢視合併順序圖",
+    "gui.enchantify.task.total_cost": "總等級花費",
+    "gui.enchantify.graph.cost": "花費：%s",
+    "message.enchantify.calculating_order": "正在計算合併順序…",
+
+    "modmenu.descriptionTranslation.enchantify": "協助你將物品上的附魔升至滿級的模組。"
+}

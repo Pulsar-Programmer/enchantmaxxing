@@ -150,7 +150,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
 
     /** A placeholder row shown while a task's order is still being computed in the background. */
     public UIComponent loading_task(ItemStackKey k){
-        var label = UIComponents.label(Component.literal("Calculating…"))
+        var label = UIComponents.label(Component.translatable("gui.enchantify.calculating"))
             .color(Color.ofArgb(0xFFFFFF55)) // soft yellow
             .shadow(true);
         label.margins(Insets.horizontal(4));
@@ -194,7 +194,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         label.color(Color.ofArgb(0xFFFFFFFF)); // White
         label.shadow(true);
         label.cursorStyle(CursorStyle.HAND);
-        label.tooltip(Component.literal("Cancel Task"));
+        label.tooltip(Component.translatable("gui.enchantify.task.cancel"));
 
         label.mouseEnter().subscribe(() -> {
             label.color(Color.ofArgb(0xFFFF0000)); // Red
@@ -227,7 +227,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         label.shadow(true);
         label.cursorStyle(CursorStyle.HAND);
         label.margins(Insets.horizontal(2));
-        label.tooltip(Component.literal("View Order Graph"));
+        label.tooltip(Component.translatable("gui.enchantify.task.view_graph"));
 
         label.mouseEnter().subscribe(() -> {
             label.color(Color.ofArgb(0xFF40FF40)); // Green
@@ -262,7 +262,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         LabelComponent label = UIComponents.label(Component.literal(cost.toString()));
         label.color(Color.ofArgb(color)); // green if affordable, red if not
         label.shadow(true);
-        label.tooltip(Component.literal("Total Level Cost"));
+        label.tooltip(Component.translatable("gui.enchantify.task.total_cost"));
 
         return label;
     }

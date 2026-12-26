@@ -63,26 +63,34 @@ public class EnchantifyClient implements ClientModInitializer {
     public static final KeyMapping.Category KEY_CATEGORY =
         new KeyMapping.Category(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
 
-    public static KeyMapping MAXXING = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-        "key.enchantify.opengui",
-        InputConstants.Type.KEYBOARD,
-        InputConstants.KEY_X,
-        KEY_CATEGORY
-    )); //does OWO Lib have something to make this better?
+    // Registered in onInitializeClient rather than in static initializers, so that reading
+    // EnchantifyClient.CONFIG (as the unit tests do) doesn't need a running Minecraft client.
+    public static KeyMapping MAXXING;
+    public static KeyMapping ORDERING;
+    public static KeyMapping GRAPH;
 
-    public static KeyMapping ORDERING = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-        "key.enchantify.ordering",
-        InputConstants.Type.KEYBOARD,
-        InputConstants.KEY_Y,
-        KEY_CATEGORY
-    ));
+    private static void registerKeyMappings() {
+        MAXXING = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+            "key.enchantify.opengui",
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_X,
+            KEY_CATEGORY
+        )); //does OWO Lib have something to make this better?
 
-    public static KeyMapping GRAPH = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-        "key.enchantify.graph",
-        InputConstants.Type.KEYBOARD,
-        InputConstants.UNKNOWN.getValue(), // unbound by default — assign it in Controls
-        KEY_CATEGORY
-    ));
+        ORDERING = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+            "key.enchantify.ordering",
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_Y,
+            KEY_CATEGORY
+        ));
+
+        GRAPH = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+            "key.enchantify.graph",
+            InputConstants.Type.KEYBOARD,
+            InputConstants.UNKNOWN.getValue(), // unbound by default — assign it in Controls
+            KEY_CATEGORY
+        ));
+    }
 
     /** Opens the menu hub: your own quick menus and the skin picker. */
     public static KeyMapping MENUS = KeyMappingHelper.registerKeyMapping(new KeyMapping(
@@ -96,6 +104,7 @@ public class EnchantifyClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        registerKeyMappings();
         Tests.testing();
         FttMenus.bootstrap();
 
@@ -183,7 +192,7 @@ public class EnchantifyClient implements ClientModInitializer {
         if(order == null){
             // Still computing on the background thread — tell the player and bail; the result is
             // cached, so pressing the key again in a moment will open the graph instantly.
-            client.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.literal("Calculating order…"), false);
+            client.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.translatable("message.enchantify.calculating_order"), false);
             return;
         }
         client.gui.setScreen(new net.nosam08.enchantmaxxing.aom.graph.TaskGraphMenu(order.object, order));

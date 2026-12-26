@@ -36,6 +36,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.nosam08.enchantmaxxing.Tuple;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.emm.component_data.BucketGroupScroller;
@@ -417,11 +418,11 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
 
     /** Builds the bottom-right profile control: a [+ | name] bar that grows a dropdown upward. */
     public UIComponent profile_selector(){
-        profile_label = UIComponents.label(Component.literal("None")).color(Color.ofArgb(0xFFFFFFFF));
+        profile_label = UIComponents.label(Component.translatable("gui.enchantify.profile.none")).color(Color.ofArgb(0xFFFFFFFF));
         profile_label.shadow(true);
         profile_label.cursorStyle(CursorStyle.HAND);
         profile_label.margins(Insets.horizontal(6));
-        profile_label.tooltip(Component.literal("Select Profile"));
+        profile_label.tooltip(Component.translatable("gui.enchantify.profile.select"));
         profile_label.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
             if(click.button() == InputConstants.MOUSE_BUTTON_LEFT){
                 toggle_dropdown();
@@ -434,7 +435,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         plus.shadow(true);
         plus.cursorStyle(CursorStyle.HAND);
         plus.margins(Insets.of(0, 0, 4, 4));
-        plus.tooltip(Component.literal("Add Profile"));
+        plus.tooltip(Component.translatable("gui.enchantify.profile.add"));
         plus.mouseEnter().subscribe(() -> plus.color(Color.ofArgb(0xFF80FF80)));
         plus.mouseLeave().subscribe(() -> plus.color(Color.ofArgb(0xFF40FF40)));
         plus.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
@@ -450,7 +451,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         save.shadow(true);
         save.cursorStyle(CursorStyle.HAND);
         save.margins(Insets.of(0, 0, 2, 4));
-        save.tooltip(Component.literal("Save Profile"));
+        save.tooltip(Component.translatable("gui.enchantify.profile.save"));
         save.mouseEnter().subscribe(() -> save.color(Color.ofArgb(0xFF80C8FF)));
         save.mouseLeave().subscribe(() -> save.color(Color.ofArgb(0xFF55AAFF)));
         save.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
@@ -491,11 +492,11 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
     /** Repaints the bar label to reflect the active profile (white "None" or green name). */
     private void refresh_label(){
         if(default_active){
-            profile_label.text(Component.literal("Default")).color(Color.ofArgb(0xFFFFFFFF));
+            profile_label.text(Component.translatable("gui.enchantify.profile.default")).color(Color.ofArgb(0xFFFFFFFF));
         } else if(active_profile != null){
             profile_label.text(Component.literal(active_profile)).color(Color.ofArgb(0xFF40FF40));
         } else {
-            profile_label.text(Component.literal("None")).color(Color.ofArgb(0xFFFFFFFF));
+            profile_label.text(Component.translatable("gui.enchantify.profile.none")).color(Color.ofArgb(0xFFFFFFFF));
         }
     }
 
@@ -554,7 +555,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
             trash.shadow(true);
             trash.cursorStyle(CursorStyle.HAND);
             trash.margins(Insets.horizontal(4));
-            trash.tooltip(Component.literal("Delete Profile"));
+            trash.tooltip(Component.translatable("gui.enchantify.profile.delete"));
             trash.mouseEnter().subscribe(() -> trash.color(Color.ofArgb(0xFFFF0000)));
             trash.mouseLeave().subscribe(() -> trash.color(Color.ofArgb(0xFFFF5555)));
             trash.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
@@ -570,10 +571,11 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
             row.child(UIComponents.label(Component.literal("")).margins(Insets.horizontal(4)));
         }
 
-        String text = switch(kind){
-            case NONE -> "None";
-            case DEFAULT -> "Default";
-            case USER -> name;
+        // Built-in rows are translated; user profile names are shown exactly as typed.
+        MutableComponent text = switch(kind){
+            case NONE -> Component.translatable("gui.enchantify.profile.none");
+            case DEFAULT -> Component.translatable("gui.enchantify.profile.default");
+            case USER -> Component.literal(name);
         };
         boolean active = switch(kind){
             case NONE -> !default_active && active_profile == null;
@@ -582,7 +584,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         };
         int color = kind == RowKind.USER ? 0xFF40FF40 : 0xFFFFFFFF;
 
-        var label = UIComponents.label(Component.literal(active ? text + " ◄" : text)).color(Color.ofArgb(color));
+        var label = UIComponents.label(active ? text.append(" ◄") : text).color(Color.ofArgb(color));
         label.shadow(true);
         label.cursorStyle(CursorStyle.HAND);
         label.margins(Insets.horizontal(2));
@@ -615,7 +617,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         confirm.shadow(true);
         confirm.cursorStyle(CursorStyle.HAND);
         confirm.margins(Insets.horizontal(4));
-        confirm.tooltip(Component.literal("Create Profile"));
+        confirm.tooltip(Component.translatable("gui.enchantify.profile.create"));
         confirm.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
             if(click.button() == InputConstants.MOUSE_BUTTON_LEFT){
                 confirm_name(box.getValue());
