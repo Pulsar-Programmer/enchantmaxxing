@@ -21,7 +21,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
-import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tasks.ActiveTask;
 
 /**
  * The bundled, read-only "Default" profile shown as a white option in the menu — the curated
@@ -75,11 +75,11 @@ public class DefaultProfiles {
     }
 
     /**
-     * Builds an applicable {@link EnchantmaxProfile} from the item's default, resolving ids against
+     * Builds an applicable {@link ActiveTask} from the item's default, resolving ids against
      * the live enchantment registry. Returns {@code null} when there is no default or nothing resolves
      * (so callers can fall back to the regular menu).
      */
-    public static EnchantmaxProfile profile_for(ItemStack stack) {
+    public static ActiveTask task_for(ItemStack stack) {
         List<Profiles.Entry> entries = for_item(stack);
         if (entries == null) return null;
 
@@ -88,15 +88,15 @@ public class DefaultProfiles {
         // doesn't queue an enchantment (e.g. Mending) the item already has at that level or higher.
         var existing = EnchantmaxBuilder.levels_map(stack);
 
-        EnchantmaxProfile profile = new EnchantmaxProfile();
+        ActiveTask task = new ActiveTask();
         for (Profiles.Entry entry : entries) {
             Identifier id = Identifier.tryParse(entry.id());
             if (id == null) continue;
             if (existing.getOrDefault(id, 0) >= entry.level()) continue;
             Optional<Holder.Reference<Enchantment>> ref =
                 registry.get(id);
-            ref.ifPresent(r -> profile.profile.add(new EnchantmentInstance(r, entry.level())));
+            ref.ifPresent(r -> task.enchantments.add(new EnchantmentInstance(r, entry.level())));
         }
-        return profile.profile.isEmpty() ? null : profile;
+        return task.enchantments.isEmpty() ? null : task;
     }
 }

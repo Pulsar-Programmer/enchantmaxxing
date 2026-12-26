@@ -9,7 +9,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.nosam08.enchantmaxxing.checklist.Checklist.Entry;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Row;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Status;
-import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tasks.ActiveTask;
 import net.nosam08.enchantmaxxing.ui.CursorStyle;
 import net.nosam08.enchantmaxxing.ui.Sizing;
 import net.nosam08.enchantmaxxing.ui.UIComponent;
@@ -45,16 +45,16 @@ public final class CheckBox extends UIComponent {
     }
 
     /** Makes {@code target} tick this line: left click for ready, right click for partial. */
-    public static void clickable(UIComponent target, EnchantmaxProfile profile, Row row, Runnable refresh) {
+    public static void clickable(UIComponent target, ActiveTask task, Row row, Runnable refresh) {
         target.cursorStyle(CursorStyle.HAND);
-        target.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> click(click, profile, row, refresh));
+        target.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> click(click, task, row, refresh));
     }
 
     /** Ticks this line for one click. Returns false for buttons that do nothing. */
-    public static boolean click(MouseButtonEvent click, EnchantmaxProfile profile, Row row, Runnable refresh) {
+    public static boolean click(MouseButtonEvent click, ActiveTask task, Row row, Runnable refresh) {
         boolean right = click.button() == InputConstants.MOUSE_BUTTON_RIGHT;
         if (!right && click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
-        Checklist.toggle(profile, row.need(), right ? Status.PARTIAL : Status.READY);
+        Checklist.toggle(task, row.need(), right ? Status.PARTIAL : Status.READY);
         Minecraft.getInstance().player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 1.0F);
         refresh.run();
         return true;

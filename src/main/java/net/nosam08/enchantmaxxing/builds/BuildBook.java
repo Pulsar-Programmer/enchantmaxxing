@@ -11,7 +11,7 @@ import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.nosam08.enchantmaxxing.checklist.Checklist;
 import net.nosam08.enchantmaxxing.labs.LabsConfig;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
-import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tasks.ActiveTask;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 
 /**
@@ -25,48 +25,48 @@ public final class BuildBook {
     private BuildBook() {}
 
     /** The builds on this key, oldest first. Empty (never null) when there are none. */
-    public static List<EnchantmaxProfile> builds(ItemStackKey key){
+    public static List<ActiveTask> builds(ItemStackKey key){
         return Enchantips.ACTIVE_TASKS.getOrDefault(key, new ArrayList<>());
     }
 
     /** The builds on this item, oldest first. Empty (never null) when there are none. */
-    public static List<EnchantmaxProfile> builds(ItemStack item){
+    public static List<ActiveTask> builds(ItemStack item){
         return builds(new ItemStackKey(item));
     }
 
     /** The oldest build on this key, or null. */
-    public static EnchantmaxProfile first_build(ItemStackKey key){
+    public static ActiveTask first_build(ItemStackKey key){
         var list = builds(key);
         return list.isEmpty() ? null : list.getFirst();
     }
 
     /** The build that most recently came to this key, or null. */
-    public static EnchantmaxProfile newest_build(ItemStackKey key){
+    public static ActiveTask newest_build(ItemStackKey key){
         var list = builds(key);
         return list.isEmpty() ? null : list.getLast();
     }
 
     /** Every build with its key. Builds on one key come oldest first. */
-    public static List<Map.Entry<ItemStackKey, EnchantmaxProfile>> all(){
-        List<Map.Entry<ItemStackKey, EnchantmaxProfile>> out = new ArrayList<>();
+    public static List<Map.Entry<ItemStackKey, ActiveTask>> all(){
+        List<Map.Entry<ItemStackKey, ActiveTask>> out = new ArrayList<>();
         Enchantips.ACTIVE_TASKS.forEach((key, builds) -> builds.forEach(build -> out.add(Map.entry(key, build))));
         return out;
     }
 
     /** Adds a build beside any others on the key, whatever the flag says, so that loading a world
      * with it off loses nothing. */
-    public static void add_build(ItemStackKey key, EnchantmaxProfile build){
+    public static void add_build(ItemStackKey key, ActiveTask build){
         Enchantips.ACTIVE_TASKS.computeIfAbsent(key, k -> new ArrayList<>()).add(build);
     }
 
     /** Puts a build on a key: beside the others with the flag on, in their place with it off. */
-    public static void put_build(ItemStackKey key, EnchantmaxProfile build){
+    public static void put_build(ItemStackKey key, ActiveTask build){
         if (!LabsConfig.separate_builds) Enchantips.ACTIVE_TASKS.remove(key);
         add_build(key, build);
     }
 
     /** Takes this exact build (by identity) off its key. Returns whether it was there. */
-    public static boolean remove_build(ItemStackKey key, EnchantmaxProfile build){
+    public static boolean remove_build(ItemStackKey key, ActiveTask build){
         var list = Enchantips.ACTIVE_TASKS.get(key);
         if (list == null) return false;
         boolean removed = list.removeIf(b -> b == build);
@@ -75,8 +75,8 @@ public final class BuildBook {
     }
 
     /** The full build: its recorded target if there is one, otherwise what is left. */
-    public static List<EnchantmentInstance> target(EnchantmaxProfile build){
-        return build.build.target.isEmpty() ? build.profile : build.build.target;
+    public static List<EnchantmentInstance> target(ActiveTask build){
+        return build.build.target.isEmpty() ? build.enchantments : build.build.target;
     }
 
     /**
@@ -85,13 +85,13 @@ public final class BuildBook {
      * Otherwise it replaces the newest build and keeps that one's ticks, which is what pressing X on a
      * single item has always done.
      */
-    public static void start(ItemStack item, EnchantmaxProfile build){
+    public static void start(ItemStack item, ActiveTask build){
         start(item, build, identical_items_in_reach(new ItemStackKey(item)));
     }
 
-    /** {@link #start(ItemStack, EnchantmaxProfile)} with this many identical items in reach. */
-    public static void start(ItemStack item, EnchantmaxProfile build, int in_reach){
-        build.build.target = new ArrayList<>(build.profile);
+    /** {@link #start(ItemStack, ActiveTask)} with this many identical items in reach. */
+    public static void start(ItemStack item, ActiveTask build, int in_reach){
+        build.build.target = new ArrayList<>(build.enchantments);
         var key = new ItemStackKey(item);
         var newest = newest_build(key);
 
@@ -110,7 +110,7 @@ public final class BuildBook {
     }
 
     /** Adds a build beside the ones on this key and puts them all in one group. */
-    private static void add_beside(ItemStackKey key, EnchantmaxProfile build){
+    private static void add_beside(ItemStackKey key, ActiveTask build){
         var first = first_build(key);
         String group = first.build.group != null ? first.build.group : UUID.randomUUID().toString();
         add_build(key, build);
@@ -137,7 +137,7 @@ public final class BuildBook {
     }
 
     /** Whether two builds on one key still want the same enchantments and levels. */
-    private static boolean same_build(EnchantmaxProfile a, EnchantmaxProfile b){
-        return a.profile.size() == b.profile.size() && a.profile.containsAll(b.profile);
+    private static boolean same_build(ActiveTask a, ActiveTask b){
+        return a.enchantments.size() == b.enchantments.size() && a.enchantments.containsAll(b.enchantments);
     }
 }

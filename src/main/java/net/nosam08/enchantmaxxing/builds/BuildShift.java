@@ -8,7 +8,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.nosam08.enchantmaxxing.Tuple;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
-import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tasks.ActiveTask;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 
 /**
@@ -38,22 +38,22 @@ public final class BuildShift {
                 var other = swap.getB();
                 BuildBook.remove_build(other_key, other);
                 // The build this item was carrying goes over to the other item...
-                task.profile = still_needed(BuildBook.target(task), other_key.inner());
-                if (!task.profile.isEmpty()) BuildBook.add_build(other_key, task);
+                task.enchantments = still_needed(BuildBook.target(task), other_key.inner());
+                if (!task.enchantments.isEmpty()) BuildBook.add_build(other_key, task);
                 // ...and the other item's build comes here, minus what this item already has.
-                other.profile = still_needed(BuildBook.target(other), result);
-                if (!other.profile.isEmpty()) BuildBook.add_build(new ItemStackKey(result), other);
+                other.enchantments = still_needed(BuildBook.target(other), result);
+                if (!other.enchantments.isEmpty()) BuildBook.add_build(new ItemStackKey(result), other);
                 return;
             }
         }
 
         for (EnchantmentInstance entry : enchantments) {
-            task.profile.removeIf((EnchantmentInstance profile_entry) -> {
-                if (!same_enchantment(entry, profile_entry)) return false;
-                return entry.level() >= profile_entry.level();
+            task.enchantments.removeIf((EnchantmentInstance wanted) -> {
+                if (!same_enchantment(entry, wanted)) return false;
+                return entry.level() >= wanted.level();
             });
         }
-        if (task.profile.isEmpty()) return; // task hit zero: drop it instead of re-adding
+        if (task.enchantments.isEmpty()) return; // task hit zero: drop it instead of re-adding
         BuildBook.put_build(new ItemStackKey(result), task);
     }
 
@@ -67,14 +67,14 @@ public final class BuildShift {
     /** Which of several builds on one key should follow the item that was just enchanted: the one
      * that wants the most of what was applied, never one it clashes with if another fits. Ties go
      * to the oldest build. */
-    public static int pick_build(List<EnchantmaxProfile> builds, List<EnchantmentInstance> added){
+    public static int pick_build(List<ActiveTask> builds, List<EnchantmentInstance> added){
         int best = 0;
         int best_score = Integer.MIN_VALUE;
         for (int i = 0; i < builds.size(); i++) {
             var build = builds.get(i);
             int score = clashes(build, added) ? -1000 : 0;
             for (var applied : added) {
-                for (var wanted : build.profile) {
+                for (var wanted : build.enchantments) {
                     if (same_enchantment(applied, wanted)) { score++; break; }
                 }
             }
@@ -85,7 +85,7 @@ public final class BuildShift {
 
     /** Whether any of {@code enchantments} can't sit on an item next to this build's goals
      * (Sharpness against a Smite build, Riptide against Loyalty and so on). */
-    public static boolean clashes(EnchantmaxProfile build, List<EnchantmentInstance> enchantments){
+    public static boolean clashes(ActiveTask build, List<EnchantmentInstance> enchantments){
         for (var e : enchantments) {
             for (var goal : BuildBook.target(build)) {
                 if (same_enchantment(e, goal)) continue;
@@ -98,7 +98,7 @@ public final class BuildShift {
     /** A build from {@code build}'s group, on another item, to trade places with: that build has
      * to sit fine on {@code result}, and {@code build} has to sit fine on its item. Returns the
      * other build with its key, or null. */
-    public static Tuple<ItemStackKey, EnchantmaxProfile> find_swap(EnchantmaxProfile build, ItemStack result){
+    public static Tuple<ItemStackKey, ActiveTask> find_swap(ActiveTask build, ItemStack result){
         var group = build.build.group;
         if (group == null) return null;
         var result_enchants = enchantments_of(result);

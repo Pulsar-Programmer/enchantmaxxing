@@ -33,7 +33,7 @@ import net.nosam08.enchantmaxxing.emm.EnchantmaxMenuAfterfuse;
 import net.nosam08.enchantmaxxing.emm.ds.ArchetypesInsert;
 import net.nosam08.enchantmaxxing.info.EnchantmentViewer;
 import net.nosam08.enchantmaxxing.mixins.HandledScreenAccessor;
-import net.nosam08.enchantmaxxing.profiles.ProfileStore;
+import net.nosam08.enchantmaxxing.tasks.TaskStore;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 import net.nosam08.enchantmaxxing.trims.TrimMaxxing;
@@ -130,9 +130,9 @@ public class EnchantifyClient implements ClientModInitializer {
 
         EnchantmentViewer.register();
 
-        // Load this world's saved profiles once joined; flush them on disconnect.
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> ProfileStore.on_join(client));
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ProfileStore.on_disconnect());
+        // Load this world's saved tasks once joined; flush them on disconnect.
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> TaskStore.on_join(client));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> TaskStore.on_disconnect());
 
         TrimMaxxing.register();
     }
@@ -149,18 +149,18 @@ public class EnchantifyClient implements ClientModInitializer {
             return;
         }
         var key = new ItemStackKey(item);
-        var profile = BuildBook.first_build(key);
-        if(profile == null){
+        var task = BuildBook.first_build(key);
+        if(task == null){
             return;
         }
-        var order = net.nosam08.enchantmaxxing.aom.actors.AnvilOrdering.request(key, profile);
+        var order = net.nosam08.enchantmaxxing.aom.actors.AnvilOrdering.request(key, task);
         if(order == null){
             // Still computing on the background thread — tell the player and bail; the result is
             // cached, so pressing the key again in a moment will open the graph instantly.
             client.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.translatable("message.enchantify.calculating_order"), false);
             return;
         }
-        client.gui.setScreen(new net.nosam08.enchantmaxxing.aom.graph.TaskGraphMenu(order, profile));
+        client.gui.setScreen(new net.nosam08.enchantmaxxing.aom.graph.TaskGraphMenu(order, task));
     }
 
     /** This is called when the Enchantmaxxing Menu Key is pressed. */
@@ -168,12 +168,12 @@ public class EnchantifyClient implements ClientModInitializer {
         var item = detect_hovered_item(client);
 
         if(CONFIG.defaultX){
-            var default_profile = net.nosam08.enchantmaxxing.profiles.DefaultProfiles.profile_for(item);
-            if(default_profile != null){
+            var default_task = net.nosam08.enchantmaxxing.profiles.DefaultProfiles.task_for(item);
+            if(default_task != null){
                 if(client.player != null){
                     client.player.playSound(CONFIG.anvil_apply_sound ? SoundEvents.ANVIL_USE : SoundEvents.ENCHANTMENT_TABLE_USE, 1.0F, 1.0F);
                 }
-                Enchantips.start_tooltips(item, default_profile);
+                Enchantips.start_tooltips(item, default_task);
                 return;
             }
         }

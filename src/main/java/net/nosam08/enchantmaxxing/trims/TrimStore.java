@@ -8,9 +8,9 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParser;
 
 import net.nosam08.enchantmaxxing.EnchantifyClient;
-import net.nosam08.enchantmaxxing.profiles.ProfileStore;
+import net.nosam08.enchantmaxxing.tasks.TaskStore;
 
-/** Keeps the current world's {@link TrimPlan} in {@code trims.json}, in the folder {@link ProfileStore} picks. */
+/** Keeps the current world's {@link TrimPlan} in {@code trims.json}, in the folder {@link TaskStore} picks. */
 final class TrimStore {
 
     private static final String FILE = "trims.json";
@@ -22,12 +22,12 @@ final class TrimStore {
 
     /** Call after every change. */
     static void save() {
-        ProfileStore.write_async(FILE, GSON.toJson(PLAN.toJson()).getBytes(StandardCharsets.UTF_8));
+        TaskStore.write_async(FILE, GSON.toJson(PLAN.toJson()).getBytes(StandardCharsets.UTF_8));
     }
 
     static void load() {
         PLAN.clear();
-        var dir = ProfileStore.world_dir();
+        var dir = TaskStore.world_dir();
         if (dir == null || !Files.exists(dir.resolve(FILE))) return;
         try {
             PLAN.fromJson(JsonParser.parseString(Files.readString(dir.resolve(FILE))).getAsJsonObject());

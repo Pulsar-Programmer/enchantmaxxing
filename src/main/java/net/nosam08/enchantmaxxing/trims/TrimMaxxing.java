@@ -24,7 +24,7 @@ public final class TrimMaxxing {
 
     private TrimMaxxing() {}
 
-    /** Call once from client init, after ProfileStore's join hook, which picks the world's folder. */
+    /** Call once from client init, after TaskStore's join hook, which picks the world's folder. */
     public static void register() {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> TrimStore.load());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {

@@ -16,7 +16,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.nosam08.enchantmaxxing.builds.BuildBook;
-import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tasks.ActiveTask;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 import net.nosam08.enchantmaxxing.tooltips.*;
 
@@ -57,9 +57,9 @@ class EnchantipsTest {
         return s;
     }
 
-    private static EnchantmaxProfile profile(EnchantmentInstance... entries) {
-        var p = new EnchantmaxProfile();
-        p.profile.addAll(List.of(entries));
+    private static ActiveTask task(EnchantmentInstance... entries) {
+        var p = new ActiveTask();
+        p.enchantments.addAll(List.of(entries));
         return p;
     }
 
@@ -141,7 +141,7 @@ class EnchantipsTest {
 
     @Test
     void startTooltipsRegistersATask() {
-        var p = profile(new EnchantmentInstance(sharpness, 5));
+        var p = task(new EnchantmentInstance(sharpness, 5));
         Enchantips.start_tooltips(sword(0), p);
         assertSame(p, BuildBook.first_build(new ItemStackKey(sword(0))));
     }
@@ -151,31 +151,31 @@ class EnchantipsTest {
         var before = sword(0);
         var after = sword(5);
         BuildBook.add_build(new ItemStackKey(before),
-            profile(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(unbreaking, 3)));
+            task(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(unbreaking, 3)));
 
         Enchantips.shift_active_task(before, new ArrayList<>(List.of(new EnchantmentInstance(sharpness, 5))), after);
 
         assertNull(BuildBook.first_build(new ItemStackKey(before)));
         var task = BuildBook.first_build(new ItemStackKey(after));
         assertNotNull(task);
-        assertEquals(List.of(new EnchantmentInstance(unbreaking, 3)), task.profile);
+        assertEquals(List.of(new EnchantmentInstance(unbreaking, 3)), task.enchantments);
     }
 
     @Test
     void shiftActiveTaskKeepsGoalsThatWereOnlyPartlyMet() {
         var before = sword(0);
         var after = sword(4);
-        BuildBook.add_build(new ItemStackKey(before), profile(new EnchantmentInstance(sharpness, 5)));
+        BuildBook.add_build(new ItemStackKey(before), task(new EnchantmentInstance(sharpness, 5)));
         Enchantips.shift_active_task(before, new ArrayList<>(List.of(new EnchantmentInstance(sharpness, 4))), after);
         assertEquals(List.of(new EnchantmentInstance(sharpness, 5)),
-            BuildBook.first_build(new ItemStackKey(after)).profile);
+            BuildBook.first_build(new ItemStackKey(after)).enchantments);
     }
 
     @Test
     void shiftActiveTaskDropsAFinishedTask() {
         var before = sword(0);
         var after = sword(5);
-        BuildBook.add_build(new ItemStackKey(before), profile(new EnchantmentInstance(sharpness, 5)));
+        BuildBook.add_build(new ItemStackKey(before), task(new EnchantmentInstance(sharpness, 5)));
         Enchantips.shift_active_task(before, new ArrayList<>(List.of(new EnchantmentInstance(sharpness, 5))), after);
         assertTrue(Enchantips.ACTIVE_TASKS.isEmpty());
     }
@@ -188,7 +188,7 @@ class EnchantipsTest {
 
     @Test
     void grindstoneDropsTheTask() {
-        BuildBook.add_build(new ItemStackKey(sword(4)), profile(new EnchantmentInstance(mending, 1)));
+        BuildBook.add_build(new ItemStackKey(sword(4)), task(new EnchantmentInstance(mending, 1)));
         Enchantips.grindstone_task(sword(4));
         assertTrue(Enchantips.ACTIVE_TASKS.isEmpty());
         Enchantips.grindstone_task(sword(4)); // no task: no error
@@ -198,7 +198,7 @@ class EnchantipsTest {
     void generateTooltipsInsertsOneLinePerGoalAfterTheEnchantments() {
         var lines = new ArrayList<Component>(List.of(Component.literal("Diamond Sword"), Component.literal("Sharpness IV")));
         Enchantips.generate_tooltips(lines,
-            profile(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(mending, 1)), sword(4));
+            task(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(mending, 1)), sword(4));
         // The sword has one enchantment, so goal lines go in at index 2 (after the name and that
         // line). Each goal is inserted at the same index, so later goals end up above earlier ones.
         assertEquals(4, lines.size());

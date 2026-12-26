@@ -1,4 +1,4 @@
-package net.nosam08.enchantmaxxing.profiles;
+package net.nosam08.enchantmaxxing.tasks;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -33,17 +33,16 @@ import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.builds.BuildBook;
 import net.nosam08.enchantmaxxing.builds.BuildInfo;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
-import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 
 /**
- * Per-world persistence for the enchant profiles held in {@link Enchantips#ACTIVE_TASKS}.
+ * Per-world persistence for the active tasks held in {@link Enchantips#ACTIVE_TASKS}.
  *
  * Mirrors JourneyMap's layout: singleplayer worlds save under {@code config/ftt/sp/<world>},
- * multiplayer servers under {@code config/ftt/mp/<server>}. The active profiles are reloaded
+ * multiplayer servers under {@code config/ftt/mp/<server>}. The active tasks are reloaded
  * when joining a world and rewritten on every change so they survive across saves and crashes.
  */
-public class ProfileStore {
+public class TaskStore {
     private static final Path BASE = Path.of("config/ftt");
 
     /** Reused across saves — building a Gson per write is needless allocation. */
@@ -51,7 +50,7 @@ public class ProfileStore {
 
     /** Single background thread for disk writes so the client thread never blocks on I/O. */
     private static final ExecutorService IO = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "ftt-profile-io");
+        Thread t = new Thread(r, "ftt-task-io");
         t.setDaemon(true);
         return t;
     });
@@ -61,7 +60,7 @@ public class ProfileStore {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             IO.shutdown();
             try { IO.awaitTermination(5, TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
-        }, "ftt-profile-flush"));
+        }, "ftt-task-flush"));
     }
 
     /** Directory for the world we are currently connected to (null when disconnected). */
@@ -86,7 +85,7 @@ public class ProfileStore {
         return cleaned.isEmpty() ? "unknown" : cleaned;
     }
 
-    /** Called once a world is fully joined: caches the world context and loads its profiles. */
+    /** Called once a world is fully joined: caches the world context and loads its tasks. */
     public static void on_join(Minecraft client) {
         if (client.getConnection() == null) return;
         current_dir = world_dir(client);
@@ -96,7 +95,7 @@ public class ProfileStore {
         net.nosam08.enchantmaxxing.checklist.ChecklistStore.load();
     }
 
-    /** Called on disconnect: flushes profiles and forgets the world context. */
+    /** Called on disconnect: flushes tasks and forgets the world context. */
     public static void on_disconnect() {
         save();
         // Flush the checklist (#106) while the world folder is still known, then forget it.
@@ -122,6 +121,7 @@ public class ProfileStore {
     }
 
     private static Path file() {
+        // Named before tasks and Profiles were told apart; kept, like the "profile" key, so saves still load.
         return current_dir.resolve("profiles.json");
     }
 
@@ -133,21 +133,21 @@ public class ProfileStore {
         RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, lookup);
         JsonArray tasks = new JsonArray();
 
-        for (Map.Entry<ItemStackKey, EnchantmaxProfile> entry : BuildBook.all()) {
+        for (Map.Entry<ItemStackKey, ActiveTask> entry : BuildBook.all()) {
             ItemStack stack = entry.getKey().inner();
             if (stack == null || stack.isEmpty()) continue;
 
             JsonObject task = new JsonObject();
             task.add("item", ItemStack.CODEC.encodeStart(ops, stack).getOrThrow());
 
-            JsonArray profile = new JsonArray();
-            for (EnchantmentInstance ple : entry.getValue().profile) {
+            JsonArray enchantments = new JsonArray();
+            for (EnchantmentInstance ple : entry.getValue().enchantments) {
                 JsonObject p = new JsonObject();
                 p.addProperty("id", ple.enchantment().getRegisteredName());
                 p.addProperty("level", ple.level());
-                profile.add(p);
+                enchantments.add(p);
             }
-            task.add("profile", profile);
+            task.add("profile", enchantments);
             if (!entry.getValue().marks.isEmpty()) {
                 task.add("ticks", net.nosam08.enchantmaxxing.checklist.Checklist.marks_to_json(entry.getValue()));
             }
@@ -203,7 +203,7 @@ public class ProfileStore {
                 JsonObject task = element.getAsJsonObject();
 
                 ItemStack stack = ItemStack.CODEC.parse(ops, task.get("item")).getOrThrow();
-                EnchantmaxProfile profile = new EnchantmaxProfile();
+                ActiveTask active = new ActiveTask();
 
                 for (JsonElement pe : task.getAsJsonArray("profile")) {
                     JsonObject p = pe.getAsJsonObject();
@@ -213,27 +213,27 @@ public class ProfileStore {
 
                     Optional<Holder.Reference<Enchantment>> ref =
                         enchantments.get(ResourceKey.create(Registries.ENCHANTMENT, id));
-                    ref.ifPresent(reference -> profile.profile.add(new EnchantmentInstance(reference, level)));
+                    ref.ifPresent(reference -> active.enchantments.add(new EnchantmentInstance(reference, level)));
                 }
 
-                net.nosam08.enchantmaxxing.checklist.Checklist.marks_from_json(task.get("ticks"), profile);
-                BuildInfo.read(task, profile, enchantments);
+                net.nosam08.enchantmaxxing.checklist.Checklist.marks_from_json(task.get("ticks"), active);
+                BuildInfo.read(task, active, enchantments);
 
-                if (!profile.profile.isEmpty()) {
+                if (!active.enchantments.isEmpty()) {
                     ItemStackKey key = new ItemStackKey(stack);
-                    BuildBook.add_build(key, profile);
+                    BuildBook.add_build(key, active);
 
                     // Restore the previously-solved order so the menu doesn't recompute it,
                     // unless it was solved under other anvil rules (Labs "Anvil Rules").
                     if (task.has("order") && task.has("cost")
                             && net.nosam08.enchantmaxxing.aom.rules.AnvilRulesConfig.matches(task)) {
                         net.nosam08.enchantmaxxing.aom.actors.AnvilOrdering.seed(
-                            key, profile, task.get("order").getAsString(), task.get("cost").getAsInt());
+                            key, active, task.get("order").getAsString(), task.get("cost").getAsInt());
                     }
                 }
             }
         } catch (Exception e) {
-            EnchantifyClient.LOGGER.error("Failed to load enchant profiles", e);
+            EnchantifyClient.LOGGER.error("Failed to load active tasks", e);
         }
     }
 }

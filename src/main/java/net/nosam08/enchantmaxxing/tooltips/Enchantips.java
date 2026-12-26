@@ -14,23 +14,23 @@ import net.minecraft.network.chat.Component;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.builds.BuildBook;
 import net.nosam08.enchantmaxxing.builds.BuildShift;
-import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tasks.ActiveTask;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 
 /** Manager and creator of the Enchantment Tooltips. */
 public class Enchantips {
     /** Active builds by item. Identical items share a key and can each have a build (#88), see {@link BuildBook}. */
-    public static HashMap<ItemStackKey, ArrayList<EnchantmaxProfile>> ACTIVE_TASKS = new HashMap<>(); //maybe move to Client mod init?
+    public static HashMap<ItemStackKey, ArrayList<ActiveTask>> ACTIVE_TASKS = new HashMap<>(); //maybe move to Client mod init?
     
     /** Starts the tooltips calculation based on the selected enchantments and their chosen levels. */
-    public static void start_tooltips(ItemStack item, EnchantmaxProfile selected_enchantments){
+    public static void start_tooltips(ItemStack item, ActiveTask selected_enchantments){
         BuildBook.start(item, selected_enchantments);
-        net.nosam08.enchantmaxxing.profiles.ProfileStore.save();
+        net.nosam08.enchantmaxxing.tasks.TaskStore.save();
     }
 
     /** Generates the tooltips on the physical item. */
-    public static void generate_tooltips(List<Component> lines, EnchantmaxProfile selected_enchantments, ItemStack stack){
-        for (var ench_level : selected_enchantments.profile) {
+    public static void generate_tooltips(List<Component> lines, ActiveTask selected_enchantments, ItemStack stack){
+        for (var ench_level : selected_enchantments.enchantments) {
             var name = Enchantment.getFullname(ench_level.enchantment(), ench_level.level());
             var insert_idx = enchantment_line_idx(stack);
             var line = Component.translatable(name.getString()).withColor(EnchantifyClient.CONFIG.hoverColor.getRGB() & 0xFFFFFF);
@@ -86,14 +86,14 @@ public class Enchantips {
     /** Shifts the active task by removing what was combined with it. */
     public static void shift_active_task(ItemStack item, ArrayList<EnchantmentInstance> enchantments, ItemStack result){
         BuildShift.shift(item, enchantments, result);
-        net.nosam08.enchantmaxxing.profiles.ProfileStore.save();
+        net.nosam08.enchantmaxxing.tasks.TaskStore.save();
     }
 
     /** Grinding strips every (non-curse) enchantment off the item, so its active task no
      * longer applies: drop the task entirely. */
     public static void grindstone_task(ItemStack item){
         if (!BuildShift.grind(item)) return;
-        net.nosam08.enchantmaxxing.profiles.ProfileStore.save();
+        net.nosam08.enchantmaxxing.tasks.TaskStore.save();
     }
 
 

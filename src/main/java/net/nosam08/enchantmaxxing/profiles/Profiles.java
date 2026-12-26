@@ -20,7 +20,7 @@ import net.nosam08.enchantmaxxing.EnchantifyClient;
 /**
  * Named, world-independent enchant-selection presets the player can reuse across items.
  *
- * Unlike {@link ProfileStore} (which persists the per-item tasks of a single world), a profile here
+ * Unlike {@link net.nosam08.enchantmaxxing.tasks.TaskStore} (which persists the per-item tasks of a single world), a profile here
  * is just a remembered set of enchantment goals — a list of (enchantment id, level) pairs — that the
  * player can re-apply to whatever item they open the Enchantmax menu on. One file per profile lives
  * under {@code config/ftt/profiles/<name>.json} so they are shared across every world.
@@ -34,7 +34,7 @@ public class Profiles {
     /** One saved enchantment goal: the enchantment's id string and the level the player wants. */
     public record Entry(String id, int level) {}
 
-    /** Strips characters that are illegal or awkward in file names, mirroring {@link ProfileStore}. */
+    /** Strips characters that are illegal or awkward in file names, mirroring {@link net.nosam08.enchantmaxxing.tasks.TaskStore}. */
     public static String sanitize(String raw) {
         String cleaned = raw == null ? "" : raw.trim().replaceAll("[^a-zA-Z0-9._ -]", "_");
         return cleaned.trim();

@@ -25,7 +25,7 @@ import net.nosam08.enchantmaxxing.builds.BuildTooltips;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Mark;
 import net.nosam08.enchantmaxxing.labs.LabsConfig;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
-import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tasks.ActiveTask;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 
 /** Several builds on identical items (issue 88): which build moves, the tie and swap rule,
@@ -57,15 +57,15 @@ class MultiBuildTest {
         LabsConfig.separate_builds = false;
     }
 
-    private static EnchantmaxProfile profile(EnchantmentInstance... entries) {
-        var p = new EnchantmaxProfile();
-        p.profile.addAll(List.of(entries));
+    private static ActiveTask task(EnchantmentInstance... entries) {
+        var p = new ActiveTask();
+        p.enchantments.addAll(List.of(entries));
         return p;
     }
 
-    private static EnchantmaxProfile grouped(String group, EnchantmentInstance... entries) {
-        var p = profile(entries);
-        p.build.target = new ArrayList<>(p.profile);
+    private static ActiveTask grouped(String group, EnchantmentInstance... entries) {
+        var p = task(entries);
+        p.build.target = new ArrayList<>(p.enchantments);
         p.build.group = group;
         return p;
     }
@@ -78,8 +78,8 @@ class MultiBuildTest {
     @Test
     void startTooltipsReplacesTheBuildWhenOnlyOneItemIsInReach() {
         // No player in tests, so only one identical item counts as "in reach".
-        var first = profile(new EnchantmentInstance(sharpness, 5));
-        var second = profile(new EnchantmentInstance(smite, 5));
+        var first = task(new EnchantmentInstance(sharpness, 5));
+        var second = task(new EnchantmentInstance(smite, 5));
         Enchantips.start_tooltips(sword(0), first);
         Enchantips.start_tooltips(sword(0), second);
         assertEquals(List.of(second), BuildBook.builds(sword(0)));
@@ -87,10 +87,10 @@ class MultiBuildTest {
 
     @Test
     void eachIdenticalItemInReachGetsABuildAndThenTheNewestIsReplaced() {
-        var a = profile(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(mending, 1));
+        var a = task(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(mending, 1));
         a.marks.put("minecraft:mending", Mark.HAVE);
-        var b = profile(new EnchantmentInstance(smite, 5), new EnchantmentInstance(mending, 1));
-        var c = profile(new EnchantmentInstance(unbreaking, 3));
+        var b = task(new EnchantmentInstance(smite, 5), new EnchantmentInstance(mending, 1));
+        var c = task(new EnchantmentInstance(unbreaking, 3));
         BuildBook.start(sword(0), a, 2);
         BuildBook.start(sword(0), b, 2);
         assertEquals(List.of(a, b), BuildBook.builds(sword(0)));
@@ -105,8 +105,8 @@ class MultiBuildTest {
 
     @Test
     void startTooltipsDoesNotAddTheSameBuildTwice() {
-        Enchantips.start_tooltips(sword(0), profile(new EnchantmentInstance(sharpness, 5)));
-        Enchantips.start_tooltips(sword(0), profile(new EnchantmentInstance(sharpness, 5)));
+        Enchantips.start_tooltips(sword(0), task(new EnchantmentInstance(sharpness, 5)));
+        Enchantips.start_tooltips(sword(0), task(new EnchantmentInstance(sharpness, 5)));
         assertEquals(1, BuildBook.builds(sword(0)).size());
     }
 
@@ -130,7 +130,7 @@ class MultiBuildTest {
 
         assertEquals(List.of(a), BuildBook.builds(sword(0)), "the untouched sword keeps the other build");
         assertEquals(List.of(b), BuildBook.builds(sword(5)));
-        assertEquals(List.of(new EnchantmentInstance(mending, 1)), b.profile);
+        assertEquals(List.of(new EnchantmentInstance(mending, 1)), b.enchantments);
     }
 
     @Test
@@ -166,7 +166,7 @@ class MultiBuildTest {
         assertTrue(BuildBook.builds(unb_smite).isEmpty(), "the Smite build is done on that sword");
         assertTrue(BuildBook.builds(unb).isEmpty());
         assertEquals(List.of(a), BuildBook.builds(sword(0)));
-        assertEquals(List.of(new EnchantmentInstance(unbreaking, 3), new EnchantmentInstance(sharpness, 5)), a.profile);
+        assertEquals(List.of(new EnchantmentInstance(unbreaking, 3), new EnchantmentInstance(sharpness, 5)), a.enchantments);
     }
 
     @Test
@@ -196,8 +196,8 @@ class MultiBuildTest {
     void generateAllTooltipsLabelsEachBuild() {
         var lines = new ArrayList<Component>(List.of(Component.literal("Diamond Sword")));
         BuildTooltips.generate(lines, List.of(
-            profile(new EnchantmentInstance(mending, 1)),
-            profile(new EnchantmentInstance(unbreaking, 3))), sword(0));
+            task(new EnchantmentInstance(mending, 1)),
+            task(new EnchantmentInstance(unbreaking, 3))), sword(0));
         assertEquals(5, lines.size());
         assertEquals("Diamond Sword", lines.get(0).getString());
         assertEquals("1/2", lines.get(1).getString());
@@ -209,16 +209,16 @@ class MultiBuildTest {
     @Test
     void withTheFlagOffANewBuildReplacesTheOldOneAndKeepsItsTicks() {
         LabsConfig.separate_builds = false;
-        var a = profile(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(mending, 1));
+        var a = task(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(mending, 1));
         a.marks.put("minecraft:mending", Mark.HAVE);
-        var b = profile(new EnchantmentInstance(smite, 5), new EnchantmentInstance(mending, 1));
+        var b = task(new EnchantmentInstance(smite, 5), new EnchantmentInstance(mending, 1));
         Enchantips.start_tooltips(sword(0), a);
         Enchantips.start_tooltips(sword(0), b);
         assertEquals(List.of(b), BuildBook.builds(sword(0)));
         assertEquals(java.util.Map.of("minecraft:mending", Mark.HAVE), b.marks);
 
         // An item that turns into the same thing as another planned one takes its place too.
-        var c = profile(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(unbreaking, 3));
+        var c = task(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(unbreaking, 3));
         BuildBook.add_build(new ItemStackKey(sword(5)), a);
         Enchantips.ACTIVE_TASKS.remove(new ItemStackKey(sword(0)));
         BuildBook.add_build(new ItemStackKey(sword(0)), c);
@@ -229,19 +229,19 @@ class MultiBuildTest {
     @Test
     void theFullBuildAndGroupSurviveSaving() {
         var before = grouped("g", new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(mending, 1));
-        before.profile.remove(0); // Sharpness is already on
+        before.enchantments.remove(0); // Sharpness is already on
 
-        var task = new JsonObject();
-        BuildInfo.write(task, before);
-        var after = profile(new EnchantmentInstance(mending, 1));
-        BuildInfo.read(task, after, registry);
+        var json = new JsonObject();
+        BuildInfo.write(json, before);
+        var after = task(new EnchantmentInstance(mending, 1));
+        BuildInfo.read(json, after, registry);
         assertEquals(before.build.target, after.build.target);
         assertEquals("g", after.build.group);
 
         // Saves from before this feature have neither: what is left is the whole build.
-        var old = profile(new EnchantmentInstance(mending, 1));
+        var old = task(new EnchantmentInstance(mending, 1));
         BuildInfo.read(new JsonObject(), old, registry);
-        assertEquals(old.profile, old.build.target);
+        assertEquals(old.enchantments, old.build.target);
         assertNull(old.build.group);
     }
 
