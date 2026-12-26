@@ -27,6 +27,8 @@ final class TechnicalDetails {
     /** Step table column widths: step, left, right, enchantments, penalty, cost, penalty after. */
     private static final int[] COLUMNS = {14, 34, 34, 40, 42, 34, 26};
     private static final int ROW_HEIGHT = 20;
+    /** Space between the table's edge and its cells. */
+    private static final int PADDING = 4;
     private static final int SOFT = 0xFF6A6A6A;
 
     private final PlanItems items;
@@ -130,7 +132,7 @@ final class TechnicalDetails {
     UIComponent table() {
         FlowLayout table = UIContainers.verticalFlow(Sizing.content(), Sizing.content());
         table.surface(GraphStyle.WELL);
-        table.padding(Insets.of(4, 4, 4, 4));
+        table.padding(Insets.of(PADDING));
 
         table.child(this.row(0, null, List.of(
             head("step"), head("left"), head("right"), head("ench"), head("penalty"), head("cost"), head("wp")), null));
@@ -190,15 +192,18 @@ final class TechnicalDetails {
         if (step > 0) {
             StepFocus focus = this.focus;
             row.surface((context, c) -> {
+                // Edge to edge inside the table's one-pixel border, so the band never looks cut off.
+                int left = c.x() - PADDING + 1, right = c.x() + c.width() + PADDING - 1;
+                int top = c.y(), bottom = c.y() + c.height();
                 if (focus.step() == step) {
-                    context.fill(c.x(), c.y(), c.x() + c.width(), c.y() + c.height(), 0x40FFD84A);
-                    context.fill(c.x(), c.y(), c.x() + c.width(), c.y() + 1, GraphStyle.GOLD);
-                    context.fill(c.x(), c.y() + c.height() - 1, c.x() + c.width(), c.y() + c.height(), GraphStyle.GOLD);
+                    context.fill(left, top, right, bottom, 0x40FFD84A);
+                    context.fill(left, top, right, top + 1, GraphStyle.GOLD);
+                    context.fill(left, bottom - 1, right, bottom, GraphStyle.GOLD);
                 } else if (step % 2 == 0) {
-                    context.fill(c.x(), c.y(), c.x() + c.width(), c.y() + c.height(), GraphStyle.ROW_ALT);
+                    context.fill(left, top, right, bottom, GraphStyle.ROW_ALT);
                 }
                 if (node != null && node.too_expensive()) {
-                    context.fill(c.x(), c.y(), c.x() + 1, c.y() + c.height(), GraphStyle.RED);
+                    context.fill(left, top, left + 1, bottom, GraphStyle.RED);
                 }
             });
             row.mouseEnter().subscribe(() -> focus.table_step = step);
