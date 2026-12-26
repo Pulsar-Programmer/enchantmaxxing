@@ -25,6 +25,9 @@ public final class LabsConfig {
     /** Bright colors for the merge groups in the Anvil Ordering Menu, in place of the muted ones. */
     public static boolean vivid = false;
 
+    /** Which menu X opens to choose enchantments. */
+    public static MenuStyle menu_style = MenuStyle.CLASSIC;
+
     /** The look of selected enchantments: the usual glint, vanilla's item glint or animated blue flames. */
     public static GlintStyle glint = GlintStyle.DEFAULT;
 
@@ -52,11 +55,14 @@ public final class LabsConfig {
     public static Category category() {
         return Category.builder("Labs")
             .group(OptionGroup.builder("Enchantmaxxing Menu")
+                .option(Options.ofEnum("Menu Style", () -> menu_style, MenuStyle.CLASSIC, v -> menu_style = v, MenuStyle.class)
+                    .description("The menu X opens.")
+                    .build())
                 .option(Options.ofBoolean("Icon Buttons", () -> icon_buttons, false, v -> icon_buttons = v)
-                    .description("Shows each enchantment as its sprite instead of its name. Hover a button to see the name.")
+                    .description("Shows each enchantment as its sprite instead of its name. Hover a button to see the name. The Diamond and DRG menus always show icons.")
                     .build())
                 .option(Options.ofEnum("Glint", () -> glint, GlintStyle.DEFAULT, v -> glint = v, GlintStyle.class)
-                    .description("The look of selected enchantments.")
+                    .description("The look of selected enchantments in the Classic, Diamond and DRG menus.")
                     .build())
                 .option(Options.ofBoolean("Separate Builds", () -> separate_builds, false, v -> separate_builds = v)
                     .description("A build for each identical item.")

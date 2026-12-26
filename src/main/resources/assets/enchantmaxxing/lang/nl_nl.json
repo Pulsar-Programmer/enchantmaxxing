@@ -15,8 +15,6 @@
     "option.enchantify.do_autofuse.tooltip": "Bepaalt of de Afterfuse-verbetering van het betoveringsmenu wordt gebruikt.",
     "option.enchantify.anvil_apply_sound": "Aambeeldgeluid bij toepassen",
     "option.enchantify.anvil_apply_sound.tooltip": "Bepaalt of het aambeeldgeluid klinkt als je op Toepassen klikt.",
-    "option.enchantify.do_fancy_menu": "Sierlijk menu",
-    "option.enchantify.do_fancy_menu.tooltip": "Bepaalt of het sierlijke of het gewone menu wordt gebruikt.",
     "option.enchantify.force_combinable": "Betoveringen altijd combineerbaar",
     "option.enchantify.force_combinable.tooltip": "Negeert alle uitsluitingen tussen betoveringen, zodat elke betovering gestapeld kan worden (bijv. alle beschermingen). Voor compatibiliteitsmods die combineren op het aambeeld toestaan maar niet de canBeCombined-controle van het spel. Mods die canBeCombined aanpassen worden automatisch herkend en hebben dit niet nodig.",
     "option.enchantify.curse_order": "Volgorde van vloeken",
@@ -39,6 +37,7 @@
 
     "option.enchantify.enchantmax.back": "Terug",
     "option.enchantify.enchantmax.apply": "Toepassen",
+    "option.enchantify.enchantmax.clear": "Wissen",
     "enchantment.level.0": "Ø",
 
     "gui.enchantify.profile.none": "Geen",
@@ -49,7 +48,14 @@
     "gui.enchantify.profile.delete": "Profiel verwijderen",
     "gui.enchantify.profile.create": "Profiel aanmaken",
 
+    "gui.enchantify.stars.on_item": "Op het voorwerp: %s",
+    "gui.enchantify.stars.rivals": "Gaat niet samen met %s",
+
     "gui.enchantify.calculating": "Berekenen…",
+    "gui.enchantify.upgrade.title": "Betoveringsupgrades",
+    "gui.enchantify.upgrade.picked": "Gekozen: %s",
+    "gui.enchantify.upgrade.conflicts": "Gaat niet samen met %s",
+    "gui.enchantify.upgrade.owned": "Zit al op het voorwerp",
     "gui.enchantify.task.cancel": "Taak annuleren",
     "gui.enchantify.task.view_graph": "Volgordegrafiek bekijken",
     "gui.enchantify.task.checklist": "Checklist",

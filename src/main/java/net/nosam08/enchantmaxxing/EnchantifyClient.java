@@ -30,8 +30,15 @@ import net.nosam08.enchantmaxxing.config.FttControls;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenuAfterfuse;
+import net.nosam08.enchantmaxxing.emm.diamond.DiamondMenu;
+import net.nosam08.enchantmaxxing.emm.diamond.DiamondMenuAfterfuse;
 import net.nosam08.enchantmaxxing.emm.ds.ArchetypesInsert;
+import net.nosam08.enchantmaxxing.emm.slots.MenuEntries;
+import net.nosam08.enchantmaxxing.emm.stars.StarChartMenu;
+import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeMenu;
 import net.nosam08.enchantmaxxing.info.EnchantmentViewer;
+import net.nosam08.enchantmaxxing.labs.LabsConfig;
+import net.nosam08.enchantmaxxing.labs.MenuStyle;
 import net.nosam08.enchantmaxxing.mixins.HandledScreenAccessor;
 import net.nosam08.enchantmaxxing.tasks.TaskStore;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
@@ -80,6 +87,10 @@ public class EnchantifyClient implements ClientModInitializer {
         ScreenEvents.BEFORE_INIT.register((client, _screen, scaledWidth, scaledHeight) -> {
 			ScreenKeyboardEvents.afterKeyPress(_screen).register((screen, keyInput) -> {
                 if (screen instanceof net.minecraft.client.gui.screens.ChatScreen || screen instanceof net.minecraft.client.gui.screens.DeathScreen) {
+                    return;
+                }
+                // Letters typed into a profile name aren't hotkeys.
+                if (screen instanceof net.nosam08.enchantmaxxing.ui.BaseUIScreen<?> menu && menu.isTyping()) {
                     return;
                 }
                 if (MAXXING.matches(keyInput)) {
@@ -178,6 +189,16 @@ public class EnchantifyClient implements ClientModInitializer {
             }
         }
 
+        if(LabsConfig.menu_style == MenuStyle.DRG || LabsConfig.menu_style == MenuStyle.STAR_CHART){
+            var entries = MenuEntries.of(item);
+            if(entries.isEmpty()){
+                return;
+            }
+
+            client.gui.setScreen(LabsConfig.menu_style == MenuStyle.DRG ? new UpgradeMenu(item, entries) : new StarChartMenu(item, entries));
+            return;
+        }
+
         if(!CONFIG.do_afterfuse){
             var instructions = EnchantmaxBuilder.build_direct(item);
             if(instructions.isEmpty()){
@@ -188,14 +209,18 @@ public class EnchantifyClient implements ClientModInitializer {
             //     Enchantify.LOGGER.info(bucketGroup.display());
             // }
 
-            client.gui.setScreen(EnchantmaxMenu.direct(item, instructions));
+            client.gui.setScreen(LabsConfig.menu_style == MenuStyle.DIAMOND
+                ? new DiamondMenu(item, instructions)
+                : EnchantmaxMenu.direct(item, instructions));
         } else {
             var plan = EnchantmaxBuilder.build_afterfuse_plan(item);
             if(plan.groups().isEmpty()){
                 return;
             }
 
-            client.gui.setScreen(new EnchantmaxMenuAfterfuse(item, plan));
+            client.gui.setScreen(LabsConfig.menu_style == MenuStyle.DIAMOND
+                ? new DiamondMenuAfterfuse(item, plan)
+                : new EnchantmaxMenuAfterfuse(item, plan));
         }
 
         

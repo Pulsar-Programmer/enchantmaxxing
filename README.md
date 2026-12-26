@@ -98,6 +98,15 @@ Modded enchantments can conflict in long chains, and the X menu then repeats the
 
 Scroll from anywhere on the screen. Swipe sideways, hold Shift, or drag the bar under a well to move a wide group.
 
+That is the Classic menu, and Diamond lays them out the same way. The other two [Menu Styles](#enchantmaxxing-menu) split a big tangle into choices instead, sets where everything excludes everything else, so five enchantment mods at once stay readable:
+
+- **DRG** gives each choice its own tile. The enchantments left over share a tile too, joined by gray lines because they all go together.
+- **Star Chart** puts each choice under its own bracket. A tangle that doesn't fit one page gets pages of its own.
+- Two choices can still clash here and there. Point at an enchantment and the picks it would replace turn red, wherever they are.
+- Dragging round the star chart swaps within a choice, but passes over anything that would undo a pick from another one. Click to swap those.
+
+Small groups look the same either way, so nothing changes without mods.
+
 # Profiles
 
 A Profile is a remembered loadout; the exact set of enchantments and levels you want, saved once and ready to pour onto any item you press X over.
@@ -189,8 +198,9 @@ Experiments live in the config's **Labs** category. They are off until you turn 
 
 ## Enchantmaxxing Menu
 
+- **Menu Style** picks the menu X opens. **Classic** is the list of buttons, **Diamond** is the [Diamond Menu](#diamond-menu), **DRG** is the [DRG Menu](#drg-menu) and **Star Chart** is the [Star Chart Menu](#star-chart-menu). All four share your Profiles. In DRG and Star Chart, opening an item you already configured starts from its current build.
 - **Icon Buttons** draws each enchantment in the X menu as its icon, with the name in the tooltip. An enchantment without an icon keeps its name.
-- **Glint** picks how selected enchantments look in the X menu. **Default** is the usual glint, **Purple** is the sweeping glint Minecraft puts on enchanted items, and **Blue Fire** is animated blue flames.
+- **Glint** picks how selected enchantments look in the Classic, Diamond and DRG menus. **Default** is the usual glint, **Purple** is the sweeping glint Minecraft puts on enchanted items, and **Blue Fire** is animated blue flames.
 - **Separate Builds** lets items that are exactly alike each have a build. With two blank diamond swords, press X for a Sharpness build, then again for a Smite build. Hovering either sword lists both, numbered 1/2 and 2/2, and the Y menu has a row for each. Enchant one sword and the build that wants that enchantment goes with it, while the other sword keeps the other build. If both want it the older build goes, and they trade places if a later enchantment shows that was wrong. Once every copy you have on you or in the open container has a build, X replaces the newest.
 
 ## Anvil Ordering
@@ -262,3 +272,42 @@ Tasks are saved per world in `trims.json`, next to `profiles.json`.
 
 Owo Lib is no longer needed from the release after `2.1.0+26.2`: FTT now draws its menus with its own
 built-in UI code, so newer rows show "—" in the Owo Lib column of the Dependency Guide.
+
+# Diamond Menu
+
+Set **Menu Style** in Labs to **Diamond** and X opens the classic menu with a purple diamond for each enchantment, holding its icon and level. Curses are red.
+
+- The name is on a ribbon beside the diamond. Turn on **Icon Buttons** to move it to the tooltip.
+- With **Toggle Max Level** off, clicking a diamond rolls its levels out on the ribbon. Ø takes the enchantment off.
+- With **Do Afterfuse in Menu** on, a ribbon stretches over every column its enchantment goes with.
+
+Everything else works as it does in the classic menu.
+
+# DRG Menu
+
+Set **Menu Style** in Labs to **DRG** and X opens an upgrade bench, after the gear modifications in Deep Rock Galactic. Your item floats on the left with a readout of the build so far; the right side is rows of diamonds.
+
+- Every enchantment is one diamond. In a row, a gray line between two diamonds means they go together. No line means one or the other, so picking one drops its rival. Point at a diamond and the picks it would replace turn red.
+- With **Toggle Max Level** on, a click switches a diamond on at its highest level, and another click switches it off.
+- With it off, a click pops up the levels. Click the one you want, or the red `✕` to take the enchantment off. A right-click on the diamond takes it off too.
+- Gray means it's already on the item.
+- The squares along the top are your Profiles: None, Default (the star), then one per saved Profile. `+` saves the current picks as a new one; the blue `✔` and red `✕` save over or delete the active one.
+
+Diamonds show the **Enchantment Icons** set picked in Labs, or an enchanted book with a few letters of the name for an enchantment without an icon. Point at one for its full name.
+
+When mods fill the board up and **Do Afterfuse in Menu** is on, each choice becomes a tile with its diamonds close together, and small tiles share a line.
+
+# Star Chart Menu
+
+Set **Menu Style** in Labs to **Star Chart** and X opens a star chart. Each enchantment the item can take has a ray around it, and a point further out is a higher level.
+
+![The star chart menu](https://raw.githubusercontent.com/Pulsar-Programmer/enchantmaxxing/main/docs/star-chart.png)
+
+- Drag around the circle to max the item out in one go. Every ray the mouse passes lights up as far out as the mouse is, so with **Toggle Max Level** off, closer in means lower levels. Dragging over something that clashes with an earlier pick swaps to it. Curses are skipped.
+- Click an icon for its highest level. Click it again to clear it.
+- With **Toggle Max Level** on, each ray has one point, the highest level. Turn it off to click a point, or drag along a ray, for an exact level; the mouse wheel then changes it by one. A right click clears it.
+- Enchantments that exclude each other are joined by a bracket. Clicking one replaces the other.
+- Blue points are levels the item already has.
+- Books and heavily modded items take several pages, one dot each. Scroll over empty space, click a dot or use the arrows. A dot is gold when its page has picks, and red when the enchantment under the mouse would replace one of them.
+
+Enchantments without an icon, as in most mods, show an enchanted book, or their name when **Do Afterfuse in Menu** is on. Turn **Icon Buttons** off in Labs to see names for all of them, as in the picture.

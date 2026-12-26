@@ -15,8 +15,6 @@
     "option.enchantify.do_autofuse.tooltip": "決定是否啟用附魔修改選單的 Afterfuse 強化功能。",
     "option.enchantify.anvil_apply_sound": "套用時播放鐵砧音效",
     "option.enchantify.anvil_apply_sound.tooltip": "決定點擊「套用」時是否播放鐵砧音效。",
-    "option.enchantify.do_fancy_menu": "精美選單",
-    "option.enchantify.do_fancy_menu.tooltip": "決定使用精美選單還是一般選單。",
     "option.enchantify.force_combinable": "強制附魔可合併",
     "option.enchantify.force_combinable.tooltip": "忽略所有附魔互斥，讓任何附魔都能疊加（例如所有保護類附魔）。適用於允許在鐵砧合併、但未通過遊戲 canBeCombined 檢查的相容模組。修改 canBeCombined 的模組會自動偵測，不需要開啟此項。",
     "option.enchantify.curse_order": "詛咒排序",
@@ -39,6 +37,7 @@
 
     "option.enchantify.enchantmax.back": "返回",
     "option.enchantify.enchantmax.apply": "套用",
+    "option.enchantify.enchantmax.clear": "清除",
     "enchantment.level.0": "Ø",
 
     "gui.enchantify.profile.none": "無",
@@ -49,7 +48,14 @@
     "gui.enchantify.profile.delete": "刪除設定檔",
     "gui.enchantify.profile.create": "建立設定檔",
 
+    "gui.enchantify.stars.on_item": "物品目前等級：%s",
+    "gui.enchantify.stars.rivals": "無法與 %s 共存",
+
     "gui.enchantify.calculating": "計算中…",
+    "gui.enchantify.upgrade.title": "附魔升級",
+    "gui.enchantify.upgrade.picked": "已選擇：%s",
+    "gui.enchantify.upgrade.conflicts": "無法與 %s 並存",
+    "gui.enchantify.upgrade.owned": "物品上已有",
     "gui.enchantify.task.cancel": "取消任務",
     "gui.enchantify.task.view_graph": "檢視合併順序圖",
     "gui.enchantify.task.checklist": "清單",

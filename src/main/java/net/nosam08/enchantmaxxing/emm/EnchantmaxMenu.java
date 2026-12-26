@@ -31,6 +31,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.Holder;
 import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -46,7 +47,7 @@ import net.nosam08.enchantmaxxing.profiles.Profiles;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 import net.nosam08.enchantmaxxing.tasks.ActiveTask;
 
-public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
+public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> implements EnchantmentChooser {
 
     ItemStack item;
     ArrayList<BucketGroup> original = new ArrayList<>();
@@ -173,7 +174,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
 
     }
 
-    /** The enchantment whose button is under the mouse, or {@code null}. */
+    @Override
     public Holder<Enchantment> hovered_enchantment(){
         return enchant_index.values().stream().filter(slot -> slot.button.hovered()).findFirst()
             .map(slot -> slot.enchantment).orElse(null);
@@ -184,6 +185,11 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         return naming_row != null;
     }
 
+    /** What Apply plays, unless Anvil Apply Sound is on. */
+    protected SoundEvent apply_sound(){
+        return SoundEvents.ENCHANTMENT_TABLE_USE;
+    }
+
     /** Builds the bottom menu specifying the options. */
     public UIComponent bottom_menu(){
         var back = UIComponents.button(Component.translatable("option.enchantify.enchantmax.back"), button -> {
@@ -191,7 +197,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         }).verticalSizing(Sizing.fixed(20));
 
         var apply = UIComponents.button(Component.translatable("option.enchantify.enchantmax.apply"), button -> {
-            minecraft.player.playSound(EnchantifyClient.CONFIG.anvil_apply_sound ? SoundEvents.ANVIL_USE : SoundEvents.ENCHANTMENT_TABLE_USE, 1.0F, 1.0F);
+            minecraft.player.playSound(EnchantifyClient.CONFIG.anvil_apply_sound ? SoundEvents.ANVIL_USE : apply_sound(), 1.0F, 1.0F);
             minecraft.gui.setScreen(null);
             var task = new ActiveTask(selected_enchantments);
             Enchantips.start_tooltips(item, task);
@@ -249,13 +255,18 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         return new Tuple<UIComponent, Integer>(vertical, children.size());
     }
 
+    /** Length of the line between two buckets, per enchantment. */
+    protected int line_height(){
+        return 26;
+    }
+
     public UIComponent bucket_group(BucketGroup bucketGroup, int bg_index){
         ArrayList<UIComponent> children = new ArrayList<>();
         Integer size = 20;
         for(var i = 0; i < bucketGroup.inner.size(); i++){
             Bucket bucket = bucketGroup.inner.get(i);
             var component = bucket(bucket, i, bg_index);
-            size = Math.max(component.getB() * 26, size); //does the removed 6 of margin ruin it?
+            size = Math.max(component.getB() * line_height(), size); //does the removed 6 of margin ruin it?
             children.add(component.getA());
         }
 
@@ -290,7 +301,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         for(var i = level; i <= enchantment.value().getMaxLevel(); i++){
             var text = Component.translatable("enchantment.level." + Integer.toString(i));
             var lvl = Integer.valueOf(i);
-            list.add(level_button(text, x -> {
+            list.add(level_choice(text, x -> {
                 on_level_select(x, lvl, level, enchantment);
             }));
         }
@@ -336,6 +347,11 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
     }
 
     
+
+    /** Makes one button of an enchantment's level row. */
+    protected UIComponent level_choice(Component name, Consumer<ButtonComponent> on_press){
+        return level_button(name, on_press);
+    }
 
     public static UIComponent level_button(Component name, Consumer<ButtonComponent> fn){
         return UIComponents.button(name, fn).verticalSizing(Sizing.fixed(20));

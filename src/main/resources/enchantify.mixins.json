@@ -2,6 +2,7 @@
   "package": "net.nosam08.enchantmaxxing.mixins",
   "client": [
     "HandledScreenAccessor",
+    "EnumNamesMixin",
     "ScreenHandlerMixin",
     "AnvilScreenHandlerMixin",
     "GrindstoneScreenHandlerMixin"

@@ -150,10 +150,14 @@ public class ButtonComponent extends UIComponent {
         }
     }
 
-    protected void drawBackground(GuiGraphicsExtractor context) {
+    /** Whether the mouse or the keyboard is on this button, whichever was used last. */
+    protected boolean highlighted() {
         InputType input = Minecraft.getInstance().getLastInputType();
-        boolean highlighted = input.isMouse() ? this.hovered : (input.isKeyboard() && this.focused);
-        Identifier sprite = !this.active ? SPRITE_DISABLED : highlighted ? SPRITE_HIGHLIGHTED : SPRITE;
+        return input.isMouse() ? this.hovered : (input.isKeyboard() && this.focused);
+    }
+
+    protected void drawBackground(GuiGraphicsExtractor context) {
+        Identifier sprite = !this.active ? SPRITE_DISABLED : highlighted() ? SPRITE_HIGHLIGHTED : SPRITE;
         context.blitSprite(GuiPipeline.TEXTURED, sprite, this.x, this.y, this.width, this.height);
     }
 }

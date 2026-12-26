@@ -15,8 +15,6 @@
     "option.enchantify.do_autofuse.tooltip": "Určuje, zda použít vylepšení Afterfuse v nabídce úprav očarování.",
     "option.enchantify.anvil_apply_sound": "Zvuk kovadliny při použití",
     "option.enchantify.anvil_apply_sound.tooltip": "Určuje, zda se při kliknutí na Použít přehraje zvuk kovadliny.",
-    "option.enchantify.do_fancy_menu": "Ozdobná nabídka",
-    "option.enchantify.do_fancy_menu.tooltip": "Určuje, zda použít ozdobnou nebo běžnou nabídku.",
     "option.enchantify.force_combinable": "Vynutit kombinovatelná očarování",
     "option.enchantify.force_combinable.tooltip": "Ignoruje veškerou vzájemnou výlučnost očarování, takže lze kombinovat jakákoli (např. všechny ochrany). Použijte s mody kompatibility, které povolují kombinování na kovadlině, ale ne herní kontrolu canBeCombined. Mody, které upravují canBeCombined, se rozpoznají automaticky a tuto volbu nepotřebují.",
     "option.enchantify.curse_order": "Pořadí kleteb",
@@ -39,6 +37,7 @@
 
     "option.enchantify.enchantmax.back": "Zpět",
     "option.enchantify.enchantmax.apply": "Použít",
+    "option.enchantify.enchantmax.clear": "Vymazat",
     "enchantment.level.0": "Ø",
 
     "gui.enchantify.profile.none": "Žádný",
@@ -49,7 +48,14 @@
     "gui.enchantify.profile.delete": "Smazat profil",
     "gui.enchantify.profile.create": "Vytvořit profil",
 
+    "gui.enchantify.stars.on_item": "Na předmětu: %s",
+    "gui.enchantify.stars.rivals": "Nelze kombinovat s: %s",
+
     "gui.enchantify.calculating": "Výpočet…",
+    "gui.enchantify.upgrade.title": "Vylepšení očarování",
+    "gui.enchantify.upgrade.picked": "Vybráno: %s",
+    "gui.enchantify.upgrade.conflicts": "Nelze kombinovat s: %s",
+    "gui.enchantify.upgrade.owned": "Už na předmětu",
     "gui.enchantify.task.cancel": "Zrušit úkol",
     "gui.enchantify.task.view_graph": "Zobrazit graf pořadí",
     "gui.enchantify.task.checklist": "Kontrolní seznam",
