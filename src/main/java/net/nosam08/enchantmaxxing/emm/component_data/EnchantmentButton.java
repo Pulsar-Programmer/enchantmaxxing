@@ -1,6 +1,9 @@
 package net.nosam08.enchantmaxxing.emm.component_data;
 
+import java.util.List;
 import java.util.function.Consumer;
+
+import org.jetbrains.annotations.Nullable;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -10,9 +13,21 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 
 import net.minecraft.util.Util;
 import net.nosam08.enchantmaxxing.labs.GlintStyle;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.nosam08.enchantmaxxing.labs.LabsConfig;
+import net.nosam08.enchantmaxxing.EnchantifyClient;
+import net.nosam08.enchantmaxxing.config.EnchantifyConfig;
+import net.nosam08.enchantmaxxing.info.EnchantmentSprites;
 import net.nosam08.enchantmaxxing.ui.ButtonComponent;
+import net.nosam08.enchantmaxxing.ui.TooltipIcon;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
@@ -41,19 +56,35 @@ public class EnchantmentButton extends ButtonComponent {
         .withLocation(Identifier.fromNamespaceAndPath("enchantify", "pipeline/enchant_glint"))
         .build());
 
+    private static final Identifier SPRITE = Identifier.withDefaultNamespace("widget/button");
+    private static final Identifier SPRITE_DISABLED = Identifier.withDefaultNamespace("widget/button_disabled");
+    private static final Identifier SPRITE_HIGHLIGHTED = Identifier.withDefaultNamespace("widget/button_highlighted");
+
+    /** Space around the sprite inside an icon button: (20 - 16) / 2, so a level-less icon button is square. */
+    private static final int ICON_PADDING = 2;
+    /** Gap between the sprite and the level numeral in an icon button. */
+    private static final int ICON_LEVEL_GAP = 2;
+
     public boolean enchanted = false;
     /** Tracks the index of the bucket. */
     public int b_index;
     /** Tracks the index of the bucketgroup. */
     public int bg_index;
 
+    /** The enchantment this button selects. */
+    public final Holder<Enchantment> enchantment;
+    /** The level the button shows right now: the item's level, or the one picked in the level row. */
+    public int level;
+
     private float glintOffset = 0f;
     private final int flameSeed;
     private long selectedAt;
 
-    public EnchantmentButton(net.minecraft.network.chat.Component message, Consumer<ButtonComponent> onPress, int b_index, int bg_index) {
+    public EnchantmentButton(Component message, Holder<Enchantment> enchantment, int level, Consumer<ButtonComponent> onPress, int b_index, int bg_index) {
         super(message, onPress);
         this.flameSeed = message.getString().hashCode();
+        this.enchantment = enchantment;
+        this.level = level;
         this.b_index = b_index;
         this.bg_index = bg_index;
     }
@@ -62,6 +93,67 @@ public class EnchantmentButton extends ButtonComponent {
         enchanted = true;
         selectedAt = Util.getMillis();
     }
+
+    /** Whether the Icon Buttons setting is on, so the button shows the sprite and the name moves to the tooltip. */
+    private static boolean iconMode() {
+        return LabsConfig.icon_buttons;
+    }
+
+    /** The numeral shown after the sprite in an icon button, or null at level 0. */
+    @Nullable
+    private Component levelText() {
+        return this.level > 0 ? Component.translatable("enchantment.level." + this.level) : null;
+    }
+
+    @Override
+    protected int determineHorizontalContentSize() {
+        if (!iconMode()) return super.determineHorizontalContentSize();
+        Component levelText = this.levelText();
+        int width = ICON_PADDING + TooltipIcon.SIZE + ICON_PADDING;
+        if (levelText != null) width += ICON_LEVEL_GAP + Minecraft.getInstance().font.width(levelText);
+        return width;
+    }
+
+    @Override
+    protected int determineVerticalContentSize() {
+        // Icon buttons never wrap their (hidden) name onto more lines; they stay one row tall.
+        return iconMode() ? 20 : super.determineVerticalContentSize();
+    }
+
+    @Override
+    @Nullable
+    public List<Component> tooltip() {
+        EnchantifyConfig cfg = EnchantifyClient.CONFIG;
+        if (!cfg.enchant_tooltips) return null;
+        List<Component> lines = EnchantmentTooltips.lines(cfg, this.enchantment, this.level, iconMode());
+        return lines.isEmpty() ? null : lines;
+    }
+
+    @Override
+    @Nullable
+    public TooltipIcon tooltipIcon() {
+        EnchantifyConfig cfg = EnchantifyClient.CONFIG;
+        if (!cfg.enchant_tooltips || !cfg.tooltip_icon) return null;
+        return (context, x, y) -> drawEnchantmentSprite(context, this.enchantment, x, y);
+    }
+
+    /** Draws the enchantment's 16x16 sprite with its top-left corner at (x, y). */
+    public static void drawEnchantmentSprite(GuiGraphicsExtractor context, Holder<Enchantment> enchantment, int x, int y) {
+        // The sprite comes from the GUI atlas, so resource packs can replace it (see EnchantmentSprites).
+        Identifier sprite = EnchantmentSprites.sprite(enchantment);
+        if (sprite != null) {
+            context.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, TooltipIcon.SIZE, TooltipIcon.SIZE);
+        } else {
+            context.item(new ItemStack(Items.ENCHANTED_BOOK), x, y);
+        }
+    }
+
+    // @Override
+    // public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+        
+    //     // Auto-generated method stub
+    //     super.renderWidget(context, mouseX, mouseY, delta);
+    // }
 
     @Override
     protected void drawBackground(GuiGraphicsExtractor context) {
@@ -73,7 +165,11 @@ public class EnchantmentButton extends ButtonComponent {
 
     @Override
     public void draw(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks, float delta) {
-        super.draw(context, mouseX, mouseY, partialTicks, delta);
+        if (iconMode()) {
+            this.drawIconButton(context);
+        } else {
+            super.draw(context, mouseX, mouseY, partialTicks, delta);
+        }
 
         if (enchanted && LabsConfig.glint == GlintStyle.PURPLE) {
             PurpleGlint.draw(context, x(), y(), width(), height());
@@ -84,6 +180,27 @@ public class EnchantmentButton extends ButtonComponent {
 
         if (enchanted) {
             drawEnchantmentGlint(context);
+        }
+    }
+
+    /** Draws the vanilla button background with the enchantment's sprite, plus the level numeral if any. */
+    private void drawIconButton(GuiGraphicsExtractor context) {
+        Identifier sprite = !this.active ? SPRITE_DISABLED : this.hovered ? SPRITE_HIGHLIGHTED : SPRITE;
+        context.blitSprite(GuiPipeline.TEXTURED, sprite, this.x, this.y, this.width, this.height);
+
+        Font font = Minecraft.getInstance().font;
+        Component levelText = this.levelText();
+        int contentWidth = TooltipIcon.SIZE + (levelText == null ? 0 : ICON_LEVEL_GAP + font.width(levelText));
+        int iconX = this.x + (this.width - contentWidth) / 2;
+        int iconY = this.y + (this.height - TooltipIcon.SIZE) / 2;
+        drawEnchantmentSprite(context, this.enchantment, iconX, iconY);
+
+        if (levelText != null) {
+            int textX = iconX + TooltipIcon.SIZE + ICON_LEVEL_GAP;
+            int textY = this.y + (this.height - font.lineHeight) / 2 + 1;
+            // Curses keep their red so they stand out the same way the named buttons do.
+            int color = !this.active ? 0xFFA0A0A0 : this.enchantment.is(EnchantmentTags.CURSE) ? 0xFFFA655D : 0xFFFFFFFF;
+            context.text(font, levelText, textX, textY, color, true);
         }
     }
 

@@ -24,6 +24,9 @@ public final class LabsConfig {
     /** The look of selected enchantments: the usual glint, vanilla's item glint or animated blue flames. */
     public static GlintStyle glint = GlintStyle.DEFAULT;
 
+    /** Draws each enchantment button in the Enchantmaxxing Menu as its sprite instead of its name. */
+    public static boolean icon_buttons = true;
+
     /** Shows the Enchantment Viewer smaller, with pages in icons rather than words. */
     public static boolean condensed = false;
 
@@ -39,6 +42,9 @@ public final class LabsConfig {
     public static Category category() {
         return Category.builder("Labs")
             .group(OptionGroup.builder("Enchantmaxxing Menu")
+                .option(Options.ofBoolean("Icon Buttons", () -> icon_buttons, true, v -> icon_buttons = v)
+                    .description("Shows each enchantment as its sprite instead of its name. Hover a button to see the name.")
+                    .build())
                 .option(Options.ofEnum("Glint", () -> glint, GlintStyle.DEFAULT, v -> glint = v, GlintStyle.class)
                     .description("The look of selected enchantments.")
                     .build())

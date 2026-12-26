@@ -65,10 +65,29 @@ public class EnchantifyConfigDefinition implements WalksyLibConfig {
                 .build())
             .build();
 
+        final OptionGroup tooltips = OptionGroup.builder("Enchantment Tooltips")
+            .option(bool("Enchantment Tooltips",
+                () -> cfg.enchant_tooltips, def.enchant_tooltips, v -> cfg.enchant_tooltips = v,
+                "Shows a tooltip when hovering an enchantment button in the menu. Turn off to hide them."))
+            .option(bool("Show Name",
+                () -> cfg.tooltip_name, def.tooltip_name, v -> cfg.tooltip_name = v,
+                "Shows the enchantment's name in the tooltip. Always shown when Icon Buttons is on."))
+            .option(bool("Show Description",
+                () -> cfg.tooltip_description, def.tooltip_description, v -> cfg.tooltip_description = v,
+                "Shows a short description of what the enchantment does. Resource packs can change the text."))
+            .option(bool("Show Max Level",
+                () -> cfg.tooltip_max_level, def.tooltip_max_level, v -> cfg.tooltip_max_level = v,
+                "Shows the enchantment's max level in the tooltip."))
+            .option(bool("Show Icon",
+                () -> cfg.tooltip_icon, def.tooltip_icon, v -> cfg.tooltip_icon = v,
+                "Shows the enchantment's sprite in the tooltip. Turn the others off to show just the icon."))
+            .build();
+
         return Config.builder()
             .path(PathUtils.ofConfigDir("enchantify"))
             .category(Category.builder("General").group(general).build())
             .category(Category.builder("Menu").group(menu).build())
+            .category(Category.builder("Tooltips").group(tooltips).build())
             .category(FttControls.category())
             .category(net.nosam08.enchantmaxxing.labs.LabsConfig.category())
             .build();
