@@ -22,6 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
+import net.nosam08.enchantmaxxing.builds.BuildBook;
 import net.nosam08.enchantmaxxing.config.CurseOrderOptions;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 import net.nosam08.enchantmaxxing.emm.EnchantmentChooser;
@@ -76,7 +77,7 @@ public class UpgradeMenu extends BaseUIScreen<FlowLayout> implements Enchantment
         this.item = item;
         this.board = build_board(item, groups);
 
-        var task = Enchantips.ACTIVE_TASKS.get(new ItemStackKey(item));
+        var task = BuildBook.newest_build(new ItemStackKey(item));
         if (task != null) {
             for (EnchantmentInstance goal : task.profile) this.select(goal.enchantment().getRegisteredName(), goal.level());
         }

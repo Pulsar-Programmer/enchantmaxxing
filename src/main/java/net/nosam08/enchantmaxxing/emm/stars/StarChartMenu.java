@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
+import net.nosam08.enchantmaxxing.builds.BuildBook;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 import net.nosam08.enchantmaxxing.emm.EnchantmentChooser;
 import net.nosam08.enchantmaxxing.emm.ds.Bucket;
@@ -65,7 +66,7 @@ public class StarChartMenu extends BaseUIScreen<FlowLayout> implements Enchantme
     public StarChartMenu(ItemStack item, List<BucketGroup> groups) {
         this.item = item;
         this.chart = this.readChart(groups);
-        var task = Enchantips.ACTIVE_TASKS.get(new ItemStackKey(item));
+        var task = BuildBook.newest_build(new ItemStackKey(item));
         // Reopening an item that already has a build shows that build, ready to change.
         if (task != null) {
             for (EnchantmentInstance goal : task.profile) this.light(goal.enchantment().getRegisteredName(), goal.level());
@@ -171,7 +172,7 @@ public class StarChartMenu extends BaseUIScreen<FlowLayout> implements Enchantme
         boolean any = this.chart.chosenCount() > 0;
         this.clear.active(any);
         // Applying nothing takes an existing build off the item.
-        this.apply.active(any || Enchantips.ACTIVE_TASKS.containsKey(new ItemStackKey(this.item)));
+        this.apply.active(any || !BuildBook.builds(this.item).isEmpty());
         this.pageLabel.text(Component.literal((this.sky.page() + 1) + " / " + this.chart.pages().size()));
     }
 
