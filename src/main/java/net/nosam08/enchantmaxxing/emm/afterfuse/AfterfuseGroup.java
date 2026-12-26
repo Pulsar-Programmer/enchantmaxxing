@@ -56,6 +56,11 @@ public final class AfterfuseGroup<T> {
         return cells.size();
     }
 
+    /** How many buttons are drawn beyond one per enchantment, because of split cells. */
+    public int extraButtons() {
+        return cells.stream().mapToInt(cell -> cell.items().size()).sum() - items.size();
+    }
+
     /** True when no cell had to be split. */
     public boolean contiguous() {
         return cells.stream().noneMatch(AfterfuseCell::split);

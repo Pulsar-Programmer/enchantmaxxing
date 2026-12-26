@@ -45,7 +45,7 @@ import net.nosam08.enchantmaxxing.ui.VerticalAlignment;
  * <p>Each group of linked enchantments is a grid: one column per bucket, and one button per enchantment that
  * stretches across every bucket it belongs to, so it is shown and picked once. Picks are tracked per
  * enchantment, so moving to another bucket keeps whatever the two buckets share. Enchantments that would
- * replace a current pick are dimmed, and clicking one swaps it in. In very large groups, interchangeable
+ * replace a current pick are dimmed, and clicking one swaps it in. Where that avoids splits, interchangeable
  * enchantments share a row as small columns of their own. Everything in one group sits together in a well;
  * the enchantments below the wells conflict with nothing. See
  * {@link net.nosam08.enchantmaxxing.emm.afterfuse.Afterfuse} for

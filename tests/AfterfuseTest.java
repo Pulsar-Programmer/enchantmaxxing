@@ -103,23 +103,47 @@ class AfterfuseTest {
         assertTrue(g.contiguous());
     }
 
-    @Test
-    void upToTheLimitEveryBucketGetsItsOwnColumn() {
-        // Two sets of eight that all clash, joined through X: 8 * 8 columns without X would be 64, so seven each.
-        List<String> items = new ArrayList<>(List.of("X"));
-        var spec = new StringBuilder("X-a0 X-b0");
-        for (String kind : List.of("a", "b")) {
-            for (int i = 0; i < 7; i++) {
-                items.add(kind + i);
-                for (int j = 0; j < i; j++) spec.append(' ').append(kind).append(j).append('-').append(kind).append(i);
-            }
+    /** "a0 a1 .." and "b0 b1 ..": all of one kind clash, X clashes with every a, Y with every b, and X with Y. */
+    private static String twoKinds(int as, int bs) {
+        var spec = new StringBuilder("X-Y");
+        for (int i = 0; i < as; i++) {
+            spec.append(" X-a").append(i);
+            for (int j = 0; j < i; j++) spec.append(" a").append(j).append("-a").append(i);
         }
-        var g = only(plan(String.join(" ", items), spec.toString()));
-        assertTrue(g.columnCount() > Afterfuse.EXACT_ORDER_LIMIT && g.columnCount() <= Afterfuse.MAX_LISTED);
-        assertTrue(g.cells().stream().allMatch(c -> c.items().size() == 1));
-        assertFalse(g.partial());
-        checkLayout(g, edges(spec.toString()));
-        assertEquals(bruteBuckets(g.items(), edges(spec.toString())), expand(g));
+        for (int i = 0; i < bs; i++) {
+            spec.append(" Y-b").append(i);
+            for (int j = 0; j < i; j++) spec.append(" b").append(j).append("-b").append(i);
+        }
+        return spec.toString();
+    }
+
+    private static String itemsOf(String spec) {
+        return String.join(" ", new java.util.TreeSet<>(List.of(spec.split("[ -]"))));
+    }
+
+    /** One enchantment more or less, such as a hidden curse, must not flip the layout or bring splits. */
+    @Test
+    void theLayoutDoesNotFlipWithTheSizeOfTheGroup() {
+        for (int as = 2; as <= 12; as++) {
+            String spec = twoKinds(as, 6);
+            var g = only(plan(itemsOf(spec), spec));
+            assertTrue(g.contiguous(), as + " and 6:\n" + g.display());
+            assertEquals(3, g.columnCount(), as + " and 6");
+            checkLayout(g, edges(spec));
+            assertEquals(bruteBuckets(g.items(), edges(spec)), expand(g));
+        }
+    }
+
+    @Test
+    void theSameEnchantmentsAlwaysGiveTheSameLayout() {
+        String spec = twoKinds(7, 5) + " c0-c1 c1-c2 c2-c3 c3-c4 c4-a0";
+        List<String> items = new ArrayList<>(List.of(itemsOf(spec).split(" ")));
+        String expected = only(plan(String.join(" ", items), spec)).display();
+        Random random = new Random(3);
+        for (int i = 0; i < 20; i++) {
+            java.util.Collections.shuffle(items, random);
+            assertEquals(expected, only(plan(String.join(" ", items), spec)).display());
+        }
     }
 
     /** Enchantments Encore's bow: 69 buckets one by one, three columns once twins are folded together. */
@@ -237,7 +261,7 @@ class AfterfuseTest {
                 // Buckets are exactly the maximal compatible sets.
                 if (!g.partial()) assertEquals(bruteBuckets(g.items(), inc), expand(g));
                 // No column order needs fewer buttons (checked by trying every order where that is quick).
-                if (g.columnCount() <= 8) assertEquals(bruteMinSegments(g), g.segments(), g.display());
+                if (g.columnCount() <= 8) assertEquals(bruteMinExtra(g), g.extraButtons(), g.display());
             }
         }
     }
@@ -391,31 +415,31 @@ class AfterfuseTest {
         return maximal;
     }
 
-    private static int bruteMinSegments(AfterfuseGroup<String> g) {
+    /** The fewest extra buttons any order of these columns needs. A cell with several items draws several. */
+    private static int bruteMinExtra(AfterfuseGroup<String> g) {
+        List<List<String>> cells = g.cells().stream().map(AfterfuseCell::items).distinct().toList();
+        int[] weights = cells.stream().mapToInt(List::size).toArray();
         List<BitSet> cols = new ArrayList<>();
         for (List<String> column : g.columns()) {
             BitSet b = new BitSet();
-            for (int i = 0; i < g.cells().size(); i++) {
-                // One bit per cell, not per item: a choice is a single button to place.
-                if (column.contains(g.cells().get(i).items().get(0))) b.set(g.items().indexOf(g.cells().get(i).items().get(0)));
-            }
+            for (int i = 0; i < cells.size(); i++) if (column.contains(cells.get(i).get(0))) b.set(i);
             cols.add(b);
         }
         int[] order = new int[cols.size()];
         for (int i = 0; i < order.length; i++) order[i] = i;
         int[] best = {Integer.MAX_VALUE};
-        permute(order, 0, cols, best);
-        return best[0];
+        permute(order, 0, cols, weights, best);
+        return best[0] - g.items().size();
     }
 
-    private static void permute(int[] a, int k, List<BitSet> cols, int[] best) {
+    private static void permute(int[] a, int k, List<BitSet> cols, int[] weights, int[] best) {
         if (k == a.length) {
-            best[0] = Math.min(best[0], Afterfuse.segments(cols, a));
+            best[0] = Math.min(best[0], Afterfuse.segments(cols, a, weights));
             return;
         }
         for (int i = k; i < a.length; i++) {
             int t = a[k]; a[k] = a[i]; a[i] = t;
-            permute(a, k + 1, cols, best);
+            permute(a, k + 1, cols, weights, best);
             t = a[k]; a[k] = a[i]; a[i] = t;
         }
     }

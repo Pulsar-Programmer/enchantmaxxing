@@ -21,12 +21,12 @@ import java.util.function.BiPredicate;
  * which in graph terms is a maximal independent set of the incompatibility graph. Each bucket becomes a
  * column. An enchantment that sits in several buckets is drawn as one wide button across all of them.
  *
- * <h2>Large groups</h2>
- * A group with up to {@value #MAX_LISTED} buckets gets a column for each. Bucket counts multiply (nine
- * interchangeable enchantments of one kind and six of another already make 54), so past that,
- * enchantments that clash with each other and with exactly the same others are folded into a single cell, a
- * <em>choice</em>, drawn as small columns side by side. Everything below then works on choices. In a listed
- * group every choice holds one enchantment.
+ * <h2>Folding</h2>
+ * Bucket counts multiply: nine interchangeable enchantments of one kind and six of another already make 54,
+ * and most of them end up split. Enchantments that clash with each other and with exactly the same others can
+ * instead be folded into a single cell, a <em>choice</em>, drawn as small columns side by side. Both ways are
+ * laid out and the one that draws the fewest extra buttons wins, so adding or hiding one enchantment (a curse,
+ * say) never flips a tidy group into a split one. On a tie every bucket keeps its own column.
  *
  * <h2>What is and isn't possible</h2>
  * One button can only cover its buckets if those columns are side by side. Asking for a column order where
@@ -50,8 +50,8 @@ import java.util.function.BiPredicate;
 public final class Afterfuse {
 
     /**
-     * Up to this many buckets, a group shows every one as a column. Counts can double with each enchantment,
-     * so larger groups are folded, and shown as a selection if that isn't enough (see {@link #coveringSets}).
+     * The most buckets that are laid out one by one. Counts can double with each enchantment, so past this a
+     * group is always folded, and shown as a selection if that isn't enough (see {@link #coveringSets}).
      * There is no size past which a group is not drawn as a grid.
      */
     public static final int MAX_LISTED = 64;
@@ -117,27 +117,39 @@ public final class Afterfuse {
                 List.of(new AfterfuseCell<>(List.of(items.get(0)), 0, 0, 1, 0, 1)), 1, false);
         }
 
+        List<List<Integer>> alone = new ArrayList<>();
+        for (int i = 0; i < n; i++) alone.add(List.of(i));
+        AfterfuseGroup<T> listed = grid(items, alone, conflict, false);
+        if (listed != null && listed.contiguous()) return listed;
+
+        List<List<Integer>> twins = choices(conflict);
+        if (listed != null && twins.size() == n) return listed;
+        AfterfuseGroup<T> folded = grid(items, twins, conflict, true);
+        return listed != null && listed.extraButtons() <= folded.extraButtons() ? listed : folded;
+    }
+
+    /**
+     * Lays out a group with the given choices as its cells. With too many buckets to list, returns
+     * {@code null}, or a selection of them if {@code always}.
+     */
+    private static <T> AfterfuseGroup<T> grid(List<T> items, List<List<Integer>> members, boolean[][] conflict, boolean always) {
+        int m = members.size();
         List<List<T>> choices = new ArrayList<>();
-        for (T item : items) choices.add(List.of(item));
-        List<BitSet> buckets = maximalCompatibleSets(conflict, MAX_LISTED);
-        boolean partial = false;
-        if (buckets == null) {
-            List<List<Integer>> twins = choices(conflict);
-            int m = twins.size();
-            choices.clear();
-            boolean[][] between = new boolean[m][m];
-            for (int a = 0; a < m; a++) {
-                choices.add(twins.get(a).stream().<T>map(items::get).toList());
-                for (int b = 0; b < m; b++) between[a][b] = a != b && conflict[twins.get(a).get(0)][twins.get(b).get(0)];
-            }
-            buckets = maximalCompatibleSets(between, MAX_LISTED);
-            partial = buckets == null;
-            if (partial) buckets = coveringSets(between);
+        int[] weights = new int[m];
+        boolean[][] between = new boolean[m][m];
+        for (int a = 0; a < m; a++) {
+            choices.add(members.get(a).stream().<T>map(items::get).toList());
+            weights[a] = members.get(a).size();
+            for (int b = 0; b < m; b++) between[a][b] = a != b && conflict[members.get(a).get(0)][members.get(b).get(0)];
         }
 
-        int[] order = orderColumns(buckets);
+        List<BitSet> buckets = maximalCompatibleSets(between, MAX_LISTED);
+        boolean partial = buckets == null;
+        if (partial && !always) return null;
+        if (partial) buckets = coveringSets(between);
+
         List<BitSet> ordered = new ArrayList<>();
-        for (int c : order) ordered.add(buckets.get(c));
+        for (int c : orderColumns(buckets, weights)) ordered.add(buckets.get(c));
         return layout(items, choices, ordered, partial);
     }
 
@@ -270,43 +282,48 @@ public final class Afterfuse {
 
     /**
      * Number of buttons needed for this column order: for every item, the number of separate runs of
-     * columns that hold it. The smallest possible value is the number of items, reached exactly when every
-     * item's columns are side by side.
+     * columns that hold it, times its weight. The smallest possible value is the sum of the weights, reached
+     * exactly when every item's columns are side by side.
      */
-    public static int segments(List<BitSet> columns, int[] order) {
+    public static int segments(List<BitSet> columns, int[] order, int[] weights) {
         int total = 0;
         BitSet previous = new BitSet();
         for (int c : order) {
             BitSet fresh = (BitSet) columns.get(c).clone();
             fresh.andNot(previous);
-            total += fresh.cardinality();
+            total += weigh(fresh, weights);
             previous = columns.get(c);
         }
         return total;
     }
 
+    private static int weigh(BitSet set, int[] weights) {
+        return set.stream().map(i -> weights[i]).sum();
+    }
+
     /**
-     * The column order with the fewest buttons. Adding column {@code j} after column {@code i} starts a new
-     * button for every item in {@code j} but not in {@code i}, so this is a shortest Hamiltonian path with
-     * those costs: solved exactly (Held–Karp) for up to {@value #EXACT_ORDER_LIMIT} columns, and by a few
-     * nearest-neighbour starts plus 2-opt and move improvements beyond that.
+     * The column order with the fewest buttons, where item {@code i} draws {@code weights[i]} of them. Adding
+     * column {@code j} after column {@code i} starts new buttons for every item in {@code j} but not in
+     * {@code i}, so this is a shortest Hamiltonian path with those costs: solved exactly (Held–Karp) for up to
+     * {@value #EXACT_ORDER_LIMIT} columns, and by a few nearest-neighbour starts plus 2-opt and move
+     * improvements beyond that. The same columns always give the same order.
      */
-    public static int[] orderColumns(List<BitSet> columns) {
+    public static int[] orderColumns(List<BitSet> columns, int[] weights) {
         int k = columns.size();
         if (k <= 1) return k == 0 ? new int[0] : new int[] {0};
 
         int[][] cost = new int[k][k];
         int[] first = new int[k];
         for (int j = 0; j < k; j++) {
-            first[j] = columns.get(j).cardinality();
+            first[j] = weigh(columns.get(j), weights);
             for (int i = 0; i < k; i++) {
                 BitSet fresh = (BitSet) columns.get(j).clone();
                 fresh.andNot(columns.get(i));
-                cost[i][j] = fresh.cardinality();
+                cost[i][j] = weigh(fresh, weights);
             }
         }
 
-        int[] order = k <= EXACT_ORDER_LIMIT ? exactOrder(cost, first) : heuristicOrder(columns, cost, first);
+        int[] order = k <= EXACT_ORDER_LIMIT ? exactOrder(cost, first) : heuristicOrder(columns, cost, weights);
         // A reversed order needs the same buttons; keep whichever reads closer to the original bucket order.
         int[] reversed = order.clone();
         reverse(reversed, 0, k - 1);
@@ -355,8 +372,8 @@ public final class Afterfuse {
         return order;
     }
 
-    private static int[] heuristicOrder(List<BitSet> columns, int[][] cost, int[] first) {
-        int k = first.length;
+    private static int[] heuristicOrder(List<BitSet> columns, int[][] cost, int[] weights) {
+        int k = columns.size();
         int[] best = null;
         int bestScore = Integer.MAX_VALUE;
         for (int s = 0; s < Math.min(k, SEARCH_STARTS); s++) {
@@ -374,8 +391,8 @@ public final class Afterfuse {
                 order[pos] = pick;
                 used[pick] = true;
             }
-            improve(columns, order);
-            int score = segments(columns, order);
+            improve(columns, order, weights);
+            int score = segments(columns, order, weights);
             if (score < bestScore) {
                 bestScore = score;
                 best = order;
@@ -389,14 +406,14 @@ public final class Afterfuse {
      * buttons is the number of items that start or stop between neighbouring columns, counting an empty
      * column at either end, so a change only has to look at the neighbours it touches.
      */
-    private static void improve(List<BitSet> columns, int[] order) {
+    private static void improve(List<BitSet> columns, int[] order, int[] weights) {
         int k = order.length;
         int[][] apart = new int[k + 1][k + 1];
         for (int a = 0; a <= k; a++) {
             for (int b = 0; b <= k; b++) {
                 BitSet diff = a == k ? new BitSet() : (BitSet) columns.get(a).clone();
                 if (b < k) diff.xor(columns.get(b));
-                apart[a][b] = diff.cardinality();
+                apart[a][b] = weigh(diff, weights);
             }
         }
         boolean better = true;

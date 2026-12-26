@@ -92,7 +92,7 @@ Modded enchantments can conflict in long chains, and the X menu then repeats the
 
 - Everything inside one gray well is linked by conflicts. Whatever sits below the wells conflicts with nothing.
 - Each column is a set that works together, and a wide button belongs to every column it covers. Side by side means pick one; stacked means they go together.
-- Huge groups do not repeat every combination. Enchantments that clash with all the same things share one row as small columns, above or below the ones they go with.
+- When listing every combination would repeat enchantments, the ones that clash with all the same things share one row as small columns instead, above or below the ones they go with.
 - Some chains cannot be folded completely. An enchantment that still has to appear twice gets a purple outline, and its copies act as one button: open, pick or drop one and the rest follow.
 - Dimmed enchantments clash with something you picked. Click one to swap it in; its tooltip lists what you would lose.
 
