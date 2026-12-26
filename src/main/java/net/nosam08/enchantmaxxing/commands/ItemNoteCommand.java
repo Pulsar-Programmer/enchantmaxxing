@@ -13,12 +13,12 @@ import net.minecraft.world.item.ItemStack;
 import net.nosam08.enchantmaxxing.notes.ItemNotes;
 
 /**
- * {@code /itemnote} — attach a personal text note to the item in your main hand.
+ * {@code /citemnote} — attach a personal text note to the item in your main hand.
  *
  * <ul>
- *     <li>{@code /itemnote} — show the note on the held item (or say it has none).</li>
- *     <li>{@code /itemnote set <text>} — set the note; {@code \n} in the text means a line break.</li>
- *     <li>{@code /itemnote clear} — remove the note.</li>
+ *     <li>{@code /citemnote} — show the note on the held item (or say it has none).</li>
+ *     <li>{@code /citemnote set <text>} — set the note; {@code \n} in the text means a line break.</li>
+ *     <li>{@code /citemnote clear} — remove the note.</li>
  * </ul>
  *
  * The note is kept client-side only, stored per world/server by {@link ItemNotes}. It is never sent to
@@ -29,7 +29,7 @@ public final class ItemNoteCommand {
     private ItemNoteCommand() {}
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(ClientCommands.literal("itemnote")
+        dispatcher.register(ClientCommands.literal("citemnote")
             .executes(ItemNoteCommand::show_note)
             .then(ClientCommands.literal("set")
                 .then(ClientCommands.argument("text", StringArgumentType.greedyString())

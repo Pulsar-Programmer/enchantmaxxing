@@ -37,13 +37,13 @@
     "key.enchantify.graph": "Open Order Graph for Hovered Item",
 
     "option.enchantify.noteColor": "Item Note Color",
-    "option.enchantify.noteColor.tooltip": "The color of notes added to items with /itemnote, shown in the item's tooltip.",
+    "option.enchantify.noteColor.tooltip": "The color of notes added to items with /citemnote, shown in the item's tooltip.",
     "command.enchantify.itemnote.set": "Added a note to %s.",
     "command.enchantify.itemnote.cleared": "Removed the note from %s.",
     "command.enchantify.itemnote.none": "%s has no note.",
     "command.enchantify.itemnote.show": "Note on %s: %s",
     "command.enchantify.itemnote.empty_hand": "Hold the item you want to note in your main hand.",
-    "command.enchantify.itemnote.empty_note": "The note is empty. Use /itemnote clear to remove a note.",
+    "command.enchantify.itemnote.empty_note": "The note is empty. Use /citemnote clear to remove a note.",
     "command.enchantify.itemnote.too_long": "Notes can be at most %s characters long.",
 
     "option.enchantify.enchantmax.back": "Back",

@@ -6,7 +6,7 @@ public class EnchantifyConfig {
     /**The color of enchantments that appear under the item. */
     public WLColor hoverColor = new WLColor(0xFFA500);
 
-    /** The color of item notes added with {@code /itemnote}, shown in the item's tooltip. */
+    /** The color of item notes added with {@code /citemnote}, shown in the item's tooltip. */
     public WLColor noteColor = new WLColor(0x55FFFF);
     
     /** Skips the `X` button press required to start maxing out an item. */

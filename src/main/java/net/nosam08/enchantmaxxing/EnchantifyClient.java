@@ -146,7 +146,7 @@ public class EnchantifyClient implements ClientModInitializer {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> ProfileStore.on_join(client));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ProfileStore.on_disconnect());
 
-        // /itemnote and the notes it shows in tooltips. After ProfileStore, which notes share their folder with.
+        // /citemnote and the notes it shows in tooltips. After ProfileStore, which notes share their folder with.
         ItemNotes.init();
     }
 

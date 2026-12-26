@@ -31,7 +31,7 @@ import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 
 /**
- * Personal notes on items, set with {@code /itemnote} and shown in the item's tooltip in the
+ * Personal notes on items, set with {@code /citemnote} and shown in the item's tooltip in the
  * configurable {@link net.nosam08.enchantmaxxing.config.EnchantifyConfig#noteColor note color}.
  *
  * <p>Notes live only on this client. They are kept per world or server, in
@@ -45,7 +45,7 @@ import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
  */
 public final class ItemNotes {
 
-    /** Longest note {@code /itemnote set} accepts. */
+    /** Longest note {@code /citemnote set} accepts. */
     public static final int MAX_LENGTH = 256;
 
     /** Longest tooltip line, in characters, before a note wraps onto the next line. */
