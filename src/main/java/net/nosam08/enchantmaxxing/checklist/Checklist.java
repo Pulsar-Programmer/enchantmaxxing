@@ -22,6 +22,7 @@ import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Need;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Row;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Sighting;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Source;
+import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Status;
 import net.nosam08.enchantmaxxing.profiles.ProfileStore;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
@@ -30,7 +31,7 @@ import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 /**
  * The item checklists (issue #106): for each active task, the enchantments its item still needs,
  * ticked off as matching books turn up in the player's inventory, in a container they open, or in a
- * villager's trades. {@link ChecklistPanel} draws them beside the tasks in the Anvil Ordering Menu.
+ * villager's trades. {@link ChecklistMenu} shows one item's list.
  *
  * The needs are read straight from the task's profile, so applying an enchantment makes its line drop
  * off by itself. Hand ticks belong to one item and live on its profile ({@link EnchantmaxProfile#marks}).
@@ -40,7 +41,7 @@ public final class Checklist {
 
     private Checklist() {}
 
-    /** One checklist line, with the enchantment the panel needs to draw it. */
+    /** One checklist line, with the enchantment the screen needs to draw it. */
     public record Entry(Row row, Holder<Enchantment> enchantment) {}
 
     /** Highest book level seen in a container, by enchantment id. */
@@ -83,6 +84,13 @@ public final class Checklist {
         }
     }
 
+    /** An enchanted book holding just this enchantment, for a line's icon. */
+    static ItemStack book(Holder<Enchantment> enchantment, int level) {
+        ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+        book.enchant(enchantment, level);
+        return book;
+    }
+
     /** One item's checklist, in the order its profile lists the enchantments. */
     public static List<Entry> entries(EnchantmaxProfile profile) {
         var seen = sightings();
@@ -95,12 +103,12 @@ public final class Checklist {
         return out;
     }
 
-    /** Toggles "I have it" (or "a villager sells it") for one line of one item's checklist. */
-    public static void toggle(EnchantmaxProfile profile, Need need, boolean villager) {
+    /** Toggles one line of one item's checklist to {@code target} (READY or PARTIAL), or back off it. */
+    public static void toggle(EnchantmaxProfile profile, Need need, Status target) {
         var seen = sightings();
         Row current = ChecklistPlan.resolve(need, seen, profile.marks.get(need.id()));
         Row automatic = ChecklistPlan.resolve(need, seen, null);
-        Mark next = villager ? ChecklistPlan.toggleVillager(current, automatic) : ChecklistPlan.toggleHave(current, automatic);
+        Mark next = ChecklistPlan.toggle(current, automatic, target);
         if (next == null) profile.marks.remove(need.id());
         else profile.marks.put(need.id(), next);
         ProfileStore.save();
@@ -121,8 +129,8 @@ public final class Checklist {
 
     /**
      * Records the enchanted books among these stacks as seen at {@code source} (STORAGE or VILLAGER),
-     * keeping the highest level per enchantment. A new or better book clears an "I still need it"
-     * untick for that enchantment. Saves only when something new was learned.
+     * keeping the highest level per enchantment. A new or better book clears an untick or
+     * partial mark for that enchantment. Saves only when something new was learned.
      */
     public static void saw(Collection<ItemStack> stacks, Source source) {
         Map<String, Integer> into = source == Source.VILLAGER ? VILLAGER : STORAGE;
@@ -133,9 +141,9 @@ public final class Checklist {
                 Integer prev = into.get(id);
                 if (prev == null || prev < level) {
                     into.put(id, level);
-                    // Fresh evidence beats an old "I still need it" untick.
+                    // Fresh evidence beats an old untick or partial mark.
                     for (EnchantmaxProfile profile : Enchantips.ACTIVE_TASKS.values()) {
-                        unticked[0] |= profile.marks.remove(id, Mark.NEED);
+                        unticked[0] |= profile.marks.remove(id, Mark.NEED) || profile.marks.remove(id, Mark.PARTIAL);
                     }
                     changed[0] = true;
                 }
@@ -147,7 +155,7 @@ public final class Checklist {
 
     /**
      * Called after enchantments are applied to an item, giving {@code result}: the book that covered
-     * them has been used up, so drop that item's "have it" ticks and the container sighting. Villager
+     * them has been used up, so drop that item's ticks for them and the container sighting. Villager
      * sightings stay, since the villager still sells it.
      */
     public static void consumed(Collection<EnchantmentInstance> applied, ItemStack result) {
@@ -156,7 +164,7 @@ public final class Checklist {
         boolean forgotten = false;
         for (EnchantmentInstance inst : applied) {
             String id = inst.enchantment().getRegisteredName();
-            if (profile != null) unticked |= profile.marks.remove(id, Mark.HAVE);
+            if (profile != null) unticked |= profile.marks.remove(id) != null;
             Integer stored = STORAGE.get(id);
             if (stored != null && stored <= inst.level()) {
                 STORAGE.remove(id);

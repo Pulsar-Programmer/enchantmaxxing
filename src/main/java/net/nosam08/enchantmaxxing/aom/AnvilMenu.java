@@ -29,8 +29,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.nosam08.enchantmaxxing.aom.actors.AnvilOrdering;
 import net.nosam08.enchantmaxxing.aom.ds.OrderString;
-import net.nosam08.enchantmaxxing.checklist.ChecklistPanel;
+import net.nosam08.enchantmaxxing.checklist.ChecklistMenu;
 import net.nosam08.enchantmaxxing.emm.component_data.BucketGroupScroller;
+import net.nosam08.enchantmaxxing.labs.InlineChecklist;
+import net.nosam08.enchantmaxxing.labs.LabsConfig;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
@@ -38,9 +40,6 @@ import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
 
     ArrayList<BucketGroupScroller<UIComponent>> horizontal_scrollers = new ArrayList<>();
-
-    /** The checklist beside each task (#106). */
-    private final ArrayList<ChecklistPanel> checklists = new ArrayList<>();
 
     /** Number of task rows still showing "Calculating…" — used to refresh once a background solve lands. */
     private int loading_count = 0;
@@ -64,10 +63,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
     @Override
     public void tick() {
         super.tick();
-        checklists.forEach(ChecklistPanel::tick);
-        // The orders share the row with the checklists, so they get the width those leave over.
-        int order_width = width - ChecklistPanel.reserved_width(checklists);
-        horizontal_scrollers.forEach(x->x.tick(order_width));
+        horizontal_scrollers.forEach(x->x.tick(width));
 
         // If a background solve finished, fewer tasks are still loading — rebuild so the freshly
         // computed order replaces its "Calculating…" row.
@@ -135,25 +131,13 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         Enchantips.ACTIVE_TASKS.forEach((ItemStackKey k, EnchantmaxProfile v) -> {
             var ordering = AnvilOrdering.request(k, v);
             if (ordering != null) {
-                active_tasks.add(with_checklist(task(k, ordering), v));
+                active_tasks.add(task(k, v, ordering));
             } else {
                 loading_count++;
-                active_tasks.add(with_checklist(loading_task(k), v));
+                active_tasks.add(loading_task(k));
             }
         });
         return active_tasks;
-    }
-
-    /** Puts the item's own checklist to the right of its task row. */
-    private UIComponent with_checklist(UIComponent task, EnchantmaxProfile profile){
-        var checklist = new ChecklistPanel(profile);
-        checklists.add(checklist);
-
-        return UIContainers.horizontalFlow(Sizing.content(), Sizing.content())
-            .child(task)
-            .child(checklist.root())
-            .verticalAlignment(VerticalAlignment.CENTER)
-            .margins(Insets.vertical(3));
     }
 
     /** A placeholder row shown while a task's order is still being computed in the background. */
@@ -171,7 +155,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
             .margins(Insets.vertical(2));
     }
 
-    public UIComponent task(ItemStackKey k, OrderString order){
+    public UIComponent task(ItemStackKey k, EnchantmaxProfile profile, OrderString order){
 
         var x_button = x_button(k, minecraft);
 
@@ -179,8 +163,14 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
 
         var cost = cost_label(order.cost).margins(Insets.horizontal(2));
 
+        // The checklist (#106): its own screen, or boxes above the books with Labs "Inline".
+        var order_row = AnvilMenu.order(order);
+        var buttons = LabsConfig.inline
+            ? Arrays.asList(graph_button, new InlineChecklist(order_row, order.object, profile), cost, x_button)
+            : Arrays.asList(graph_button, ChecklistMenu.button(k.inner(), profile), order_row, cost, x_button);
+
         var task = UIContainers.horizontalFlow(Sizing.content(), Sizing.content())
-        .children(Arrays.asList(graph_button, AnvilMenu.order(order), cost, x_button))
+        .children(buttons)
         // .padding(Insets.both(0, 2))
         .verticalAlignment(VerticalAlignment.CENTER)
         .horizontalAlignment(HorizontalAlignment.CENTER)

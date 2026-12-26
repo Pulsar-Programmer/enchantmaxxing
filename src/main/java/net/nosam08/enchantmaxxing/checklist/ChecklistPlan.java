@@ -22,16 +22,16 @@ public final class ChecklistPlan {
         STORAGE,
         /** Sold by a villager the player traded with. */
         VILLAGER,
-        /** Ticked by hand; no book was seen. */
-        MANUAL
+        /** The enchanting table: never seen there, only where to get one. */
+        TABLE
     }
 
     /** What the player set by hand for one enchantment. Absent means "work it out automatically". */
     public enum Mark {
         /** "I have it", whatever the scans say. */
         HAVE,
-        /** "A villager sells it", whatever the scans say. */
-        VILLAGER,
+        /** "I have part of it", whatever the scans say. */
+        PARTIAL,
         /** "I still need it", ignoring any book the scans found. */
         NEED
     }
@@ -40,7 +40,7 @@ public final class ChecklistPlan {
     public enum Status {
         /** Nothing found at the level the item needs. */
         NEEDED,
-        /** A book was found, but at a lower level than the item needs. */
+        /** A book was found at a lower level than the item needs, or the player marked it partial. */
         PARTIAL,
         /** Covered: a book at the needed level (or better) was found, or the player ticked it. */
         READY
@@ -61,10 +61,9 @@ public final class ChecklistPlan {
     /**
      * The checklist's verdict for one need.
      *
-     * @param source    where the covering (or best partial) book is; null when nothing was found
-     * @param haveLevel the level of that book (the needed level for hand ticks); 0 when nothing was found
+     * @param source where the best book was seen; null when none was, or for hand marks
      */
-    public record Row(Need need, Status status, Source source, int haveLevel) {
+    public record Row(Need need, Status status, Source source) {
         public boolean done() {
             return status == Status.READY;
         }
@@ -73,13 +72,13 @@ public final class ChecklistPlan {
     /** Decides one need's row from its hand mark, or failing that, from the best sighting. */
     public static Row resolve(Need need, Collection<Sighting> sightings, Mark mark) {
         if (mark == Mark.NEED) {
-            return new Row(need, Status.NEEDED, null, 0);
+            return new Row(need, Status.NEEDED, null);
         }
         if (mark == Mark.HAVE) {
-            return new Row(need, Status.READY, Source.MANUAL, need.level());
+            return new Row(need, Status.READY, null);
         }
-        if (mark == Mark.VILLAGER) {
-            return new Row(need, Status.READY, Source.VILLAGER, need.level());
+        if (mark == Mark.PARTIAL) {
+            return new Row(need, Status.PARTIAL, null);
         }
 
         Sighting best = null;
@@ -89,10 +88,10 @@ public final class ChecklistPlan {
         }
 
         if (best == null) {
-            return new Row(need, Status.NEEDED, null, 0);
+            return new Row(need, Status.NEEDED, null);
         }
         Status status = best.level() >= need.level() ? Status.READY : Status.PARTIAL;
-        return new Row(need, status, best.source(), best.level());
+        return new Row(need, status, best.source());
     }
 
     /** A higher level wins; on equal levels the closer source (inventory, then storage, then villager) wins. */
@@ -102,27 +101,13 @@ public final class ChecklistPlan {
     }
 
     /**
-     * The next hand mark when the player toggles "have it" on a row: a covered row becomes needed,
-     * anything else becomes had. Returns null to clear the mark when that already matches what the
-     * scans say on their own, so hand marks never linger without reason.
+     * The next hand mark when the player toggles a row to {@code target} (READY or PARTIAL), or back
+     * off it when it is already there. Returns null to clear the mark when the scans alone will do.
      */
-    public static Mark toggleHave(Row row, Row automatic) {
-        Mark next = row.done() ? Mark.NEED : Mark.HAVE;
-        return matches(next, automatic) ? null : next;
-    }
-
-    /** The next hand mark when the player toggles "a villager sells it" on a row. */
-    public static Mark toggleVillager(Row row, Row automatic) {
-        Mark next = (row.done() && row.source() == Source.VILLAGER) ? Mark.NEED : Mark.VILLAGER;
-        return matches(next, automatic) ? null : next;
-    }
-
-    /** Whether the scans alone already give the result this mark would. */
-    private static boolean matches(Mark mark, Row automatic) {
-        return switch (mark) {
-            case NEED -> automatic.status() != Status.READY;
-            case HAVE -> automatic.done() && automatic.source() != Source.VILLAGER;
-            case VILLAGER -> automatic.done() && automatic.source() == Source.VILLAGER;
-        };
+    public static Mark toggle(Row row, Row automatic, Status target) {
+        boolean scanned = automatic.status() == target;
+        if (row.status() == target) return scanned ? Mark.NEED : null;
+        if (scanned) return null;
+        return target == Status.READY ? Mark.HAVE : Mark.PARTIAL;
     }
 }

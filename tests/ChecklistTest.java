@@ -17,6 +17,7 @@ import net.nosam08.enchantmaxxing.checklist.Checklist;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Mark;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Need;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Source;
+import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Status;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
@@ -61,11 +62,11 @@ class ChecklistTest {
         var sword = profile(need);
         var pickaxe = profile(need);
 
-        Checklist.toggle(sword, MENDING, false);
+        Checklist.toggle(sword, MENDING, Status.READY);
         assertTrue(Checklist.covered(sword, need));
         assertFalse(Checklist.covered(pickaxe, need));
 
-        Checklist.toggle(sword, MENDING, false);
+        Checklist.toggle(sword, MENDING, Status.READY);
         assertFalse(Checklist.covered(sword, need));
     }
 
@@ -102,17 +103,17 @@ class ChecklistTest {
     void replanningKeepsTicksForUnchangedLevels() {
         var old = profile(new EnchantmentInstance(sharpness, 4), new EnchantmentInstance(mending, 1));
         old.marks.put("minecraft:sharpness", Mark.HAVE);
-        old.marks.put("minecraft:mending", Mark.VILLAGER);
+        old.marks.put("minecraft:mending", Mark.PARTIAL);
         var next = profile(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(mending, 1));
 
         Checklist.carry_over(old, next);
-        assertEquals(java.util.Map.of("minecraft:mending", Mark.VILLAGER), next.marks);
+        assertEquals(java.util.Map.of("minecraft:mending", Mark.PARTIAL), next.marks);
     }
 
     @Test
     void ticksSurviveSaving() {
         var before = profile();
-        before.marks.put("minecraft:mending", Mark.VILLAGER);
+        before.marks.put("minecraft:mending", Mark.PARTIAL);
         var after = profile();
         Checklist.marks_from_json(Checklist.marks_to_json(before), after);
         assertEquals(before.marks, after.marks);

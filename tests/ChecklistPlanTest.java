@@ -32,8 +32,8 @@ class ChecklistPlanTest {
         var seen = List.of(
             new Sighting("minecraft:sharpness", Source.STORAGE, 4),
             new Sighting("minecraft:unbreaking", Source.INVENTORY, 3));
-        assertEquals(new Row(SHARP, Status.PARTIAL, Source.STORAGE, 4), ChecklistPlan.resolve(SHARP, seen, null));
-        assertEquals(new Row(UNBREAK, Status.READY, Source.INVENTORY, 3), ChecklistPlan.resolve(UNBREAK, seen, null));
+        assertEquals(new Row(SHARP, Status.PARTIAL, Source.STORAGE), ChecklistPlan.resolve(SHARP, seen, null));
+        assertEquals(new Row(UNBREAK, Status.READY, Source.INVENTORY), ChecklistPlan.resolve(UNBREAK, seen, null));
     }
 
     @Test
@@ -42,15 +42,15 @@ class ChecklistPlanTest {
             new Sighting("minecraft:sharpness", Source.VILLAGER, 5),
             new Sighting("minecraft:sharpness", Source.INVENTORY, 4),
             new Sighting("minecraft:sharpness", Source.STORAGE, 5)), null);
-        assertEquals(new Row(SHARP, Status.READY, Source.STORAGE, 5), row);
+        assertEquals(new Row(SHARP, Status.READY, Source.STORAGE), row);
     }
 
     @Test
     void hand_marks_override_scans() {
         var seen = List.of(new Sighting("minecraft:sharpness", Source.INVENTORY, 5));
         assertEquals(Status.NEEDED, ChecklistPlan.resolve(SHARP, seen, Mark.NEED).status());
-        assertEquals(Source.VILLAGER, ChecklistPlan.resolve(MENDING, seen, Mark.VILLAGER).source());
-        assertEquals(Source.MANUAL, ChecklistPlan.resolve(UNBREAK, seen, Mark.HAVE).source());
+        assertEquals(Status.PARTIAL, ChecklistPlan.resolve(SHARP, seen, Mark.PARTIAL).status());
+        assertEquals(Status.READY, ChecklistPlan.resolve(UNBREAK, seen, Mark.HAVE).status());
     }
 
     @Test
@@ -59,33 +59,33 @@ class ChecklistPlanTest {
         assertEquals(Status.NEEDED, ChecklistPlan.resolve(SHARP, seen, null).status());
     }
 
-    @Test
-    void toggle_have_cycles_and_clears_redundant_marks() {
-        Row needed = ChecklistPlan.resolve(SHARP, List.of(), null);
-        assertEquals(Mark.HAVE, ChecklistPlan.toggleHave(needed, needed));
-        Row ticked = ChecklistPlan.resolve(SHARP, List.of(), Mark.HAVE);
-        // Unticking a hand tick returns to the automatic "needed", so the mark is simply dropped.
-        assertNull(ChecklistPlan.toggleHave(ticked, needed));
-
-        var seen = List.of(new Sighting("minecraft:sharpness", Source.INVENTORY, 5));
+    /** Toggles to {@code target} twice from what the scans say, returning the status after each. */
+    private static List<Status> twice(List<Sighting> seen, Status target) {
         Row auto = ChecklistPlan.resolve(SHARP, seen, null);
-        assertEquals(Mark.NEED, ChecklistPlan.toggleHave(auto, auto));
-        Row forced = ChecklistPlan.resolve(SHARP, seen, Mark.NEED);
-        assertNull(ChecklistPlan.toggleHave(forced, auto));
+        Row once = ChecklistPlan.resolve(SHARP, seen, ChecklistPlan.toggle(auto, auto, target));
+        Mark again = ChecklistPlan.toggle(once, auto, target);
+        assertNull(again, "undoing leaves no mark behind");
+        return List.of(once.status(), ChecklistPlan.resolve(SHARP, seen, again).status());
     }
 
     @Test
-    void toggle_villager() {
-        Row needed = ChecklistPlan.resolve(MENDING, List.of(), null);
-        assertEquals(Mark.VILLAGER, ChecklistPlan.toggleVillager(needed, needed));
-        Row v = ChecklistPlan.resolve(MENDING, List.of(), Mark.VILLAGER);
-        assertNull(ChecklistPlan.toggleVillager(v, needed));
-        // A row ticked as "have" switches to villager rather than unticking.
-        Row have = ChecklistPlan.resolve(MENDING, List.of(), Mark.HAVE);
-        assertEquals(Mark.VILLAGER, ChecklistPlan.toggleVillager(have, needed));
-        // Seen at a villager already: right-click means "no, I still need it".
-        var seen = List.of(new Sighting("minecraft:mending", Source.VILLAGER, 1));
-        Row auto = ChecklistPlan.resolve(MENDING, seen, null);
-        assertEquals(Mark.NEED, ChecklistPlan.toggleVillager(auto, auto));
+    void toggling_twice_goes_back_to_what_the_scans_say() {
+        var none = List.<Sighting>of();
+        var low = List.of(new Sighting("minecraft:sharpness", Source.STORAGE, 4));
+        var full = List.of(new Sighting("minecraft:sharpness", Source.INVENTORY, 5));
+
+        assertEquals(List.of(Status.READY, Status.NEEDED), twice(none, Status.READY));
+        assertEquals(List.of(Status.PARTIAL, Status.NEEDED), twice(none, Status.PARTIAL));
+        assertEquals(List.of(Status.READY, Status.PARTIAL), twice(low, Status.READY));
+        assertEquals(List.of(Status.NEEDED, Status.PARTIAL), twice(low, Status.PARTIAL));
+        assertEquals(List.of(Status.NEEDED, Status.READY), twice(full, Status.READY));
+        assertEquals(List.of(Status.PARTIAL, Status.READY), twice(full, Status.PARTIAL));
+    }
+
+    @Test
+    void a_ready_tick_can_become_partial() {
+        Row auto = ChecklistPlan.resolve(SHARP, List.of(), null);
+        Row have = ChecklistPlan.resolve(SHARP, List.of(), Mark.HAVE);
+        assertEquals(Mark.PARTIAL, ChecklistPlan.toggle(have, auto, Status.PARTIAL));
     }
 }

@@ -112,13 +112,27 @@ The solver thinks on its own thread, so even a monster build never stalls your g
 
 # The Checklist
 
-Press Y and every item you are building has its own checklist right beside its anvil order: one line per enchantment it still needs.
+Press Y, then click the ☑ beside an item to open its checklist: one line per enchantment it still needs.
 
-It ticks itself off. Books in your inventory count straight away. Open a chest, barrel, shulker box or anvil and any books inside are remembered. Open a villager's trades and whatever they sell is remembered too. A book at a lower level than you need gets a yellow box, so you know what is still worth combining. Hover a line to see where the book is, or where to get one.
+| Box | Meaning |
+| --- | --- |
+| Empty | You still need this book. |
+| Yellow bar | Partial: you have the book at a lower level than you need. |
+| Green check | Ready: you have the book, or a villager sells it. |
 
-You stay in charge. Left-click a line to tick it yourself, right-click to say a villager sells it, and click again to undo. Your ticks belong to that one item, so ticking Mending for your sword leaves your pickaxe alone. A book FTT finds for you counts for every item that wants it until you use it. Apply it at the anvil and its line drops off. The hover guide marks a covered enchantment with a green check.
+The word on the right is where the book is: **Inventory**, **Chest** (any container you have opened) or **Villager**. While a book is still missing it says where to get one instead: **Enchanting Table** for anything the table can roll, **Villager** for treasure enchantments like Mending, which can also turn up as loot.
+
+The list ticks itself off. Books in your inventory count straight away. Open a chest, barrel, shulker box, anvil or a villager's trades and the books there are remembered. Apply a book at the anvil and its line drops off.
+
+You stay in charge. Left-click a line to tick it, right-click to mark it partial, and click again to undo. Your ticks belong to that one item. A book FTT finds for you counts for every item that wants it until you use it. The hover guide marks a ready enchantment with a green check.
 
 Everything is saved per world in `config/ftt/sp/<world>/` or `config/ftt/mp/<server>/`: your ticks with their item in `profiles.json`, the books FTT has seen in `checklist.json`.
+
+# Labs
+
+Experiments live in the config's **Labs** category. They are off until you turn them on, and they may change or disappear.
+
+- **Inline** floats each checklist box right above its book in the Y menu, in place of the ☑ button. The boxes and clicks work the same as in the checklist.
 
 # The /cftt Command
 
