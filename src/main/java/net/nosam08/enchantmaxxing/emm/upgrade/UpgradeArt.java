@@ -32,7 +32,7 @@ final class UpgradeArt {
     static final int CURSE_BRIGHT = 0xFFFF7A6B;
     static final int OWNED = 0xFFB9B2A3;
     static final int LOCKED = 0xFF1C1710;
-    static final int LINK = 0xFF0F0C07;
+    static final int LINK = 0xFF8E8E8E;
     static final int TEXT = 0xFFEDE6D6;
     static final int TEXT_DIM = 0xFF9C937F;
 

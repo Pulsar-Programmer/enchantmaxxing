@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class BoardLayout {
 
-    /** The diamond sprite, and the gap the connecting bars are drawn in. */
+    /** The diamond sprite, and the gap the connecting lines are drawn in. */
     public static final int DIAMOND_W = 34, DIAMOND_H = 22;
     static final int MIN_GAP = 9, MAX_GAP = 20;
     static final int LINE_H = DIAMOND_H + 4;

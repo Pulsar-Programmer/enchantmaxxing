@@ -232,7 +232,7 @@ built-in UI code, so newer rows show "—" in the Owo Lib column of the Dependen
 
 Set **Menu Style** in Labs to **Diamond** and X opens an upgrade bench. Your item floats on the left with a readout of the build so far; the right side is rows of diamonds.
 
-- Every enchantment is one diamond. Diamonds joined by a bar exclude each other, so picking one drops the others. A `+` between two diamonds means they go together.
+- Every enchantment is one diamond. In a row, a gray line between two diamonds means they go together. No line means one or the other, so picking one drops its rival.
 - With **Toggle Max Level** on, a click switches a diamond on at its highest level, and another click switches it off.
 - With it off, a click pops up the levels. Click the one you want, or the red `✕` to take the enchantment off. A right-click on the diamond takes it off too.
 - Gray means it's already on the item.

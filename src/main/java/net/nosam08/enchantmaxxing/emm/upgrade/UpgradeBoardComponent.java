@@ -28,8 +28,8 @@ import net.nosam08.enchantmaxxing.ui.Sizing;
 import net.nosam08.enchantmaxxing.ui.UIComponent;
 
 /**
- * Draws an {@link UpgradeBoard} as rows of diamonds, one per enchantment. A bar between two diamonds
- * means one or the other. Clicks go to the {@link Listener}; levels live in the {@link LevelPopup}.
+ * Draws an {@link UpgradeBoard} as rows of diamonds, one per enchantment. A line between two diamonds
+ * means they go together, a gap means one or the other. Clicks go to the {@link Listener}; levels live in the {@link LevelPopup}.
  */
 class UpgradeBoardComponent extends UIComponent {
 
@@ -213,17 +213,11 @@ class UpgradeBoardComponent extends UIComponent {
         context.text(font, UpgradeArt.fit(text, room), left, top, color, true);
     }
 
-    /** Between two diamonds: a bar when they exclude each other, a "+" when they go together. */
+    /** A line joins two diamonds that go together. Nothing between them means one or the other. */
     private void draw_link(GuiGraphicsExtractor context, Cell from, Cell to) {
-        int x1 = this.x + from.x() + BoardLayout.DIAMOND_W - 2, x2 = this.x + to.x() + 2;
+        if (this.board.conflict(this.option(from), this.option(to))) return;
         int cy = this.y + from.y() + BoardLayout.DIAMOND_H / 2;
-        if (this.board.conflict(this.option(from), this.option(to))) {
-            context.fill(x1, cy - 2, x2, cy + 2, UpgradeArt.LINK);
-        } else {
-            int cx = (x1 + x2) / 2;
-            context.fill(cx - 2, cy, cx + 3, cy + 1, UpgradeArt.GOLD);
-            context.fill(cx, cy - 2, cx + 1, cy + 3, UpgradeArt.GOLD);
-        }
+        context.fill(this.x + from.x() + BoardLayout.DIAMOND_W - 2, cy - 1, this.x + to.x() + 2, cy + 1, UpgradeArt.LINK);
     }
 
     private void draw_cell(GuiGraphicsExtractor context, Cell cell) {
