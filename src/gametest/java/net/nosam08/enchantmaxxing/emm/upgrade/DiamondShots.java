@@ -58,6 +58,20 @@ public class DiamondShots implements FabricClientGameTest {
     void click(double[] p) { move(p); c.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT); c.waitTicks(3); }
     void right(double[] p) { move(p); c.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT); c.waitTicks(3); }
     void away() { c.getInput().setCursorPos(3, 300); c.waitTicks(12); }
+    /** Whether the open pop-up lies over a visible diamond of a later row. */
+    boolean covers(UpgradeMenu m) {
+        return c.computeOnClient(mc -> {
+            var r = rows(m); var p = popup(m); BoardLayout l = get(r, "layout"); boolean later = false;
+            for (var row : l.rows) {
+                if (later) for (var cell : row.cells()) {
+                    double x = r.x() + cell.x(), y = r.y() + cell.y();
+                    if (x < p.x() + p.width() && x + 34 > p.x() && y < p.y() + p.height() && y + 22 > p.y() && y < m.height - 60) return true;
+                }
+                if (row.cells().stream().anyMatch(q -> board(m).tiers().get(q.tier()).options.get(q.option()) == p.option)) later = true;
+            }
+            return false;
+        });
+    }
     boolean popped(UpgradeMenu m) { return c.computeOnClient(mc -> popup(m) != null); }
     double[] slot(UpgradeMenu m, int i) {
         double[] p = c.computeOnClient(mc -> { LoadoutBar b = get(m, "loadouts"); int n = LoadoutBarSize(b); double left = b.x() + (b.width() - n * 20 + 3) / 2.0; return new double[] { left + i * 20 + 8, b.y() + 9 }; });
@@ -98,6 +112,10 @@ public class DiamondShots implements FabricClientGameTest {
             check(level(m, "smite") == 5 && !popped(m), "a second click on the same diamond only closes the pop-up");
             click(diamond(m, "smite")); click(chip(m, 5));
             check(level(m, "smite") == 0 && !popped(m), "the red chip takes it off");
+            for (var id : new String[] { "sharpness", "bane_of_arthropods", "looting", "sweeping_edge", "unbreaking" }) {
+                click(diamond(m, id)); check(popped(m) && !covers(m), id + " pops up clear of the diamonds below");
+                right(diamond(m, id)); check(level(m, id) == 0 && !popped(m), id + " right-click removes and closes");
+            }
             click(diamond(m, "sharpness")); click(diamond(m, "looting"));
             check(level(m, "sharpness") == 5 && level(m, "looting") == 3 && popped(m), "clicking another diamond moves the pop-up there");
             move(chip(m, 0)); c.getInput().scroll(-1); c.waitTicks(3);
@@ -153,7 +171,7 @@ public class DiamondShots implements FabricClientGameTest {
             c.runOnClient(mc -> mc.options.guiScale().set(2)); c.getInput().resizeWindow(1920, 1080); c.waitTicks(10);
             var m7 = open(sword.copy()); click(diamond(m7, "sharpness")); away(); c.takeScreenshot("17-scale2");
             c.runOnClient(mc -> mc.gui.setScreen(com.terraformersmc.modmenu.ModMenu.getConfigScreen("enchantify", null)));
-            c.waitTicks(30); c.takeScreenshot("18-config");
+            c.waitTicks(30); click(new double[] { 700, 218 }); c.waitTicks(30); c.takeScreenshot("18-config");
         }
         if (failed > 0) throw new AssertionError(failed + " checks failed");
     }
