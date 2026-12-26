@@ -8,13 +8,15 @@ import java.util.Deque;
 import java.util.List;
 import java.util.function.ToIntFunction;
 
+import net.nosam08.enchantmaxxing.aom.rules.AnvilRules;
+
 /**
  * A step-by-step anvil plan, worked out from an order string the way the Minecraft Wiki's anvil
  * guides lay one out: every combine is a step with its enchantment cost, the prior work penalty of
  * the left (target) and right (sacrifice) item, the level cost those add up to, and the work
  * penalty the result carries afterwards.
  *
- * <p>Costs follow vanilla's Java rules, which the wiki describes:
+ * <p>Costs follow vanilla's Java rules, which the wiki describes (or other {@link AnvilRules} if given):
  * <ul>
  * <li>A step costs the sacrifice's enchantment value plus both items' prior work penalties.</li>
  * <li>The result's work penalty is {@code 2 * max(left, right) + 1}, so it goes 0, 1, 3, 7, 15, 31, 63.</li>
@@ -57,6 +59,7 @@ public final class AnvilPlan {
         public int target_pwp, sacrifice_pwp;
         /** Combine only: the level cost of this step. */
         public int cost;
+        private boolean too_expensive;
 
         /** Layout: leaves get their left-to-right index; combines sit midway between their inputs. */
         public int leaf_index = -1;
@@ -89,7 +92,7 @@ public final class AnvilPlan {
         }
 
         public boolean too_expensive() {
-            return !this.is_leaf() && this.cost >= TOO_EXPENSIVE;
+            return this.too_expensive;
         }
     }
 
@@ -100,12 +103,15 @@ public final class AnvilPlan {
     public final List<Node> leaves;
     /** The item's work penalty before the plan starts. */
     public final int start_pwp;
+    /** The anvil rules the plan is priced under. */
+    public final AnvilRules rules;
 
-    private AnvilPlan(Node root, List<Node> steps, List<Node> leaves, int start_pwp) {
+    private AnvilPlan(Node root, List<Node> steps, List<Node> leaves, int start_pwp, AnvilRules rules) {
         this.root = root;
         this.steps = Collections.unmodifiableList(steps);
         this.leaves = Collections.unmodifiableList(leaves);
         this.start_pwp = start_pwp;
+        this.rules = rules;
     }
 
     /** Levels for the whole plan. */
@@ -177,18 +183,23 @@ public final class AnvilPlan {
      * @param value     the enchantment value of a leaf token; {@code OBJ} is never charged as a sacrifice
      */
     public static AnvilPlan parse(String ordering, int start_pwp, ToIntFunction<String> value) {
+        return parse(ordering, start_pwp, value, AnvilRules.VANILLA);
+    }
+
+    /** The same plan priced under other anvil rules. */
+    public static AnvilPlan parse(String ordering, int start_pwp, ToIntFunction<String> value, AnvilRules rules) {
         Node root = parse_tree(ordering == null ? OBJECT : ordering);
 
         var leaves = new ArrayList<Node>();
         var steps = new ArrayList<Node>();
-        evaluate(root, start_pwp, value, leaves, steps);
+        evaluate(root, start_pwp, value, rules, leaves, steps);
         lay_out(root);
 
         // Follow the plan round by round; within a round, top to bottom.
         steps.sort(Comparator.<Node>comparingInt(n -> n.round).thenComparingDouble(n -> n.row));
         for (int i = 0; i < steps.size(); i++) steps.get(i).step = i + 1;
 
-        return new AnvilPlan(root, steps, leaves, start_pwp);
+        return new AnvilPlan(root, steps, leaves, start_pwp, rules);
     }
 
     private static Node parse_tree(String order) {
@@ -225,7 +236,7 @@ public final class AnvilPlan {
     }
 
     /** Fills in values, penalties, rounds and costs bottom-up, and collects leaves (in order) and combines. */
-    private static void evaluate(Node node, int start_pwp, ToIntFunction<String> value, List<Node> leaves, List<Node> steps) {
+    private static void evaluate(Node node, int start_pwp, ToIntFunction<String> value, AnvilRules rules, List<Node> leaves, List<Node> steps) {
         if (node.is_leaf()) {
             node.holds_object = OBJECT.equals(node.token);
             node.value = node.holds_object ? 0 : Math.max(0, value.applyAsInt(node.token));
@@ -236,8 +247,8 @@ public final class AnvilPlan {
             return;
         }
 
-        evaluate(node.target, start_pwp, value, leaves, steps);
-        evaluate(node.sacrifice, start_pwp, value, leaves, steps);
+        evaluate(node.target, start_pwp, value, rules, leaves, steps);
+        evaluate(node.sacrifice, start_pwp, value, rules, leaves, steps);
 
         Node t = node.target, s = node.sacrifice;
         node.holds_object = t.holds_object || s.holds_object;
@@ -246,7 +257,8 @@ public final class AnvilPlan {
         node.sacrifice_pwp = s.pwp;
         node.enchant_cost = s.value;
         node.cost = s.value + t.pwp + s.pwp;
-        node.pwp = next_pwp(t.pwp, s.pwp);
+        node.too_expensive = rules.too_expensive(node.cost);
+        node.pwp = rules.next(t.pwp, s.pwp);
         node.round = 1 + Math.max(t.round, s.round);
         steps.add(node);
     }

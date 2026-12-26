@@ -4,6 +4,7 @@ import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.aom.AnvilMenu;
 import net.nosam08.enchantmaxxing.aom.ds.OrderString;
 import net.nosam08.enchantmaxxing.aom.repair.RepairSection;
+import net.nosam08.enchantmaxxing.aom.rules.PenaltyGrowth;
 import net.nosam08.enchantmaxxing.emm.component_data.BucketGroupScroller;
 import net.nosam08.enchantmaxxing.labs.GraphChecklist;
 import net.nosam08.enchantmaxxing.labs.LabsConfig;
@@ -90,7 +91,8 @@ public class TaskGraphMenu extends BaseUIScreen<FlowLayout> {
             var details = new TechnicalDetails(items, this.focus);
             int level = this.minecraft != null && this.minecraft.player != null ? this.minecraft.player.experienceLevel : 0;
             window.child(details.stats(level));
-            window.child(details.ladder());
+            // The ladder is the doubling one, so it says nothing about other growths.
+            if (items.plan.rules.growth() == PenaltyGrowth.DOUBLES) window.child(details.ladder());
             body = this.technical_body(details, graph.full_width, inner);
         }
 

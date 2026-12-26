@@ -19,7 +19,7 @@ final class RepairItems {
     static RepairGuide guide(PlanItems items) {
         ItemStack done = items.stack(items.plan.root);
         int max = done.isDamageableItem() ? done.getMaxDamage() : 0;
-        return RepairGuide.of(items.plan.final_pwp(), max, mends(done), copy_enchant_cost(done));
+        return RepairGuide.of(items.plan.final_pwp(), max, mends(done), copy_enchant_cost(done), items.plan.rules);
     }
 
     /**
