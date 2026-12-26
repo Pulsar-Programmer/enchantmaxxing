@@ -31,7 +31,7 @@ class ConfigTest {
         assertFalse(c.force_combinable);
         assertFalse(c.do_afterfuse);
         assertFalse(c.anvil_apply_sound);
-        assertFalse(c.do_fancy_menu, "X opens the classic menu until the diamond menu is turned on");
+        assertEquals(MenuStyle.CLASSIC, c.menu_style, "X opens the classic menu until a player picks another");
         assertEquals(CurseOrderOptions.BOTTOM, c.curse_order);
         assertEquals(0xFFA500, c.hoverColor.getRGB() & 0xFFFFFF);
     }

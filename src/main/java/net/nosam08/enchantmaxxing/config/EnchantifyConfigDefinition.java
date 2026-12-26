@@ -50,12 +50,13 @@ public class EnchantifyConfigDefinition implements WalksyLibConfig {
             .option(bool("Anvil Apply Sound",
                 () -> cfg.anvil_apply_sound, def.anvil_apply_sound, v -> cfg.anvil_apply_sound = v,
                 "Determines whether to use the Anvil sound when clicking apply to your item."))
-            .option(bool("Diamond Upgrade Menu",
-                () -> cfg.do_fancy_menu, def.do_fancy_menu, v -> cfg.do_fancy_menu = v,
-                "Pick enchantments from rows of diamonds, like an upgrade screen, instead of the classic menu."))
+            .option(Options.ofEnum("Menu Style",
+                () -> cfg.menu_style, def.menu_style, v -> cfg.menu_style = v, MenuStyle.class)
+                .description("Which menu X opens. Classic is the list of buttons, Diamond is an upgrade screen with rows of diamonds.")
+                .build())
             .option(bool("Toggle Max Level",
                 () -> cfg.toggle_max_level, def.toggle_max_level, v -> cfg.toggle_max_level = v,
-                "Clicking an enchantment picks its highest level, and clicking again deselects it. Turn off to choose levels with buttons. The Diamond Upgrade Menu pops up the levels either way."))
+                "Clicking an enchantment picks its highest level, and clicking again deselects it. Turn off to choose levels with buttons. The Diamond menu pops up the levels either way."))
             .option(bool("Force Combinable Enchantments",
                 () -> cfg.force_combinable, def.force_combinable, v -> cfg.force_combinable = v,
                 "Ignores enchantment exclusivity so any enchantments can be combined (e.g. all protections)."))

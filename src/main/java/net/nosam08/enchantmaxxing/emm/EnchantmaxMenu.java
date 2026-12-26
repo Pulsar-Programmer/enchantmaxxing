@@ -93,12 +93,12 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         this.original = original;
     }
 
-    /** Where all the UI happens based on the direct build. Opens the diamond upgrade screen instead when that option is on. */
+    /** Where all the UI happens based on the direct build. Opens whichever menu the config asks for. */
     public static Screen direct(ItemStack item, ArrayList<BucketGroup> instructions){
-        if(EnchantifyClient.CONFIG.do_fancy_menu){
-            return new UpgradeMenu(item, instructions);
-        }
-        return new EnchantmaxMenu(item, instructions);
+        return switch(EnchantifyClient.CONFIG.menu_style){
+            case CLASSIC -> new EnchantmaxMenu(item, instructions);
+            case DIAMOND -> new UpgradeMenu(item, instructions);
+        };
     }
 
     @Override

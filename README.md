@@ -11,7 +11,7 @@ Hovering over an item that is configured will list in orange the enchantments th
 
 # The Upgrade Screen
 
-An optional look for the menu. Turn on **Diamond Upgrade Menu** in the config, and pressing X opens an upgrade bench instead of the classic buttons. Your item floats on the left with a readout of the build so far; the right side is rows of diamonds.
+**Menu Style** in the config picks which menu X opens. **Classic** is the list of buttons, and the default. **Diamond** is an upgrade bench. Your item floats on the left with a readout of the build so far; the right side is rows of diamonds.
 
 - Every enchantment is one diamond. Diamonds joined by a bar exclude each other, so picking one drops the others. A `+` between two diamonds means they go together.
 - Click a diamond to pop up its levels, then click the one you want. The red `✕` there takes the enchantment off again, and so does a right-click on the diamond.
