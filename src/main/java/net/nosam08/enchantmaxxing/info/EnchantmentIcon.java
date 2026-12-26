@@ -31,6 +31,12 @@ public final class EnchantmentIcon {
         this.layers = items.isEmpty() ? ItemIconLayer.single(Items.ENCHANTED_BOOK) : items;
     }
 
+    /** Whether anything provides an icon, so {@link #draw} would show more than a plain book. */
+    public static boolean exists(Holder<Enchantment> enchantment) {
+        return EnchantmentSprites.sprite(enchantment) != null
+            || LabsConfig.icon_set == IconSet.ICON_SET_3 && !ItemIconLayer.forEnchantment(enchantment.getRegisteredName()).isEmpty();
+    }
+
     /** Both kinds are 16x16, so multiples of 16 keep their pixels crisp. */
     public void draw(GuiGraphicsExtractor context, int x, int y, int size) {
         if (this.sprite != null) {

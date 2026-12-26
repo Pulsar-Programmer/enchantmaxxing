@@ -29,6 +29,7 @@ import net.nosam08.enchantmaxxing.config.EnchantifyConfig;
 import net.nosam08.enchantmaxxing.config.FttControls;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
+import net.nosam08.enchantmaxxing.emm.EnchantmaxMenuAfterfuse;
 import net.nosam08.enchantmaxxing.emm.ds.ArchetypesInsert;
 import net.nosam08.enchantmaxxing.info.EnchantmentViewer;
 import net.nosam08.enchantmaxxing.mixins.HandledScreenAccessor;
@@ -189,12 +190,12 @@ public class EnchantifyClient implements ClientModInitializer {
 
             client.gui.setScreen(EnchantmaxMenu.direct(item, instructions));
         } else {
-            var instructions = EnchantmaxBuilder.build_afterfuse(item);
-            if(instructions.rows.isEmpty()){
+            var plan = EnchantmaxBuilder.build_afterfuse_plan(item);
+            if(plan.groups().isEmpty()){
                 return;
             }
-            
-            //build screen based on config option for autofuse
+
+            client.gui.setScreen(new EnchantmaxMenuAfterfuse(item, plan));
         }
 
         
