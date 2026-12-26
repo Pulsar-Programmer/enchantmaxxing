@@ -225,7 +225,7 @@ Pick the note's color with **Item Note Color** in the same section. Notes stay o
 
 # Trim Maxxing
 
-Final Tinted Touch is meant to be the ultimate gear planner, and gear is not finished until it looks the part. X and Y plan its enchantments; J plans its trims, the same way.
+Final Tinted Touch is the ultimate equipment maxxing toolkit and planner, and gear is not finished until it looks the part. X and Y plan its enchantments; J plans its trims, the same way.
 
 Press J for your trim tasks. **New Task** makes one: pick a piece of gear, a trim and a material, then Done. The armor stand wears it with the rest of your armor; point at a trim or a material to see it before you pick it. Press J while pointing at a piece of gear, or with armor in your hand, to start with that piece.
 
