@@ -1,0 +1,89 @@
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.TreeSet;
+
+import org.junit.jupiter.api.Test;
+
+import com.mojang.blaze3d.platform.InputConstants;
+
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
+import net.nosam08.enchantmaxxing.info.EnchantmentSprites;
+import net.nosam08.enchantmaxxing.info.IconSet;
+import net.nosam08.enchantmaxxing.labs.LabsConfig;
+import net.nosam08.enchantmaxxing.ui.*;
+
+/** The Enchantment Viewer's icons and its smaller scale. */
+class EnchantmentViewerTest {
+
+    private static String sprite(String id, boolean curse, IconSet set, int candidate) {
+        return EnchantmentSprites.candidates(id, curse, set).get(candidate).toString();
+    }
+
+    @Test
+    void resourcePackIconsWinOverThePickedSet() {
+        assertEquals("enchantify:enchantment/minecraft/sharpness", sprite("minecraft:sharpness", false, IconSet.ICON_SET_1, 0));
+        assertEquals("enchantify:enchantment_set_1/minecraft/sharpness", sprite("minecraft:sharpness", false, IconSet.ICON_SET_1, 1));
+        assertEquals("enchantify:enchantment_set_2/minecraft/sharpness", sprite("minecraft:sharpness", false, IconSet.ICON_SET_2, 1));
+    }
+
+    @Test
+    void enchantmentsWithoutAnIconFallBackWithinTheSet() {
+        assertEquals("enchantify:enchantment_set_2/unknown", sprite("mymod:frostbite", false, IconSet.ICON_SET_2, 3));
+        assertEquals("enchantify:enchantment_set_1/curse", sprite("mymod:doom", true, IconSet.ICON_SET_1, 3));
+    }
+
+    @Test
+    void bothSetsCoverTheSameEnchantments() throws Exception {
+        var one = icons("enchantment_set_1");
+        assertEquals(45, one.size());
+        assertEquals(one, icons("enchantment_set_2"));
+        assertEquals(IconSet.ICON_SET_1, LabsConfig.icon_set);
+    }
+
+    private static TreeSet<String> icons(String folder) throws Exception {
+        var root = Path.of(System.getProperty("ftt.resourcesDir"), "assets/enchantify/textures/gui/sprites", folder);
+        var names = new TreeSet<String>();
+        try (var files = Files.walk(root)) {
+            files.filter(Files::isRegularFile).forEach(f -> names.add(root.relativize(f).toString()));
+        }
+        return names;
+    }
+
+    @Test
+    void compactScaleFollowsTheGuiScaleInWholePixels() {
+        int[] expected = {1, 2, 2, 2, 3, 3, 4, 4};
+        for (int scale = 1; scale <= 8; scale++) assertEquals(expected[scale - 1], ScaledContainer.compact(scale));
+    }
+
+    /** At half scale a 100x100 screen has room for 200x200, and the mouse lands where things are drawn. */
+    @Test
+    void halfScaleDoublesTheRoomAndMapsTheMouse() {
+        var clicked = new double[2];
+        var box = new UIComponent(Sizing.fixed(20), Sizing.fixed(20)) {
+            @Override
+            public void draw(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks, float delta) {}
+        };
+        box.mouseDown().subscribe((click, doubled) -> {
+            clicked[0] = click.x();
+            clicked[1] = click.y();
+            return true;
+        });
+        box.margins(Insets.of(100, 0, 100, 0));
+        var inner = UIContainers.verticalFlow(Sizing.fill(), Sizing.fill()).child(box);
+        var root = new ScaledContainer<>(inner, () -> 0.5);
+        root.inflate(Size.of(100, 100));
+        root.moveTo(0, 0);
+
+        assertEquals(200, inner.width());
+        assertSame(box, root.childAt(55, 55));
+        assertNotSame(box, root.childAt(45, 45));
+        root.updateHover(55, 55, true);
+        assertTrue(box.hovered());
+        assertTrue(root.onMouseDown(new MouseButtonEvent(55, 56, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false));
+        assertArrayEquals(new double[] {110, 112}, clicked);
+    }
+}

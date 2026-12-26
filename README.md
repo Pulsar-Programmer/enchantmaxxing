@@ -121,6 +121,36 @@ Every FTT key lives on one page: open FTT's config and pick **Controls**. Click 
 | Open Enchantmaxxing Menu | X |
 | Open Anvil Ordering Menu | Y |
 | Open Order Graph | Unbound |
+| Open Enchantment Viewer | I |
+
+# Enchantment Viewer
+
+Press I to see every enchantment in your world, vanilla and modded, grouped by the mod that adds it. Click one to open its page. Point at an enchanted book or at an enchantment in the X menu when you press I, or hold the book, and you go straight to that page. Escape takes you back.
+
+The Viewer draws at half your GUI Scale so it fits far more on screen, and it grows and shrinks with that setting. GUI Scales 1 and 2 are small enough already and stay as they are.
+
+A page is mostly pictures:
+
+| Picture | Meaning |
+| --- | --- |
+| Anvil and a green number | The levels a max-level book of it adds at the anvil, before work penalties. |
+| Enchanting table | The table can roll it. |
+| Emerald | Villagers can sell it. |
+| Chest | It turns up in loot. |
+| Barrier | The enchantments it cannot share an item with. Click one to open its page. |
+| The items at the bottom | Everything it can go on. |
+
+If a mod like Enchantment Descriptions is installed, its description shows as well.
+
+## Your own icons
+
+FTT ships two icon sets; pick one with **Enchantment Icons** in Labs. A resource pack or a mod can add or replace any icon, whichever set is on, with a 16x16 PNG at:
+
+```
+assets/enchantify/textures/gui/sprites/enchantment/<namespace>/<path>.png
+```
+
+`<namespace>:<path>` is the enchantment's id, so Sharpness is `enchantment/minecraft/sharpness.png`. An enchantment without an icon uses `enchantment/curse.png` or `enchantment/unknown.png`, which you can replace too.
 
 # The Checklist
 
@@ -152,6 +182,7 @@ Experiments live in the config's **Labs** category. They are off until you turn 
 - **Autocheck** puts the partial bar on a book by itself once FTT finds one in your inventory, a container you opened or a villager's trades. The green check stays yours to give.
 - **Vivid** gives the merge groups in the Y menu bright colors: gold for the pairs to merge first, then aqua, pink and white working outward. Without it the same steps are muted sand, slate, mauve and gray.
 - **Blue Fire** replaces the glint on selected enchantments in the X menu with animated blue flames.
+- **Enchantment Icons** picks the icons in the Enchantment Viewer: **Icon Set 1** ([see it](docs/enchantment-icons-1.png)) is detailed, **Icon Set 2** ([see it](docs/enchantment-icons-2.png)) is one bold symbol each, like status effects.
 
 # The /cftt Command
 
