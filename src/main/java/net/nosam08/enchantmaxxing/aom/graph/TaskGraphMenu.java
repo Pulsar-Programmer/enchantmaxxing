@@ -3,6 +3,7 @@ package net.nosam08.enchantmaxxing.aom.graph;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.aom.AnvilMenu;
 import net.nosam08.enchantmaxxing.aom.ds.OrderString;
+import net.nosam08.enchantmaxxing.aom.repair.RepairSection;
 import net.nosam08.enchantmaxxing.emm.component_data.BucketGroupScroller;
 import net.nosam08.enchantmaxxing.labs.GraphChecklist;
 import net.nosam08.enchantmaxxing.labs.LabsConfig;
@@ -93,7 +94,15 @@ public class TaskGraphMenu extends BaseUIScreen<FlowLayout> {
             body = this.technical_body(details, graph.full_width, inner);
         }
 
-        var scroller = UIContainers.verticalScroll(Sizing.fill(), Sizing.expand(), body)
+        UIComponent scroll_content = body;
+        if (LabsConfig.repair_guidance) {
+            FlowLayout content = UIContainers.verticalFlow(Sizing.content(), Sizing.content());
+            content.child(body);
+            content.child(RepairSection.of(items));
+            scroll_content = content;
+        }
+
+        var scroller = UIContainers.verticalScroll(Sizing.fill(), Sizing.expand(), scroll_content)
             .scrollbarThiccness(4)
             .scrollbar(ScrollContainer.Scrollbar.vanilla());
         scroller.horizontalAlignment(HorizontalAlignment.CENTER);

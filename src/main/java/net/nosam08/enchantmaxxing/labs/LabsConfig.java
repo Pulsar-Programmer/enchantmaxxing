@@ -15,6 +15,9 @@ public final class LabsConfig {
     /** Shows costs, work penalties and the steps table on the order graph, not just the order. */
     public static boolean technical_graph = false;
 
+    /** Shows repair costs after maxing in the order graph. */
+    public static boolean repair_guidance = false;
+
     /** Marks a book's box partial by itself once the book is found (inventory, containers, villagers). */
     public static boolean autocheck = false;
 
@@ -52,6 +55,9 @@ public final class LabsConfig {
             .group(OptionGroup.builder("Anvil Ordering")
                 .option(Options.ofBoolean("Technical AOM Graph", () -> technical_graph, false, v -> technical_graph = v)
                     .description("Costs and work penalties in the order graph.")
+                    .build())
+                .option(Options.ofBoolean("Repair Guidance", () -> repair_guidance, false, v -> repair_guidance = v)
+                    .description("Repair costs after maxing in the order graph.")
                     .build())
                 .option(Options.ofBoolean("Vivid", () -> vivid, false, v -> vivid = v)
                     .description("Bright merge groups in the Anvil Ordering Menu.")
