@@ -77,7 +77,7 @@ public class TaskGraphMenu extends BaseUIScreen<FlowLayout> {
 
         FlowLayout header = UIContainers.verticalFlow(Sizing.content(), Sizing.content());
         header.child(UIComponents.label(subject.getHoverName()).color(Color.ofArgb(0xFFFFFFFF)).shadow(true));
-        header.child(UIComponents.label(Component.literal("Cost: " + order.cost))
+        header.child(UIComponents.label(Component.translatable("gui.enchantify.graph.cost", order.cost))
             .color(Color.ofArgb(cost_color)).shadow(true).margins(Insets.top(2)));
         header.horizontalAlignment(HorizontalAlignment.CENTER);
         header.verticalAlignment(VerticalAlignment.CENTER);
