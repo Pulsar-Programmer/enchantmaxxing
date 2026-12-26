@@ -37,6 +37,7 @@ class EnchantmaxBuilderTest {
         unbreaking = reg.add("unbreaking", 2, 3);
         mending = reg.add("mending", 4, 1, "infinity");
         infinity = reg.add("infinity", 8, 1, "mending");
+        reg.withEmptyTags();
     }
 
     @AfterEach
