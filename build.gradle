@@ -174,3 +174,9 @@ publishing {
 		// retrieving dependencies.
 	}
 }
+
+// Scratch: load recipe viewer jars that shots.sh downloads into viewer-mods/.
+tasks.matching { it.name == "runClientGameTest" }.configureEach {
+	def jars = fileTree("viewer-mods") { include "*.jar" }.files
+	if (!jars.isEmpty()) jvmArgs "-Dfabric.addMods=" + jars.join(File.pathSeparator)
+}

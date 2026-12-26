@@ -3,13 +3,13 @@ sudo apt-get update -q >/dev/null; sudo apt-get install -y -q xvfb mesa-utils me
 chmod +x gradlew
 # Recipe viewers for 26.4 from Modrinth, if any exist. VIEWERS lists which to install.
 VIEWERS="${VIEWERS:-jei}"
-mkdir -p build/run/clientGameTest/mods
+mkdir -p viewer-mods
 for v in emi jei roughly-enough-items architectury-api cloth-config; do
   url=$(curl -s "https://api.modrinth.com/v2/project/$v/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%2226.4%22%5D" | jq -r '.[0] | "\(.version_number) \(.files[0].url)"' 2>/dev/null)
   echo "== modrinth $v: $url"
-  case " $VIEWERS " in *" $v "*) u=${url#* }; [ -n "$u" ] && [ "$u" != "null" ] && curl -sL -o "build/run/clientGameTest/mods/$v.jar" "$u" && echo "== installed $v";; esac
+  case " $VIEWERS " in *" $v "*) u=${url#* }; [ -n "$u" ] && [ "$u" != "null" ] && curl -sL -o "viewer-mods/$v.jar" "$u" && echo "== installed $v";; esac
 done
-ls -la build/run/clientGameTest/mods
+ls -la viewer-mods
 Xvfb :99 -screen 0 1920x1080x24 +extension GLX +render -noreset & 
 sleep 2; export LIBGL_ALWAYS_SOFTWARE=1; unset CI
 DISPLAY=:99 glxinfo -B 2>&1 | grep -E 'version|renderer|rror' | head
