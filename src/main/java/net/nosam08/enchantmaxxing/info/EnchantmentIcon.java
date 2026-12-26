@@ -19,16 +19,24 @@ public final class EnchantmentIcon {
 
     @Nullable private final Identifier sprite;
     private final List<ItemIconLayer> layers;
+    private final boolean found;
 
     public EnchantmentIcon(Holder<Enchantment> enchantment) {
         this.sprite = EnchantmentSprites.sprite(enchantment);
         if (this.sprite != null) {
             this.layers = List.of();
+            this.found = true;
             return;
         }
         List<ItemIconLayer> items = LabsConfig.icon_set == IconSet.ICON_SET_3
             ? ItemIconLayer.forEnchantment(enchantment.getRegisteredName()) : List.of();
         this.layers = items.isEmpty() ? ItemIconLayer.single(Items.ENCHANTED_BOOK) : items;
+        this.found = !items.isEmpty();
+    }
+
+    /** False when this is only the plain book, because nothing provides an icon. */
+    public boolean found() {
+        return this.found;
     }
 
     /** Whether anything provides an icon, so {@link #draw} would show more than a plain book. */

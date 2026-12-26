@@ -31,7 +31,12 @@ import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenuAfterfuse;
 import net.nosam08.enchantmaxxing.emm.ds.ArchetypesInsert;
+import net.nosam08.enchantmaxxing.emm.slots.MenuEntries;
+import net.nosam08.enchantmaxxing.emm.stars.StarChartMenu;
+import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeMenu;
 import net.nosam08.enchantmaxxing.info.EnchantmentViewer;
+import net.nosam08.enchantmaxxing.labs.LabsConfig;
+import net.nosam08.enchantmaxxing.labs.MenuStyle;
 import net.nosam08.enchantmaxxing.mixins.HandledScreenAccessor;
 import net.nosam08.enchantmaxxing.profiles.ProfileStore;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
@@ -80,6 +85,10 @@ public class EnchantifyClient implements ClientModInitializer {
         ScreenEvents.BEFORE_INIT.register((client, _screen, scaledWidth, scaledHeight) -> {
 			ScreenKeyboardEvents.afterKeyPress(_screen).register((screen, keyInput) -> {
                 if (screen instanceof net.minecraft.client.gui.screens.ChatScreen || screen instanceof net.minecraft.client.gui.screens.DeathScreen) {
+                    return;
+                }
+                // Letters typed into a profile name aren't hotkeys.
+                if (screen instanceof net.nosam08.enchantmaxxing.ui.BaseUIScreen<?> menu && menu.isTyping()) {
                     return;
                 }
                 if (MAXXING.matches(keyInput)) {
@@ -176,6 +185,16 @@ public class EnchantifyClient implements ClientModInitializer {
                 Enchantips.start_tooltips(item, default_profile);
                 return;
             }
+        }
+
+        if(LabsConfig.menu_style != MenuStyle.CLASSIC){
+            var entries = MenuEntries.of(item);
+            if(entries.isEmpty()){
+                return;
+            }
+
+            client.gui.setScreen(LabsConfig.menu_style == MenuStyle.DRG ? new UpgradeMenu(item, entries) : new StarChartMenu(item, entries));
+            return;
         }
 
         if(!CONFIG.do_afterfuse){

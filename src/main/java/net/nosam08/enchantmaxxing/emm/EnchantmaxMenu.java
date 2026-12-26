@@ -46,7 +46,7 @@ import net.nosam08.enchantmaxxing.profiles.Profiles;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
 
-public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
+public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> implements EnchantmentChooser {
 
     ItemStack item;
     ArrayList<BucketGroup> original = new ArrayList<>();
@@ -173,7 +173,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
 
     }
 
-    /** The enchantment whose button is under the mouse, or {@code null}. */
+    @Override
     public Holder<Enchantment> hovered_enchantment(){
         return enchant_index.values().stream().filter(slot -> slot.button.hovered()).findFirst()
             .map(slot -> slot.enchantment).orElse(null);
