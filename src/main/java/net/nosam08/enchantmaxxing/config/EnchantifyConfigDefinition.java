@@ -46,7 +46,7 @@ public class EnchantifyConfigDefinition implements WalksyLibConfig {
         final OptionGroup menu = OptionGroup.builder("Menu")
             .option(bool("Do Afterfuse in Menu",
                 () -> cfg.do_afterfuse, def.do_afterfuse, v -> cfg.do_afterfuse = v,
-                "Determines whether to perform the Afterfuse Enchantment Modification Menu enhancement."))
+                "Shows each enchantment once, stretched across every bucket it fits in, and keeps shared picks when you switch buckets."))
             .option(bool("Anvil Apply Sound",
                 () -> cfg.anvil_apply_sound, def.anvil_apply_sound, v -> cfg.anvil_apply_sound = v,
                 "Determines whether to use the Anvil sound when clicking apply to your item."))

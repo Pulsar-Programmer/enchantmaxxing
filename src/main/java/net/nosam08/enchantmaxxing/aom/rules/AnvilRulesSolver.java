@@ -3,6 +3,8 @@ package net.nosam08.enchantmaxxing.aom.rules;
 import java.util.Arrays;
 import java.util.TreeSet;
 
+import net.nosam08.enchantmaxxing.aom.actors.SolveQueue;
+
 /**
  * The cheapest combine order under a set of {@link AnvilRules}, skipping every step the anvil would
  * refuse. Prices steps exactly like {@link net.nosam08.enchantmaxxing.aom.graph.AnvilPlan}: both work
@@ -76,6 +78,7 @@ public final class AnvilRulesSolver {
 
         for (int h = 1; h < n; h++) {
             for (int s = 1; s <= full; s++) {
+                SolveQueue.check();
                 if (Integer.bitCount(s) <= h) continue; // h fuses deep takes at least h + 1 enchantments
                 long best = INF; // a taller book is only worth it when it's cheaper than every shorter one
                 for (int lower = 0; lower < h; lower++) best = Math.min(best, fuse[lower][s]);
@@ -126,6 +129,7 @@ public final class AnvilRulesSolver {
         for (int s = 0; s < full; s++) {
             long cheapest = INF; // among lower penalties
             for (int p = 0; p < item.length; p++) {
+                SolveQueue.check();
                 if (apply[p][s] >= cheapest) continue;
                 cheapest = apply[p][s];
                 int rest = full ^ s;

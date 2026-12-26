@@ -21,12 +21,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
 import net.nosam08.enchantmaxxing.aom.AnvilMenu;
+import net.nosam08.enchantmaxxing.builds.BuildBook;
+import net.nosam08.enchantmaxxing.builds.BuildTooltips;
 import net.nosam08.enchantmaxxing.checklist.ChecklistDetector;
 import net.nosam08.enchantmaxxing.commands.CfttCommand;
 import net.nosam08.enchantmaxxing.config.EnchantifyConfig;
 import net.nosam08.enchantmaxxing.config.FttControls;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
+import net.nosam08.enchantmaxxing.emm.EnchantmaxMenuAfterfuse;
 import net.nosam08.enchantmaxxing.emm.ds.ArchetypesInsert;
 import net.nosam08.enchantmaxxing.emm.stars.StarChartMenu;
 import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeMenu;
@@ -36,6 +39,7 @@ import net.nosam08.enchantmaxxing.mixins.HandledScreenAccessor;
 import net.nosam08.enchantmaxxing.profiles.ProfileStore;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
+import net.nosam08.enchantmaxxing.trims.TrimMaxxing;
 
 public class EnchantifyClient implements ClientModInitializer {
 
@@ -111,9 +115,9 @@ public class EnchantifyClient implements ClientModInitializer {
         ItemTooltipCallback.EVENT.register((stack, _context, _type, lines) -> {
             // Runs for every tooltip every frame; skip copying the stack into a key when there are no tasks.
             if(Enchantips.ACTIVE_TASKS.isEmpty()) return;
-            var profile = Enchantips.ACTIVE_TASKS.get(new ItemStackKey(stack));
-            if(profile != null){
-                Enchantips.generate_tooltips(lines, profile, stack);
+            var builds = BuildBook.builds(stack);
+            if(!builds.isEmpty()){
+                BuildTooltips.generate(lines, builds, stack);
             }
         });
 
@@ -136,6 +140,8 @@ public class EnchantifyClient implements ClientModInitializer {
         // Load this world's saved profiles once joined; flush them on disconnect.
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> ProfileStore.on_join(client));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ProfileStore.on_disconnect());
+
+        TrimMaxxing.register();
     }
 
     /** This is called when the Anvil Menu Key is pressed. */
@@ -150,7 +156,7 @@ public class EnchantifyClient implements ClientModInitializer {
             return;
         }
         var key = new ItemStackKey(item);
-        var profile = Enchantips.ACTIVE_TASKS.get(key);
+        var profile = BuildBook.first_build(key);
         if(profile == null){
             return;
         }
@@ -192,15 +198,15 @@ public class EnchantifyClient implements ClientModInitializer {
             client.gui.setScreen(switch(LabsConfig.menu_style){
                 case CLASSIC -> EnchantmaxMenu.direct(item, instructions);
                 case STAR_CHART -> new StarChartMenu(item, instructions);
-                case DIAMOND -> new UpgradeMenu(item, instructions);
+                case DRG -> new UpgradeMenu(item, instructions);
             });
         } else {
-            var instructions = EnchantmaxBuilder.build_afterfuse(item);
-            if(instructions.rows.isEmpty()){
+            var plan = EnchantmaxBuilder.build_afterfuse_plan(item);
+            if(plan.groups().isEmpty()){
                 return;
             }
-            
-            //build screen based on config option for autofuse
+
+            client.gui.setScreen(new EnchantmaxMenuAfterfuse(item, plan));
         }
 
         

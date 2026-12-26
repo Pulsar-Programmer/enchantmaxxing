@@ -2,10 +2,7 @@ package net.nosam08.enchantmaxxing.aom.actors;
 
 import java.util.ArrayList;
 import java.util.Optional;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 
 import net.minecraft.core.component.DataComponents;
@@ -68,13 +65,7 @@ public class AnvilOrdering {
 
     /** Background solver thread so a large profile never freezes the client; results land in
      * {@link #STORE} and the menu picks them up on its next tick. Single daemon thread. */
-    private static final ExecutorService SOLVER = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "ftt-aom-solver");
-        t.setDaemon(true);
-        return t;
-    });
-    /** Signatures currently being solved off-thread, so the same one is never queued twice. */
-    private static final Set<String> PENDING = ConcurrentHashMap.newKeySet();
+    private static final SolveQueue SOLVER = new SolveQueue();
 
     /** Returns the solved order if it is already cached, otherwise null (never computes). */
     public static OrderString cached(ItemStackKey item, EnchantmaxProfile enchantments){
@@ -85,7 +76,12 @@ public class AnvilOrdering {
 
     /** Whether a solve for this task is still running in the background. */
     public static boolean is_loading(ItemStackKey item, EnchantmaxProfile enchantments){
-        return PENDING.contains(signature(item, enchantments));
+        return SOLVER.contains(signature(item, enchantments));
+    }
+
+    /** Stops this task's background solve, if there is one. A later {@link #request} starts it over. */
+    public static void cancel(ItemStackKey item, EnchantmaxProfile enchantments){
+        SOLVER.cancel(signature(item, enchantments));
     }
 
     /**
@@ -98,20 +94,15 @@ public class AnvilOrdering {
         var result = STORE.get(key);
         if(result != null) return new OrderString(item.inner(), result.getA(), result.getB());
 
-        if(PENDING.add(key)){
+        if(!SOLVER.contains(key)){
             var pwp_item = item.inner().get(DataComponents.REPAIR_COST);
             int base_pwp = pwp_item != null ? pwp_item : 0;
             var e = enchantments.profile.stream()
                 .map(SimEnchantment::from_enchantment)
                 .collect(Collectors.toCollection(ArrayList::new));
             var rules = LabsConfig.anvil_rules ? AnvilRulesConfig.rules() : null;
-            SOLVER.execute(() -> {
-                try {
-                    STORE.put(key, rules != null ? solve(base_pwp, e, rules) : solve(new SimItem(base_pwp, "OBJ"), e));
-                } finally {
-                    PENDING.remove(key);
-                }
-            });
+            SOLVER.submit(key, () ->
+                STORE.put(key, rules != null ? solve(base_pwp, e, rules) : solve(new SimItem(base_pwp, "OBJ"), e)));
         }
         return null;
     }
@@ -145,6 +136,7 @@ public class AnvilOrdering {
         int[][] book = new int[n][full + 1], split = new int[n][full + 1];
         for(int h = 0; h < n; h++){
             for(int s = 1; s <= full; s++){
+                SolveQueue.check();
                 if((s & (s - 1)) == 0) continue; // a single enchantment: nothing to fuse, pwp 0
                 if(h == 0){ book[0][s] = INF; continue; }
                 book[h][s] = book[h - 1][s];
@@ -163,6 +155,7 @@ public class AnvilOrdering {
         for(int s = 1; s <= full; s++) part[0][s] = INF;
         for(int m = 1; m <= n; m++){
             for(int s = 1; s <= full; s++){
+                SolveQueue.check();
                 part[m][s] = INF;
                 int low = s & -s, rest = s ^ low;
                 for(int sub = rest; ; sub = (sub - 1) & rest){

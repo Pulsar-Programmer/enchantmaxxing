@@ -143,6 +143,16 @@ public class ScrollContainer<C extends UIComponent> extends ParentUIComponent {
         return this;
     }
 
+    /** Whether the child is longer than the viewport. */
+    public boolean canScroll() {
+        return this.maxScroll > 0;
+    }
+
+    /** Scrolls smoothly by this many pixels, towards the end when positive. */
+    public void scrollBy(double amount) {
+        this.scrollBy(amount, false);
+    }
+
     protected void scrollBy(double amount, boolean instant) {
         this.scrollOffset = clamp(this.scrollOffset + amount, 0, this.maxScroll);
         if (instant) this.currentScrollPosition = this.scrollOffset;

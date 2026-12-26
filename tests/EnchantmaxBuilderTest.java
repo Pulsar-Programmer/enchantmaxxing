@@ -5,7 +5,6 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.core.Holder;
@@ -38,6 +37,7 @@ class EnchantmaxBuilderTest {
         unbreaking = reg.add("unbreaking", 2, 3);
         mending = reg.add("mending", 4, 1, "infinity");
         infinity = reg.add("infinity", 8, 1, "mending");
+        reg.withEmptyTags();
     }
 
     @AfterEach
@@ -119,6 +119,7 @@ class EnchantmaxBuilderTest {
         // Same enchantment: only while it can still be levelled up.
         assertTrue(EnchantmaxBuilder.is_compatible(enchants(sharpness, 3), sharpness));
         assertFalse(EnchantmaxBuilder.is_compatible(enchants(sharpness, 5), sharpness));
+        assertFalse(EnchantmaxBuilder.is_compatible(enchants(sharpness, 10), sharpness));
 
         // Blocked by an exclusive enchantment already on the item.
         assertFalse(EnchantmaxBuilder.is_compatible(enchants(sharpness, 3), smite));
@@ -138,14 +139,10 @@ class EnchantmaxBuilderTest {
     }
 
     /**
-     * Known bug, found while writing these tests (issue #107). global_archetypes and
-     * build_from_start call prepare() for each enchantment as they reach it, and prepare() replaces
-     * the set. So when A lists B as exclusive but B does not list A (possible with datapacks or
-     * mods), the reverse entry B -> A written while handling A is wiped when B is handled, and the
-     * menu offers A on an item that already has B. Vanilla's exclusive sets are symmetric.
+     * When A lists B as exclusive but B does not list A (possible with datapacks or mods), the menu
+     * must still treat them as clashing both ways.
      */
     @Test
-    @Disabled("Known bug: prepare() wipes reverse exclusives for one-sided exclusive sets")
     void oneSidedExclusiveSetsAreMirrored() {
         var r = new Mc.Enchants();
         var a = r.add("riptide", 2, 3, "loyalty");

@@ -15,6 +15,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.nosam08.enchantmaxxing.builds.BuildBook;
 import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 import net.nosam08.enchantmaxxing.tooltips.*;
@@ -142,20 +143,20 @@ class EnchantipsTest {
     void startTooltipsRegistersATask() {
         var p = profile(new EnchantmentInstance(sharpness, 5));
         Enchantips.start_tooltips(sword(0), p);
-        assertSame(p, Enchantips.ACTIVE_TASKS.get(new ItemStackKey(sword(0))));
+        assertSame(p, BuildBook.first_build(new ItemStackKey(sword(0))));
     }
 
     @Test
     void shiftActiveTaskRemovesWhatWasAppliedAndRekeys() {
         var before = sword(0);
         var after = sword(5);
-        Enchantips.ACTIVE_TASKS.put(new ItemStackKey(before),
+        BuildBook.add_build(new ItemStackKey(before),
             profile(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(unbreaking, 3)));
 
         Enchantips.shift_active_task(before, new ArrayList<>(List.of(new EnchantmentInstance(sharpness, 5))), after);
 
-        assertNull(Enchantips.ACTIVE_TASKS.get(new ItemStackKey(before)));
-        var task = Enchantips.ACTIVE_TASKS.get(new ItemStackKey(after));
+        assertNull(BuildBook.first_build(new ItemStackKey(before)));
+        var task = BuildBook.first_build(new ItemStackKey(after));
         assertNotNull(task);
         assertEquals(List.of(new EnchantmentInstance(unbreaking, 3)), task.profile);
     }
@@ -164,17 +165,17 @@ class EnchantipsTest {
     void shiftActiveTaskKeepsGoalsThatWereOnlyPartlyMet() {
         var before = sword(0);
         var after = sword(4);
-        Enchantips.ACTIVE_TASKS.put(new ItemStackKey(before), profile(new EnchantmentInstance(sharpness, 5)));
+        BuildBook.add_build(new ItemStackKey(before), profile(new EnchantmentInstance(sharpness, 5)));
         Enchantips.shift_active_task(before, new ArrayList<>(List.of(new EnchantmentInstance(sharpness, 4))), after);
         assertEquals(List.of(new EnchantmentInstance(sharpness, 5)),
-            Enchantips.ACTIVE_TASKS.get(new ItemStackKey(after)).profile);
+            BuildBook.first_build(new ItemStackKey(after)).profile);
     }
 
     @Test
     void shiftActiveTaskDropsAFinishedTask() {
         var before = sword(0);
         var after = sword(5);
-        Enchantips.ACTIVE_TASKS.put(new ItemStackKey(before), profile(new EnchantmentInstance(sharpness, 5)));
+        BuildBook.add_build(new ItemStackKey(before), profile(new EnchantmentInstance(sharpness, 5)));
         Enchantips.shift_active_task(before, new ArrayList<>(List.of(new EnchantmentInstance(sharpness, 5))), after);
         assertTrue(Enchantips.ACTIVE_TASKS.isEmpty());
     }
@@ -187,7 +188,7 @@ class EnchantipsTest {
 
     @Test
     void grindstoneDropsTheTask() {
-        Enchantips.ACTIVE_TASKS.put(new ItemStackKey(sword(4)), profile(new EnchantmentInstance(mending, 1)));
+        BuildBook.add_build(new ItemStackKey(sword(4)), profile(new EnchantmentInstance(mending, 1)));
         Enchantips.grindstone_task(sword(4));
         assertTrue(Enchantips.ACTIVE_TASKS.isEmpty());
         Enchantips.grindstone_task(sword(4)); // no task: no error

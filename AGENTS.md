@@ -18,6 +18,7 @@
 - Show, don't explain. Use an icon, a color or a single word ("Villager", not "Not found yet: buy it from a villager").
 - Keep instructions out of the game: no hint lines, no "left-click to..." tooltips, no sentences describing a state. Explain how a feature works in the README instead; that is what it is for.
 - Reuse Minecraft's own words and translation keys where they exist.
+- "Decloud" means removing the nonsense text everywhere: hints, instructions, filler and sentences that explain what is already visible. It never means removing features. Keep every feature and what it can do unless the maintainer asks for it to go.
 - Put experimental features behind a flag in the config's Labs category (`labs/LabsConfig.java`), off by default.
 
 # README

@@ -19,7 +19,7 @@ public final class LabsConfig {
     /** Shows repair costs after maxing in the order graph. */
     public static boolean repair_guidance = false;
 
-    /** Marks a book's box partial by itself once the book is found (inventory, containers, villagers). */
+    /** Marks a box partial by itself once its book or trim item is found (inventory, containers, villagers). */
     public static boolean autocheck = false;
 
     /** Bright colors for the merge groups in the Anvil Ordering Menu, in place of the muted ones. */
@@ -32,7 +32,10 @@ public final class LabsConfig {
     public static GlintStyle glint = GlintStyle.DEFAULT;
 
     /** Draws each enchantment button in the Enchantmaxxing Menu as its sprite instead of its name. */
-    public static boolean icon_buttons = true;
+    public static boolean icon_buttons = false;
+
+    /** Lets items that are exactly alike each have a build of their own (#88). */
+    public static boolean separate_builds = false;
 
     /** Shows the Enchantment Viewer smaller, with pages in icons rather than words. */
     public static boolean condensed = false;
@@ -55,11 +58,14 @@ public final class LabsConfig {
                 .option(Options.ofEnum("Menu Style", () -> menu_style, MenuStyle.CLASSIC, v -> menu_style = v, MenuStyle.class)
                     .description("The menu X opens.")
                     .build())
-                .option(Options.ofBoolean("Icon Buttons", () -> icon_buttons, true, v -> icon_buttons = v)
-                    .description("Shows each enchantment as its sprite instead of its name. Hover a button to see the name. The Diamond menu always shows icons.")
+                .option(Options.ofBoolean("Icon Buttons", () -> icon_buttons, false, v -> icon_buttons = v)
+                    .description("Shows each enchantment as its sprite instead of its name. Hover a button to see the name. The DRG menu always shows icons.")
                     .build())
                 .option(Options.ofEnum("Glint", () -> glint, GlintStyle.DEFAULT, v -> glint = v, GlintStyle.class)
-                    .description("The look of selected enchantments in the Classic and Diamond menus.")
+                    .description("The look of selected enchantments in the Classic and DRG menus.")
+                    .build())
+                .option(Options.ofBoolean("Separate Builds", () -> separate_builds, false, v -> separate_builds = v)
+                    .description("A build for each identical item.")
                     .build())
                 .build())
             .group(OptionGroup.builder("Anvil Ordering")
@@ -76,10 +82,10 @@ public final class LabsConfig {
             .group(AnvilRulesConfig.group())
             .group(OptionGroup.builder("Checklist")
                 .option(Options.ofBoolean("Inline", () -> inline, false, v -> inline = v)
-                    .description("Checkboxes on the books in the Anvil Ordering Menu.")
+                    .description("Checkboxes on the tasks themselves.")
                     .build())
                 .option(Options.ofBoolean("Autocheck", () -> autocheck, false, v -> autocheck = v)
-                    .description("Marks books you already have.")
+                    .description("Marks what you already have.")
                     .build())
                 .build())
             .group(OptionGroup.builder("Enchantment Viewer")

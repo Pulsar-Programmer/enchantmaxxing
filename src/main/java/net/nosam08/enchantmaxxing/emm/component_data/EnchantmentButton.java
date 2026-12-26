@@ -16,6 +16,7 @@ import net.nosam08.enchantmaxxing.labs.GlintStyle;
 import net.nosam08.enchantmaxxing.labs.LabsConfig;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.config.EnchantifyConfig;
+import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
 import net.nosam08.enchantmaxxing.info.EnchantmentIcon;
 import net.nosam08.enchantmaxxing.ui.ButtonComponent;
 import net.nosam08.enchantmaxxing.ui.TooltipIcon;
@@ -54,10 +55,6 @@ public class EnchantmentButton extends ButtonComponent {
         .withLocation(Identifier.fromNamespaceAndPath("enchantify", "pipeline/enchant_glint"))
         .build());
 
-    private static final Identifier SPRITE = Identifier.withDefaultNamespace("widget/button");
-    private static final Identifier SPRITE_DISABLED = Identifier.withDefaultNamespace("widget/button_disabled");
-    private static final Identifier SPRITE_HIGHLIGHTED = Identifier.withDefaultNamespace("widget/button_highlighted");
-
     /** Space around the sprite inside an icon button: (20 - 16) / 2, so a level-less icon button is square. */
     private static final int ICON_PADDING = 2;
     /** Gap between the sprite and the level numeral in an icon button. */
@@ -74,6 +71,8 @@ public class EnchantmentButton extends ButtonComponent {
     /** The level the button shows right now: the item's level, or the one picked in the level row. */
     public int level;
 
+    /** Looked up once, since it reads the resource packs. */
+    private final boolean hasIcon;
     private float glintOffset = 0f;
     private final int flameSeed;
     private long selectedAt;
@@ -82,6 +81,7 @@ public class EnchantmentButton extends ButtonComponent {
         super(message, onPress);
         this.flameSeed = message.getString().hashCode();
         this.enchantment = enchantment;
+        this.hasIcon = LabsConfig.icon_buttons && EnchantmentIcon.exists(enchantment);
         this.level = level;
         this.b_index = b_index;
         this.bg_index = bg_index;
@@ -92,9 +92,14 @@ public class EnchantmentButton extends ButtonComponent {
         selectedAt = Util.getMillis();
     }
 
-    /** Whether the Icon Buttons setting is on, so the button shows the sprite and the name moves to the tooltip. */
-    private static boolean iconMode() {
-        return LabsConfig.icon_buttons;
+    /** Whether this button shows a sprite instead of its name, which then moves to the tooltip. */
+    private boolean iconMode() {
+        return LabsConfig.icon_buttons && this.hasIcon;
+    }
+
+    /** With Icon Buttons on, every enchantment that has an icon of its own. The rest keep their names, since a row of identical books says nothing. */
+    private static boolean showsIcon(Holder<Enchantment> enchantment) {
+        return LabsConfig.icon_buttons && EnchantmentIcon.exists(enchantment);
     }
 
     /** The numeral shown after the sprite in an icon button, or null at level 0. */
@@ -105,11 +110,20 @@ public class EnchantmentButton extends ButtonComponent {
 
     @Override
     protected int determineHorizontalContentSize() {
-        if (!iconMode()) return super.determineHorizontalContentSize();
-        Component levelText = this.levelText();
+        return iconMode() ? iconWidth(this.level) : super.determineHorizontalContentSize();
+    }
+
+    /** Width of an icon button showing {@code level}. */
+    private static int iconWidth(int level) {
         int width = ICON_PADDING + TooltipIcon.SIZE + ICON_PADDING;
-        if (levelText != null) width += ICON_LEVEL_GAP + Minecraft.getInstance().font.width(levelText);
+        if (level > 0) width += ICON_LEVEL_GAP + Minecraft.getInstance().font.width(Component.translatable("enchantment.level." + level));
         return width;
+    }
+
+    /** Width a button for this enchantment needs to show {@code level} on one line, as an icon or by name. */
+    public static int widthFor(Holder<Enchantment> enchantment, int level) {
+        return showsIcon(enchantment) ? iconWidth(level)
+            : Minecraft.getInstance().font.width(EnchantmaxMenu.enchantment_text(enchantment, level)) + 8;
     }
 
     @Override
@@ -177,8 +191,7 @@ public class EnchantmentButton extends ButtonComponent {
 
     /** Draws the vanilla button background with the enchantment's sprite, plus the level numeral if any. */
     private void drawIconButton(GuiGraphicsExtractor context) {
-        Identifier sprite = !this.active ? SPRITE_DISABLED : this.hovered ? SPRITE_HIGHLIGHTED : SPRITE;
-        context.blitSprite(GuiPipeline.TEXTURED, sprite, this.x, this.y, this.width, this.height);
+        this.drawBackground(context);
 
         Font font = Minecraft.getInstance().font;
         Component levelText = this.levelText();

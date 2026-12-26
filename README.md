@@ -82,9 +82,21 @@ Everything below this line is written by AI, not the maintainer. That is the poi
 
 # Enchantment Tooltips
 
-Hover an enchantment in the maxing menu to see what it does. The Tooltips page of the config picks what the tooltip shows (the name, a short description, the max level and the enchantment's icon) or turns tooltips off. Turn everything but the icon off to see just the picture. The Icon Buttons option in the Labs page (on by default) draws each enchantment as its icon instead of its name, and the name moves into the tooltip.
+Hover an enchantment in the maxing menu to see what it does. The Tooltips page of the config picks what the tooltip shows (the name, a short description, the max level and the enchantment's icon) or turns tooltips off. Turn everything but the icon off to see just the picture. The Icon Buttons option in the Labs page draws each enchantment as its icon instead of its name, and the name moves into the tooltip. Modded enchantments without an icon keep their names.
 
 Descriptions use the `enchantment.<namespace>.<path>.desc` lang keys, the same ones the Enchantment Descriptions mod uses, so modded enchantments that ship those keys get a description too. A resource pack can reword any of them.
+
+# Afterfuse
+
+Modded enchantments can conflict in long chains, and the X menu then repeats the same enchantment in column after column. Turn on **Do Afterfuse in Menu** in the config to fold those repeats together.
+
+- Everything inside one gray well is linked by conflicts. Whatever sits below the wells conflicts with nothing.
+- Each column is a set that works together, and a wide button belongs to every column it covers. Side by side means pick one; stacked means they go together.
+- When listing every combination would repeat enchantments, the ones that clash with all the same things share one row as small columns instead, above or below the ones they go with.
+- Some chains cannot be folded completely. An enchantment that still has to appear twice gets a purple outline, and its copies act as one button: open, pick or drop one and the rest follow.
+- Dimmed enchantments clash with something you picked. Click one to swap it in; its tooltip lists what you would lose.
+
+Scroll from anywhere on the screen. Swipe sideways, hold Shift, or drag the bar under a well to move a wide group.
 
 # Profiles
 
@@ -116,7 +128,7 @@ FTT runs the math so you do not have to. Press Y and it hands you the cheapest o
 
 Read the graph left to right. Your item and books start on the left, each number is a merge, and you do them in that order until you reach the finished item on the right. The upper item of each pair goes in the anvil's left slot, the lower one in the right. A red frame means Survival would call that merge Too Expensive.
 
-The solver thinks on its own thread, so even a monster build never stalls your game. You will see a quiet "Calculating..." while it works, then the answer drops in the moment it is ready. It remembers what it solved, so you only pay for the thinking once.
+The solver thinks on its own thread, so even a monster build never stalls your game. You will see a quiet "Calculating..." while it works, then the answer drops in the moment it is ready. Click the ✕ next to it to drop the task and stop the solve. It remembers what it solved, so you only pay for the thinking once.
 
 # Controls
 
@@ -128,6 +140,7 @@ Every FTT key lives on one page: open FTT's config and pick **Controls**. Click 
 | Open Anvil Ordering Menu | Y |
 | Open Order Graph | Unbound |
 | Open Enchantment Viewer | I |
+| Trim Maxxing | J |
 
 # Enchantment Viewer
 
@@ -176,12 +189,15 @@ Experiments live in the config's **Labs** category. They are off until you turn 
 
 ## Enchantmaxxing Menu
 
-- **Menu Style** picks the menu X opens. **Classic** is the list of buttons, **Diamond** is the [Diamond Menu](#diamond-menu) and **Star Chart** is the [Star Chart Menu](#star-chart-menu). All three share your Profiles, and opening an item you already configured starts from its current build.
-- **Glint** picks how selected enchantments look in the Classic and Diamond menus. **Default** is the usual glint, **Purple** is the sweeping glint Minecraft puts on enchanted items, and **Blue Fire** is animated blue flames.
+- **Menu Style** picks the menu X opens. **Classic** is the list of buttons, **DRG** is the [DRG Menu](#drg-menu) and **Star Chart** is the [Star Chart Menu](#star-chart-menu). All three share your Profiles, and opening an item you already configured starts from its current build.
+- **Icon Buttons** draws each enchantment in the X menu as its icon, with the name in the tooltip. An enchantment without an icon keeps its name.
+- **Glint** picks how selected enchantments look in the Classic and DRG menus. **Default** is the usual glint, **Purple** is the sweeping glint Minecraft puts on enchanted items, and **Blue Fire** is animated blue flames.
+- **Separate Builds** lets items that are exactly alike each have a build. With two blank diamond swords, press X for a Sharpness build, then again for a Smite build. Hovering either sword lists both, numbered 1/2 and 2/2, and the Y menu has a row for each. Enchant one sword and the build that wants that enchantment goes with it, while the other sword keeps the other build. If both want it the older build goes, and they trade places if a later enchantment shows that was wrong. Once every copy you have on you or in the open container has a build, X replaces the newest.
 
 ## Anvil Ordering
 
 - **Technical AOM Graph** turns the order graph into the full plan, for when you want to know how it works and not just what to merge. It adds the total levels, steps, rounds, biggest step and final work penalty, the 0, 1, 3, 7, 15, 31, 63 penalty ladder, each merge's level cost, and a table of every anvil use. Purple lines mark what goes in the right slot. Steps in the same round can be done in any order. Point at a step in the graph or the table and it lights up in both.
+- **Repair Guidance** adds a section under the order graph on keeping the item repaired once it is maxed: how much XP Mending needs for a full repair, how many anvil repairs are left, and a table of what each one costs with materials or a plain copy as the work penalty (WP) grows.
 - **Vivid** gives the merge groups in the Y menu bright colors: gold for the pairs to merge first, then aqua, pink and white working outward. Without it the same steps are muted sand, slate, mauve and gray.
 
 ## Anvil Rules
@@ -223,14 +239,34 @@ Turn on **Item Notes** in its own section under **Labs**. Hold an item in your m
 
 Pick the note's color with **Item Note Color** in the same section. Notes stay on your side only: nothing about the item changes, and other players never see them. They are saved per world and per server in `config/ftt/itemnotes/sp/<world>.json` and `config/ftt/itemnotes/mp/<server>.json`. A note follows its item through the anvil, the enchanting table and the grindstone, and wear doesn't affect it. Two items that are exactly alike (same enchantments, name and work penalty) share one note.
 
+# Trim Maxxing
+
+Final Tinted Touch is the ultimate equipment maxxing toolkit and planner, and gear is not finished until it looks the part. X and Y plan its enchantments; J plans its trims, the same way.
+
+Press J for your trim tasks. **New Task** makes one: pick a piece of gear, a trim and a material, then Done. The armor stand wears it with the rest of your armor; point at a trim or a material to see it before you pick it. Press J while pointing at a piece of gear, or with armor in your hand, to start with that piece.
+
+A task looks like one in the Anvil Ordering Menu: the gear and its template in one box, the material around it. Click the ☑ beside it for its checklist. With **Inline** on in Labs, the same setting the enchantment checklist uses, the checkboxes are above the items instead: click a box or its item. Left-click marks it ready and right-click marks it partial, with the same yellow bar the enchantment checklist has. What is ready turns gray, and so does the box around it once it has all it needs.
+
+FTT spots gear, templates and materials in your inventory and remembers the ones in containers you open. The checklist says where each one is, **Inventory** or **Chest**, and with **Autocheck** on in Labs they get the yellow bar by themselves. The green check stays yours to give, except that a task finishes on its own once you have the trimmed piece. If several tasks need the same thing, they are supplied from the top of the list.
+
+Point at a template to see where to find it and how likely it is. The circle next to a task opens its page, with everything else found there and what copying it takes. J over a template in your inventory opens the same page.
+
+The page shows the task on an armor stand too. Drag the stand to turn and tilt it or scroll to zoom. Click the ✕ to cancel a task.
+
+**Preview** opens an armor stand to dress up in your tasks. Click a piece to put it on or take it off. It wears one piece in each place and holds a tool in each hand, and it is remembered for next time.
+
+With the [Tool Trims](https://modrinth.com/mod/tool-trims-mod) mod installed, swords, tools, spears, bows, crossbows, tridents and maces can have tasks as well. Trims from data packs and other mods show up too. To say where one is found, add `assets/<namespace>/trims/trim_sources.json` to a resource pack, laid out like [the one FTT ships](src/main/resources/assets/enchantmaxxing/trims/trim_sources.json). Entries with the same id replace FTT's.
+
+Tasks are saved per world in `trims.json`, next to `profiles.json`.
+
 # Owo Lib
 
 Owo Lib is no longer needed from the release after `2.1.0+26.2`: FTT now draws its menus with its own
 built-in UI code, so newer rows show "—" in the Owo Lib column of the Dependency Guide.
 
-# Diamond Menu
+# DRG Menu
 
-Set **Menu Style** in Labs to **Diamond** and X opens an upgrade bench. Your item floats on the left with a readout of the build so far; the right side is rows of diamonds.
+Set **Menu Style** in Labs to **DRG** and X opens an upgrade bench, after the gear modifications in Deep Rock Galactic. Your item floats on the left with a readout of the build so far; the right side is rows of diamonds.
 
 - Every enchantment is one diamond. In a row, a gray line between two diamonds means they go together. No line means one or the other, so picking one drops its rival.
 - With **Toggle Max Level** on, a click switches a diamond on at its highest level, and another click switches it off.
