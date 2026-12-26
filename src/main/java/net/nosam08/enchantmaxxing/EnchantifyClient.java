@@ -29,6 +29,9 @@ import net.nosam08.enchantmaxxing.config.EnchantifyConfig;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
 import net.nosam08.enchantmaxxing.emm.ds.ArchetypesInsert;
+import net.nosam08.enchantmaxxing.menus.api.FttMenus;
+import net.nosam08.enchantmaxxing.menus.quick.MenuHubScreen;
+import net.nosam08.enchantmaxxing.menus.quick.QuickMenuScreen;
 import net.nosam08.enchantmaxxing.mixins.HandledScreenAccessor;
 import net.nosam08.enchantmaxxing.profiles.ProfileStore;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
@@ -67,6 +70,8 @@ public class EnchantifyClient implements ClientModInitializer {
     public static KeyMapping MAXXING;
     public static KeyMapping ORDERING;
     public static KeyMapping GRAPH;
+    /** Opens the menu hub: your own quick menus and the skin picker. */
+    public static KeyMapping MENUS;
 
     private static void registerKeyMappings() {
         MAXXING = KeyMappingHelper.registerKeyMapping(new KeyMapping(
@@ -89,6 +94,13 @@ public class EnchantifyClient implements ClientModInitializer {
             InputConstants.UNKNOWN.getValue(), // unbound by default — assign it in Controls
             KEY_CATEGORY
         ));
+
+        MENUS = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+            "key.enchantify.menus",
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_U,
+            KEY_CATEGORY
+        ));
     }
 
     public static ArchetypesInsert GLOBAL_ARCHETYPES;
@@ -97,6 +109,7 @@ public class EnchantifyClient implements ClientModInitializer {
     public void onInitializeClient() {
         registerKeyMappings();
         Tests.testing();
+        FttMenus.bootstrap();
 
         ScreenEvents.BEFORE_INIT.register((client, _screen, scaledWidth, scaledHeight) -> {
 			ScreenKeyboardEvents.afterKeyPress(_screen).register((screen, keyInput) -> {
@@ -108,6 +121,17 @@ public class EnchantifyClient implements ClientModInitializer {
                 }
                 if (GRAPH.matches(keyInput)) {
                     on_graph_open(client);
+                }
+                if (MENUS.matches(keyInput)) {
+                    if (screen instanceof MenuHubScreen || screen instanceof QuickMenuScreen) {
+                        // The same key closes the menus again.
+                        screen.onClose();
+                    } else if (screen instanceof AbstractContainerScreen<?>
+                            && !(screen.getFocused() instanceof net.minecraft.client.gui.components.EditBox)) {
+                        // From an inventory, so the menus act on the item under the mouse. Skipped
+                        // while typing in a text field (like the anvil's rename box).
+                        FttMenus.openHub();
+                    }
                 }
             });
         });
@@ -123,6 +147,9 @@ public class EnchantifyClient implements ClientModInitializer {
             }
             while (GRAPH.consumeClick()){
                 on_graph_open(client);
+            }
+            while (MENUS.consumeClick()){
+                FttMenus.openHub();
             }
         });
 

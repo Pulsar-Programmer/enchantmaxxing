@@ -121,6 +121,16 @@ Building gear in creative mode? Skip the anvil. Hold the item and type `/cftt me
 
 Names tab-complete, modded enchantments included, and `minecraft:` is optional. Like everything else in creative, `/cftt` does not stop you from stacking enchantments that normally clash. It only works while you are in creative mode, and since it runs on your side it works on any world or server where you are.
 
+# Your Own Menus and Skins
+
+Press U for the menu hub. Click the arrows at the bottom to change the skin of every FTT menu: Classic, Enchanted, Nether, The End or Parchment, or any skin a resource pack adds. The menus restyle as you click.
+
+The hub also lists your quick menus: your own little menus of buttons, written as JSON files in `config/ftt/menus`. A button can max the item you're holding, start one of your saved Profiles on it, open the anvil order, switch skins, open another menu, or run a chat command like `/home`. Give a menu `"pin_to": ["ftt:maxing_bar"]` and it gets its own button in the X menu. The first time you open the hub, FTT writes `my_first_menu.json` there for you to copy. Your skin choice is saved in `config/ftt/skin.json`.
+
+Resource packs can add skins (`assets/<namespace>/ftt_skins`), with their own button pictures, and menus (`assets/<namespace>/ftt_menus`). Other mods can add buttons to FTT's menus, new button actions and skins through the `ftt-menus` entrypoint.
+
+The whole guide, with every field and an example of each, is in [`docs/custom-menus.md`](docs/custom-menus.md).
+
 # Owo Lib
 
 Owo Lib is no longer needed from the release after `2.1.0+26.2`: FTT now draws its menus with its own

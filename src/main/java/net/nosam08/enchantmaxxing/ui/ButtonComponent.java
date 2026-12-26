@@ -9,25 +9,22 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
+import net.nosam08.enchantmaxxing.menus.skin.MenuSkins;
+import net.nosam08.enchantmaxxing.menus.skin.SkinPainter;
 
 /**
- * A vanilla-looking button, drawn with the game's own button sprites.
+ * A button drawn in the player's menu skin: vanilla's own button sprites with the classic skin, a
+ * resource pack's sprites, or flat colors, whatever the skin says.
  *
  * <p>When the message is wider than the button can be (its {@link #maxWidth(int)}, or a fixed or
  * fill width), the text wraps onto more lines, breaking at spaces, and the button grows taller to
  * fit them instead of letting the text spill over its edges.
  */
 public class ButtonComponent extends UIComponent {
-
-    private static final Identifier SPRITE = Identifier.withDefaultNamespace("widget/button");
-    private static final Identifier SPRITE_DISABLED = Identifier.withDefaultNamespace("widget/button_disabled");
-    private static final Identifier SPRITE_HIGHLIGHTED = Identifier.withDefaultNamespace("widget/button_highlighted");
 
     /** Widest a content-sized button grows before its text wraps, the width of vanilla's wide buttons. */
     public static final int DEFAULT_MAX_WIDTH = 200;
@@ -123,15 +120,14 @@ public class ButtonComponent extends UIComponent {
 
     @Override
     public void draw(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks, float delta) {
-        Identifier sprite = !this.active ? SPRITE_DISABLED : this.hovered ? SPRITE_HIGHLIGHTED : SPRITE;
-        context.blitSprite(GuiPipeline.TEXTURED, sprite, this.x, this.y, this.width, this.height);
+        int color = SkinPainter.button(context, this.x, this.y, this.width, this.height, this.active, this.hovered);
 
         Font font = Minecraft.getInstance().font;
-        int color = this.active ? 0xFFFFFFFF : 0xFFA0A0A0;
+        boolean shadow = MenuSkins.current().button().textShadow();
         int textY = this.y + (this.height - this.lines.size() * font.lineHeight) / 2 + 1;
         for (FormattedCharSequence line : this.lines) {
             int textX = this.x + (this.width - font.width(line)) / 2;
-            context.text(font, line, textX, textY, color, true);
+            context.text(font, line, textX, textY, color, shadow);
             textY += font.lineHeight;
         }
     }

@@ -1,5 +1,9 @@
 package net.nosam08.enchantmaxxing.aom;
 
+import net.nosam08.enchantmaxxing.menus.api.MenuActionContext;
+import net.nosam08.enchantmaxxing.menus.api.MenuSlot;
+import net.nosam08.enchantmaxxing.menus.quick.MenuGrid;
+import net.nosam08.enchantmaxxing.menus.quick.MenuSlots;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -114,6 +118,13 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
             .verticalAlignment(VerticalAlignment.CENTER)
             .horizontalAlignment(HorizontalAlignment.CENTER) //OR LEFT
             .margins(Insets.vertical(5));
+
+        // Buttons other mods add here, and menu files that pin themselves to "ftt:anvil_order".
+        var extras = MenuSlots.buttons(MenuSlot.ANVIL_ORDER, new MenuActionContext(minecraft,
+            minecraft.player == null ? ItemStack.EMPTY : minecraft.player.getMainHandItem(), this));
+        if (!extras.isEmpty()) {
+            rootComponent.child(MenuGrid.row(extras).margins(Insets.top(5)));
+        }
 
         rootComponent.child(
             padder

@@ -1,5 +1,8 @@
 package net.nosam08.enchantmaxxing.emm;
 
+import net.nosam08.enchantmaxxing.menus.api.MenuActionContext;
+import net.nosam08.enchantmaxxing.menus.api.MenuSlot;
+import net.nosam08.enchantmaxxing.menus.quick.MenuSlots;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -193,6 +196,9 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
             .child(item)
             // .child(button_box(20))
             .child(apply)
+            // Buttons other mods add here, and menu files that pin themselves to "ftt:maxing_bar".
+            .children(MenuSlots.buttons(MenuSlot.MAXING_BAR, new MenuActionContext(minecraft, this.item, this)).stream()
+                .map(button -> button.margins(Insets.left(3))).toList())
             .padding(Insets.of(5))
             .surface(Surface.DARK_PANEL)
             .verticalAlignment(VerticalAlignment.BOTTOM)

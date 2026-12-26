@@ -1,0 +1,25 @@
+{
+  "name": "Enchanted",
+  "backdrop": { "top": "#C0120A24", "bottom": "#D8080414" },
+  "panel": { "fill": "#FF231436", "light": "#FF4B2E73", "shade": "#FF120A1D", "rim": "#FF0A0512" },
+  "light_panel": { "fill": "#FFD9CCF0", "light": "#FFFFFFFF", "shade": "#FF7A64A3", "rim": "#FF1A0E2E" },
+  "inset": { "fill": "#FF3A2A55", "shadow": "#FF140C22", "light": "#FF8C6CC4" },
+  "text": "#F2E9FF",
+  "button": {
+    "style": "flat",
+    "fill": "#FF3B2160",
+    "hovered_fill": "#FF5A34A0",
+    "disabled_fill": "#FF241A33",
+    "border": "#FF7D52D8",
+    "hovered_border": "#FF5FF0E8",
+    "text": "#FFF2E9FF",
+    "hovered_text": "#FF9FFFF8",
+    "disabled_text": "#FF7C6E91"
+  },
+  "scrollbar": { "style": "flat", "track": "#60140C22", "handle": "#FF7D52D8" },
+  "recolor": {
+    "#40FF40": "#5FF0E8",
+    "#FFA500": "#C89BFF",
+    "#FFFF55": "#FFE38A"
+  }
+}

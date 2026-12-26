@@ -5,8 +5,8 @@ import java.util.List;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.resources.Identifier;
+
+import net.nosam08.enchantmaxxing.menus.skin.SkinPainter;
 
 /**
  * Shows one child through a viewport that scrolls along one axis, with smooth scrolling and an
@@ -22,14 +22,12 @@ public class ScrollContainer<C extends UIComponent> extends ParentUIComponent {
         void draw(GuiGraphicsExtractor context, int trackX, int trackY, int trackWidth, int trackHeight,
                   int handleX, int handleY, int handleWidth, int handleHeight, boolean active);
 
-        /** Vanilla's scrollbar sprites, the ones used by its option and world lists. */
+        /**
+         * The menu skin's scrollbar: vanilla's sprites (the ones its option and world lists use) with
+         * the classic skin, or whatever sprites or flat colors the player's skin picks.
+         */
         static Scrollbar vanilla() {
-            Identifier background = Identifier.withDefaultNamespace("widget/scroller_background");
-            Identifier handle = Identifier.withDefaultNamespace("widget/scroller");
-            return (context, tx, ty, tw, th, hx, hy, hw, hh, active) -> {
-                context.blitSprite(GuiPipeline.TEXTURED, background, tx, ty, tw, th);
-                context.blitSprite(GuiPipeline.TEXTURED, handle, hx, hy, hw, hh);
-            };
+            return (context, tx, ty, tw, th, hx, hy, hw, hh, active) -> SkinPainter.scrollbar(context, tx, ty, tw, th, hx, hy, hw, hh);
         }
 
         /** A plain filled handle with no track. */

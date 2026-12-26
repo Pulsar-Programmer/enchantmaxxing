@@ -1,6 +1,7 @@
 package net.nosam08.enchantmaxxing.ui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.nosam08.enchantmaxxing.menus.skin.MenuSkins;
 
 /** A solid colored rectangle. */
 public class BoxComponent extends UIComponent {
@@ -19,7 +20,7 @@ public class BoxComponent extends UIComponent {
     @Override
     public void draw(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks, float delta) {
         if (this.width > 0 && this.height > 0) {
-            context.fill(this.x, this.y, this.x + this.width, this.y + this.height, this.color.argb());
+            context.fill(this.x, this.y, this.x + this.width, this.y + this.height, MenuSkins.current().recolor(this.color.argb()));
         }
     }
 }

@@ -12,6 +12,7 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.nosam08.enchantmaxxing.menus.skin.MenuSkins;
 
 /**
  * A screen whose contents are a tree of {@link UIComponent}s, built once by {@link #build} and laid
@@ -43,6 +44,8 @@ public abstract class BaseUIScreen<R extends ParentUIComponent> extends Screen {
     protected void init() {
         super.init();
         if (this.uiRoot == null) {
+            // Pick up skins from resource packs enabled since the last menu opened.
+            MenuSkins.refreshIfStale();
             this.uiRoot = this.createRoot();
             this.build(this.uiRoot);
         }
