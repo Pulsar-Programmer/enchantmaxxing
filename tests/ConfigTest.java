@@ -25,7 +25,8 @@ class ConfigTest {
     @Test
     void defaults() {
         var c = new EnchantifyConfig();
-        assertTrue(c.defaultX);
+        assertFalse(c.defaultX);
+        assertTrue(c.toggle_max_level);
         assertFalse(c.is_static);
         assertFalse(c.force_combinable);
         assertFalse(c.do_afterfuse);
