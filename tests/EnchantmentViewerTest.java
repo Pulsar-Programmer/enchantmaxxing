@@ -34,6 +34,7 @@ class EnchantmentViewerTest {
         assertEquals("enchantify:enchantment_set_1/minecraft/sharpness", sprite("minecraft:sharpness", IconSet.ICON_SET_1, 1));
         assertEquals("enchantify:enchantment_set_2/minecraft/sharpness", sprite("minecraft:sharpness", IconSet.ICON_SET_2, 1));
         assertEquals("enchantify:enchantment_set_3/minecraft/sharpness", sprite("minecraft:sharpness", IconSet.ICON_SET_3, 1));
+        assertEquals("enchantify:enchantment_set_4/minecraft/sharpness", sprite("minecraft:sharpness", IconSet.ICON_SET_4, 1));
     }
 
     @Test
@@ -41,6 +42,7 @@ class EnchantmentViewerTest {
         var one = icons("enchantment_set_1");
         assertEquals(43, one.size());
         assertEquals(one, icons("enchantment_set_2"));
+        assertEquals(one, icons("enchantment_set_4"));
         Mc.boot();
         for (String file : one) {
             String id = file.replace('/', ':').replace(".png", "");

@@ -135,7 +135,11 @@ The Viewer draws at three quarters of your GUI Scale so more fits on screen, and
 
 ## Your own icons
 
+<<<<<<< HEAD
 Pick one of three icon sets with **Enchantment Icons** in Labs. A resource pack or a mod can add or replace any icon, whichever set is on, with a 16x16 PNG at:
+=======
+FTT ships three icon sets; pick one with **Enchantment Icons** in Labs. A resource pack or a mod can add or replace any icon, whichever set is on, with a 16x16 PNG at:
+>>>>>>> t3/create-icon-set-four
 
 ```
 assets/enchantify/textures/gui/sprites/enchantment/<namespace>/<path>.png
@@ -185,7 +189,7 @@ Experiments live in the config's **Labs** category. They are off until you turn 
 ## Enchantment Viewer
 
 - **Condensed** draws the Viewer at half your GUI Scale and boils each page down to pictures. The anvil and green number are the levels a max-level book adds, before work penalties. An enchanting table, emerald or chest means the table, villagers or loot can give it. The barrier marks what it cannot be combined with.
-- **Enchantment Icons** sets the style in the Enchantment Viewer. **Icon Set 1** shows detailed scenes, **Icon Set 2** uses bold status effect symbols, and **Icon Set 3** adds pixel effects to Minecraft items from your active resource pack. Flame wraps fire around an arrow, and Multishot shows three arrows.
+- **Enchantment Icons** sets the style in the Enchantment Viewer. **Icon Set 1** shows detailed scenes, **Icon Set 2** uses bold status effect symbols, **Icon Set 3** adds pixel effects to Minecraft items from your active resource pack (Flame wraps fire around an arrow, and Multishot shows three arrows), and **Icon Set 4** is vanilla items reworked for each enchantment.
 
 # The /cftt Command
 
