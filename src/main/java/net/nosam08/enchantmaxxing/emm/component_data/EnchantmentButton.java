@@ -54,10 +54,6 @@ public class EnchantmentButton extends ButtonComponent {
         .withLocation(Identifier.fromNamespaceAndPath("enchantify", "pipeline/enchant_glint"))
         .build());
 
-    private static final Identifier SPRITE = Identifier.withDefaultNamespace("widget/button");
-    private static final Identifier SPRITE_DISABLED = Identifier.withDefaultNamespace("widget/button_disabled");
-    private static final Identifier SPRITE_HIGHLIGHTED = Identifier.withDefaultNamespace("widget/button_highlighted");
-
     /** Space around the sprite inside an icon button: (20 - 16) / 2, so a level-less icon button is square. */
     private static final int ICON_PADDING = 2;
     /** Gap between the sprite and the level numeral in an icon button. */
@@ -180,8 +176,7 @@ public class EnchantmentButton extends ButtonComponent {
 
     /** Draws the vanilla button background with the enchantment's sprite, plus the level numeral if any. */
     private void drawIconButton(GuiGraphicsExtractor context) {
-        Identifier sprite = !this.active ? SPRITE_DISABLED : this.hovered ? SPRITE_HIGHLIGHTED : SPRITE;
-        context.blitSprite(GuiPipeline.TEXTURED, sprite, this.x, this.y, this.width, this.height);
+        this.drawBackground(context);
 
         Font font = Minecraft.getInstance().font;
         Component levelText = this.levelText();

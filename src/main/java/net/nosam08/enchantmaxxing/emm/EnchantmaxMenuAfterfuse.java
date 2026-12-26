@@ -1,9 +1,12 @@
 package net.nosam08.enchantmaxxing.emm;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 import net.minecraft.client.Minecraft;
@@ -11,10 +14,12 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.Tuple;
+import net.nosam08.enchantmaxxing.config.CurseOrderOptions;
 import net.nosam08.enchantmaxxing.emm.afterfuse.AfterfuseCell;
 import net.nosam08.enchantmaxxing.emm.afterfuse.AfterfuseGroup;
 import net.nosam08.enchantmaxxing.emm.afterfuse.AfterfuseSelection;
@@ -147,7 +152,8 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
             int base = base_level(reg, levels, cell.item());
             int need = 0;
             int row = 0;
-            for (int lvl = base; lvl <= holder.value().getMaxLevel(); lvl++) {
+            ///The level on the item can be above the usual max, and its button still has to fit.
+            for (int lvl = base; lvl <= Math.max(base, holder.value().getMaxLevel()); lvl++) {
                 need = Math.max(need, LabsConfig.icon_buttons
                     ? EnchantmentButton.iconWidth(lvl)
                     : font.width(enchantment_text(holder, lvl)) + 8);
@@ -197,7 +203,7 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
             built.put(cell, cell_component(cell, bg_index, width, reg, levels));
         }
 
-        for (int r = 0; r < group.rowCount(); r++) {
+        for (int r : row_order(group, reg)) {
             List<AfterfuseCell<Enchantment>> in_row = new ArrayList<>();
             for (var cell : group.cells()) if (cell.row() == r) in_row.add(cell);
             in_row.sort((a, b) -> Integer.compare(a.start(), b.start()));
@@ -239,6 +245,21 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
             .surface(Surface.PANEL_INSET_GRAY)
             .padding(Insets.of(4))
             .margins(Insets.of(0, 6, 2, 2));
+    }
+
+    /** Top to bottom, with rows holding a curse at the end Curse Order asks for. */
+    private static List<Integer> row_order(AfterfuseGroup<Enchantment> group, Registry<Enchantment> reg) {
+        List<Integer> rows = new ArrayList<>();
+        for (int r = 0; r < group.rowCount(); r++) rows.add(r);
+        var order = EnchantifyClient.CONFIG.curse_order;
+        if (order != CurseOrderOptions.TOP && order != CurseOrderOptions.BOTTOM) return rows;
+
+        Set<Integer> cursed = new HashSet<>();
+        for (var cell : group.cells()) {
+            if (reg.wrapAsHolder(cell.item()).is(EnchantmentTags.CURSE)) cursed.add(cell.row());
+        }
+        rows.sort(Comparator.comparing(r -> cursed.contains(r) == (order == CurseOrderOptions.BOTTOM)));
+        return rows;
     }
 
     private static UIComponent grid_line() {
@@ -319,6 +340,7 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
 
     @Override
     public void on_enchant_click(ButtonComponent b, UIComponent horizontal) {
+        if (((ParentUIComponent) horizontal).children().isEmpty()) return; // Already above the max level.
         close_levels();
         super.on_enchant_click(b, horizontal);
         if (EnchantifyClient.CONFIG.toggle_max_level) return;

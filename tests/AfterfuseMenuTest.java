@@ -13,15 +13,22 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
+import net.nosam08.enchantmaxxing.config.CurseOrderOptions;
+import net.nosam08.enchantmaxxing.config.EnchantifyConfig;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
+import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenuAfterfuse;
 import net.nosam08.enchantmaxxing.emm.afterfuse.Afterfuse;
 import net.nosam08.enchantmaxxing.emm.component_data.*;
+import net.nosam08.enchantmaxxing.emm.ds.*;
+import net.nosam08.enchantmaxxing.labs.LabsConfig;
 import net.nosam08.enchantmaxxing.ui.*;
 
 /** The Afterfuse menu itself, built on the chain d-a-b-c-e, which no column order can draw without a split. */
@@ -30,12 +37,13 @@ class AfterfuseMenuTest {
     private static Object realMinecraft;
     private static Mc.Enchants enchants;
 
-    private boolean toggleBefore;
+    private EnchantifyConfig configBefore;
+    private boolean iconsBefore;
     private Menu menu;
 
     private static class Menu extends EnchantmaxMenuAfterfuse {
-        Menu(EnchantmaxBuilder.AfterfusePlan plan, int width, int height) {
-            super(new ItemStack(Items.DIAMOND_SWORD), plan);
+        Menu(ItemStack item, EnchantmaxBuilder.AfterfusePlan plan, int width, int height) {
+            super(item, plan);
             this.width = width;
             this.height = height;
             this.init();
@@ -114,17 +122,31 @@ class AfterfuseMenuTest {
 
     @BeforeEach
     void levelMode() {
-        toggleBefore = EnchantifyClient.CONFIG.toggle_max_level;
+        configBefore = EnchantifyClient.CONFIG;
+        iconsBefore = LabsConfig.icon_buttons;
+        EnchantifyClient.CONFIG = new EnchantifyConfig();
         EnchantifyClient.CONFIG.toggle_max_level = false;
         menu = open(800, 400);
     }
 
     @AfterEach
     void restoreConfig() {
-        EnchantifyClient.CONFIG.toggle_max_level = toggleBefore;
+        EnchantifyClient.CONFIG = configBefore;
+        LabsConfig.icon_buttons = iconsBefore;
     }
 
     private static Menu open(int width, int height) {
+        return open(new ItemStack(Items.DIAMOND_SWORD), width, height);
+    }
+
+    /** The menu for a sword that already has one enchantment. */
+    private static Menu open(String name, int level) {
+        var sword = new ItemStack(Items.DIAMOND_SWORD);
+        sword.enchant(enchants.ref(name), level);
+        return open(sword, 800, 400);
+    }
+
+    private static Menu open(ItemStack item, int width, int height) {
         List<Enchantment> items = enchants.registry.stream().toList();
         Set<String> clashes = Set.of("da", "ab", "bc", "ce");
         java.util.function.BiPredicate<Enchantment, Enchantment> incompatible = (x, y) -> {
@@ -132,7 +154,7 @@ class AfterfuseMenuTest {
             return clashes.contains(xy) || clashes.contains(new StringBuilder(xy).reverse().toString());
         };
         var groups = Afterfuse.plan(items, incompatible, java.util.Comparator.comparingInt(enchants.registry::getId));
-        return new Menu(new EnchantmaxBuilder.AfterfusePlan(groups, incompatible), width, height);
+        return new Menu(item, new EnchantmaxBuilder.AfterfusePlan(groups, incompatible), width, height);
     }
 
     private String split() {
@@ -211,5 +233,90 @@ class AfterfuseMenuTest {
         var offset = ScrollContainer.class.getDeclaredField("scrollOffset");
         offset.setAccessible(true);
         assertTrue(offset.getDouble(group) > 0);
+    }
+
+    @Test
+    void maxOnClickGoesBackToTheLevelTheItemHas() {
+        EnchantifyClient.CONFIG.toggle_max_level = true;
+        String name = split();
+        menu = open(name, 2);
+        var copies = menu.buttons(name);
+        copies.get(1).onPress();
+        for (var copy : copies) assertTrue(copy.enchanted && copy.level == 3);
+        copies.get(0).onPress();
+        for (var copy : copies) assertTrue(!copy.enchanted && copy.level == 2);
+    }
+
+    @Test
+    void anEnchantmentAboveItsMaxFitsAndIgnoresClicks() {
+        for (boolean icons : new boolean[] { true, false }) {
+            LabsConfig.icon_buttons = icons;
+            for (boolean toggle : new boolean[] { true, false }) {
+                EnchantifyClient.CONFIG.toggle_max_level = toggle;
+                menu = open("a", 10);
+                for (var button : menu.buttons("a")) button.onPress();
+                menu.relayout();
+                for (var button : menu.buttons("a")) {
+                    assertTrue(button.width() >= EnchantmentButton.iconWidth(10));
+                    assertEquals(20, button.height(), "the name must stay on one line");
+                    assertFalse(button.enchanted);
+                }
+            }
+        }
+    }
+
+    @Test
+    void theTooltipNamesWhatAPickReplaces() {
+        LabsConfig.icon_buttons = false;
+        EnchantifyClient.CONFIG.tooltip_description = false;
+        EnchantifyClient.CONFIG.toggle_max_level = true;
+        menu = open(800, 400);
+        var b = menu.buttons("b").get(0);
+        assertNull(b.tooltip());
+        menu.buttons("a").get(0).onPress();
+        assertEquals(1, b.tooltip().size());
+        EnchantifyClient.CONFIG.enchant_tooltips = false;
+        assertNull(b.tooltip());
+    }
+
+    @Test
+    void curseOrderMovesCursesInsideAGroup() throws ReflectiveOperationException {
+        var bindTags = Holder.Reference.class.getDeclaredMethod("bindTags", java.util.Collection.class);
+        bindTags.setAccessible(true);
+        for (String curse : List.of("a", "b", "c", "d", "e")) {
+            var holder = enchants.ref(curse);
+            bindTags.invoke(holder, List.of(EnchantmentTags.CURSE));
+            try {
+                EnchantifyClient.CONFIG.curse_order = CurseOrderOptions.TOP;
+                menu = open(800, 400);
+                int top = menu.all(AfterfuseButton.class).stream().mapToInt(UIComponent::y).min().orElseThrow();
+                assertTrue(menu.buttons(curse).stream().anyMatch(b -> b.y() == top), curse);
+                EnchantifyClient.CONFIG.curse_order = CurseOrderOptions.BOTTOM;
+                menu = open(800, 400);
+                int bottom = menu.all(AfterfuseButton.class).stream().mapToInt(UIComponent::y).max().orElseThrow();
+                assertTrue(menu.buttons(curse).stream().anyMatch(b -> b.y() == bottom), curse);
+            } finally {
+                bindTags.invoke(holder, List.of());
+            }
+        }
+    }
+
+    /** The normal menu: leaving a bucket with two picks used to throw ConcurrentModificationException. */
+    @Test
+    void normalMenuDropsEveryPickOfTheOldBucket() {
+        EnchantifyClient.CONFIG.toggle_max_level = true;
+        var group = new BucketGroup();
+        group.inner.add(new Bucket(new ArrayList<>(List.of(enchants.ref("a").value(), enchants.ref("c").value()))));
+        group.inner.add(new Bucket(new ArrayList<>(List.of(enchants.ref("b").value()))));
+        var normal = new EnchantmaxMenu(new ItemStack(Items.DIAMOND_SWORD), new ArrayList<>(List.of(group))) {
+            @Override
+            public void animate_button(EnchantmentButton button) {
+                button.select();
+            }
+        };
+        List<EnchantmentButton> buttons = new ArrayList<>();
+        for (var row : normal.buttons()) Menu.collect(row, EnchantmentButton.class, buttons);
+        for (var button : buttons) button.onPress();
+        assertEquals(List.of(false, false, true), buttons.stream().map(b -> b.enchanted).toList());
     }
 }

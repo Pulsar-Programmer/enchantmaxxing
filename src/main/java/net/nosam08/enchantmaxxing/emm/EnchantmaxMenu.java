@@ -412,7 +412,8 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         } else {
             present.setA(selected_level_button.b_index);
             ///Free all the buttons!!
-            for (var btn_pair : present.getB().entrySet()) {
+            ///Over a copy: each reset takes its enchantment out of the map.
+            for (var btn_pair : new ArrayList<>(present.getB().entrySet())) {
                 EnchantmentButton btn = btn_pair.getValue().getB();
                 ///Press the first level button to reset!
                 var temp_select_btn = selected_level_button;

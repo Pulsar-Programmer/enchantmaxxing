@@ -185,7 +185,7 @@ public class EnchantmaxBuilder {
             var id_ench_x = ench_x.getRegisteredName();
             if(id_ench_x.equals(enchantment.getRegisteredName())){
                 ///Add the leveling feature. You can't change your enchantments but you sure can level one of them up.
-                if(enchants.getLevel(ench_x) != ench_x_val.getMaxLevel()){
+                if(enchants.getLevel(ench_x) < ench_x_val.getMaxLevel()){
                     return true;
                 }
                 return false;

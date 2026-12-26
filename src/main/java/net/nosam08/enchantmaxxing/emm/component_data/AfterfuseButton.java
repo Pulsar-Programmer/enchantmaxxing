@@ -11,6 +11,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.ui.ButtonComponent;
 
 /**
@@ -44,8 +45,8 @@ public class AfterfuseButton extends EnchantmentButton {
     @Nullable
     public List<Component> tooltip() {
         List<Component> lines = super.tooltip();
-        if (lines == null || this.replaces.isEmpty()) return lines;
-        List<Component> out = new ArrayList<>(lines);
+        if (this.replaces.isEmpty() || !EnchantifyClient.CONFIG.enchant_tooltips) return lines;
+        List<Component> out = lines == null ? new ArrayList<>() : new ArrayList<>(lines);
         for (Component pick : this.replaces) {
             out.add(Component.literal("✕ ").append(pick.getString()).withStyle(ChatFormatting.RED));
         }

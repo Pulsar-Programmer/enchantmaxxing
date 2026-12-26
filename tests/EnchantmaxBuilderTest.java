@@ -118,6 +118,7 @@ class EnchantmaxBuilderTest {
         // Same enchantment: only while it can still be levelled up.
         assertTrue(EnchantmaxBuilder.is_compatible(enchants(sharpness, 3), sharpness));
         assertFalse(EnchantmaxBuilder.is_compatible(enchants(sharpness, 5), sharpness));
+        assertFalse(EnchantmaxBuilder.is_compatible(enchants(sharpness, 10), sharpness));
 
         // Blocked by an exclusive enchantment already on the item.
         assertFalse(EnchantmaxBuilder.is_compatible(enchants(sharpness, 3), smite));
