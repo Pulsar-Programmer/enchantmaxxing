@@ -142,11 +142,7 @@ The Viewer draws at three quarters of your GUI Scale so more fits on screen, and
 
 ## Your own icons
 
-<<<<<<< HEAD
-Pick one of three icon sets with **Enchantment Icons** in Labs. A resource pack or a mod can add or replace any icon, whichever set is on, with a 16x16 PNG at:
-=======
-FTT ships three icon sets; pick one with **Enchantment Icons** in Labs. A resource pack or a mod can add or replace any icon, whichever set is on, with a 16x16 PNG at:
->>>>>>> t3/create-icon-set-four
+Pick one of four icon sets with **Enchantment Icons** in Labs. A resource pack or a mod can add or replace any icon, whichever set is on, with a 16x16 PNG at:
 
 ```
 assets/enchantify/textures/gui/sprites/enchantment/<namespace>/<path>.png
