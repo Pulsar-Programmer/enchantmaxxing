@@ -2,7 +2,7 @@
 sudo apt-get update -q >/dev/null; sudo apt-get install -y -q xvfb mesa-utils mesa-vulkan-drivers libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 >/dev/null
 chmod +x gradlew
 # Recipe viewers for 26.4 from Modrinth, if any exist. VIEWERS lists which to install.
-VIEWERS="${VIEWERS:-emi}"
+VIEWERS="${VIEWERS:-jei}"
 mkdir -p build/run/clientGameTest/mods
 for v in emi jei roughly-enough-items architectury-api cloth-config; do
   url=$(curl -s "https://api.modrinth.com/v2/project/$v/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%2226.4%22%5D" | jq -r '.[0] | "\(.version_number) \(.files[0].url)"' 2>/dev/null)

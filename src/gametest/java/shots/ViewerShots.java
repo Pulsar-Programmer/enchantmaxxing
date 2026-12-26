@@ -158,6 +158,20 @@ public class ViewerShots implements FabricClientGameTest {
             if (viewer != null) {
                 openInventory(c);
                 c.waitTicks(200); // let the viewer build its list
+                if (viewer.equals("jei")) {
+                    var filtered = c.computeOnClient(mc -> {
+                        try {
+                            var f = net.nosam08.enchantmaxxing.info.viewers.JeiBridge.class.getDeclaredField("runtime"); f.setAccessible(true);
+                            Object rt = f.get(null);
+                            if (rt == null) return "no runtime";
+                            Object filter = net.nosam08.enchantmaxxing.info.viewers.Reflect.call(rt, "getIngredientFilter");
+                            net.nosam08.enchantmaxxing.info.viewers.Reflect.call(filter, "setFilterText", "enchanted book");
+                            return "filter set";
+                        } catch (Throwable t) { return "filter failed: " + t; }
+                    });
+                    note("jei " + filtered);
+                    c.waitTicks(40);
+                }
                 c.takeScreenshot("10-" + viewer + "-panel");
                 var size = c.computeOnClient(mc -> new double[] { mc.getWindow().getGuiScale(), mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight() });
                 double[] found = null;
