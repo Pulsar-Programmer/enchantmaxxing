@@ -1,6 +1,5 @@
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,6 +16,7 @@ import net.nosam08.enchantmaxxing.info.viewers.ReiBridge;
  * The recipe viewer hooks talk to EMI, JEI and REI only through reflection, so these tests stand in
  * for each viewer with small classes of the same shape (same method names, a hidden implementation
  * class behind a public interface where the real API has one). Strings stand in for item stacks.
+ * JEI's runtime is handed over the way FTT's JEI plugin does it, through {@code JeiBridge.setRuntime}.
  */
 class RecipeViewerBridgeTest {
 
@@ -135,24 +135,6 @@ class RecipeViewerBridgeTest {
 
     // ---------- JEI ----------
 
-    /** Stands in for Minecraft's Identifier: JEI's getPluginUid() returns one. */
-    public static final class FakeId {
-        public final String namespace, path;
-        private FakeId(String namespace, String path) { this.namespace = namespace; this.path = path; }
-        public static FakeId fromNamespaceAndPath(String namespace, String path) { return new FakeId(namespace, path); }
-    }
-
-    public interface FakeRuntime {}
-
-    /** Same shape as JEI's IModPlugin: one abstract method, the rest default no-ops. */
-    public interface FakeModPlugin {
-        FakeId getPluginUid();
-        default void registerItemSubtypes(Object registration) {}
-        default void onRuntimeAvailable(FakeRuntime runtime) {}
-        default void onRuntimeUnavailable() {}
-        default String describe() { return "default ran"; }
-    }
-
     public static final class FakeItemTypes {
         public static final Object ITEM_STACK = "item_stack_type";
     }
@@ -171,7 +153,7 @@ class RecipeViewerBridgeTest {
         public Optional<Object> getIngredientUnderMouse(Object type) { return Optional.ofNullable(this.hovered); }
     }
 
-    public static final class FakeJeiRuntime implements FakeRuntime {
+    public static final class FakeJeiRuntime {
         final FakeOverlay list = new FakeOverlay();
         final FakeOverlay bookmarks = new FakeOverlay();
         final FakeRecipesGui recipes = new FakeRecipesGui();
@@ -180,55 +162,31 @@ class RecipeViewerBridgeTest {
         public FakeRecipesGui getRecipesGui() { return this.recipes; }
     }
 
-    private FakeModPlugin plugin;
-
     @AfterEach
     void unloadJei() {
-        if (this.plugin != null) {
-            this.plugin.onRuntimeUnavailable();
-        }
-    }
-
-    @Test
-    void jeiPluginNamesItselfWithJeisOwnIdType() {
-        this.plugin = JeiBridge.createPlugin(FakeModPlugin.class);
-        FakeId id = this.plugin.getPluginUid();
-        assertEquals("enchantify", id.namespace);
-        assertEquals("viewer_hotkey", id.path);
-        assertSame(id, this.plugin.getPluginUid(), "the same id every time");
-    }
-
-    @Test
-    void jeiPluginLetsOtherMethodsRunTheirDefaults() {
-        this.plugin = JeiBridge.createPlugin(FakeModPlugin.class);
-        assertDoesNotThrow(() -> this.plugin.registerItemSubtypes(new Object()));
-        assertEquals("default ran", this.plugin.describe());
-        assertNotNull(this.plugin.toString());
-        assertEquals(this.plugin, this.plugin);
+        JeiBridge.setRuntime(null);
     }
 
     @Test
     void jeiKnowsNothingUntilTheRuntimeArrives() {
-        this.plugin = JeiBridge.createPlugin(FakeModPlugin.class);
         var jei = new JeiBridge(FakeItemTypes.class.getName());
         assertTrue(jei.hoveredStacks(null).isEmpty());
 
         var runtime = new FakeJeiRuntime();
         runtime.list.hovered = "book:unbreaking_3";
-        this.plugin.onRuntimeAvailable(runtime);
+        JeiBridge.setRuntime(runtime);
         assertEquals(List.of("book:unbreaking_3"), jei.hoveredStacks(null));
         assertEquals("item_stack_type", runtime.list.askedType, "asks for item stacks");
 
-        this.plugin.onRuntimeUnavailable();
+        JeiBridge.setRuntime(null);
         assertTrue(jei.hoveredStacks(null).isEmpty(), "forgets the runtime when JEI unloads");
     }
 
     @Test
     void jeiChecksBookmarksAndRecipePagesToo() {
-        this.plugin = JeiBridge.createPlugin(FakeModPlugin.class);
         var jei = new JeiBridge(FakeItemTypes.class.getName());
         var runtime = new FakeJeiRuntime();
-        this.plugin.onRuntimeAvailable(runtime);
+        JeiBridge.setRuntime(runtime);
 
         runtime.bookmarks.hovered = "book:fortune_3";
         assertEquals(List.of("book:fortune_3"), jei.hoveredStacks(null));
@@ -241,7 +199,7 @@ class RecipeViewerBridgeTest {
         assertTrue(jei.hoveredStacks(null).isEmpty());
     }
 
-    public static final class HalfJeiRuntime implements FakeRuntime {
+    public static final class HalfJeiRuntime {
         final FakeOverlay bookmarks = new FakeOverlay();
         // No getIngredientListOverlay or getRecipesGui: as if JEI renamed them.
         public FakeOverlay getBookmarkOverlay() { return this.bookmarks; }
@@ -249,10 +207,9 @@ class RecipeViewerBridgeTest {
 
     @Test
     void jeiOneMissingGetterDoesNotHideTheOthers() {
-        this.plugin = JeiBridge.createPlugin(FakeModPlugin.class);
         var jei = new JeiBridge(FakeItemTypes.class.getName());
         var runtime = new HalfJeiRuntime();
-        this.plugin.onRuntimeAvailable(runtime);
+        JeiBridge.setRuntime(runtime);
 
         runtime.bookmarks.hovered = "book:power_5";
         assertEquals(List.of("book:power_5"), jei.hoveredStacks(null));
@@ -260,11 +217,6 @@ class RecipeViewerBridgeTest {
         runtime.bookmarks.hovered = null;
         assertThrows(Reflect.BridgeException.class, () -> jei.hoveredStacks(null),
             "with nothing found, the API change is reported so it can be logged");
-    }
-
-    @Test
-    void jeiPluginNeedsAnInterface() {
-        assertThrows(IllegalArgumentException.class, () -> JeiBridge.createPlugin(ArrayList.class));
     }
 
     // ---------- Reflect ----------

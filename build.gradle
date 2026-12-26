@@ -42,7 +42,19 @@ configurations.all {
 	}
 }
 
+// Stand-ins for the one JEI interface FTT implements, so the build needs no JEI download. They go on
+// the compile classpath only and are never packaged; see compat-stubs/README.md.
+def viewerStubs = tasks.register("compileViewerStubs", JavaCompile) {
+	source = fileTree("compat-stubs/jei")
+	classpath = files()
+	destinationDirectory = layout.buildDirectory.dir("viewer-stubs")
+	// The empty Identifier in compat-stubs/mc only lets the stubs compile; no class is made for it.
+	options.compilerArgs += ["-implicit:none", "-sourcepath", file("compat-stubs/mc").absolutePath]
+}
+
 dependencies {
+	compileOnly files(viewerStubs)
+
 	// To change the versions see the gradle.properties file
 	// 26.1+ is unobfuscated, so there is no mappings line and Loom does not remap mods.
 	// That means mod dependencies are plain implementation/api deps (no mod* configurations).
