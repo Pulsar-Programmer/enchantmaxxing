@@ -21,12 +21,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
 import net.nosam08.enchantmaxxing.aom.AnvilMenu;
+import net.nosam08.enchantmaxxing.builds.BuildBook;
+import net.nosam08.enchantmaxxing.builds.BuildTooltips;
 import net.nosam08.enchantmaxxing.checklist.ChecklistDetector;
 import net.nosam08.enchantmaxxing.commands.CfttCommand;
 import net.nosam08.enchantmaxxing.config.EnchantifyConfig;
 import net.nosam08.enchantmaxxing.config.FttControls;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
+import net.nosam08.enchantmaxxing.emm.EnchantmaxMenuAfterfuse;
 import net.nosam08.enchantmaxxing.emm.ds.ArchetypesInsert;
 import net.nosam08.enchantmaxxing.info.EnchantmentViewer;
 import net.nosam08.enchantmaxxing.mixins.HandledScreenAccessor;
@@ -105,9 +108,9 @@ public class EnchantifyClient implements ClientModInitializer {
         ItemTooltipCallback.EVENT.register((stack, _context, _type, lines) -> {
             // Runs for every tooltip every frame; skip copying the stack into a key when there are no tasks.
             if(Enchantips.ACTIVE_TASKS.isEmpty()) return;
-            var profile = Enchantips.ACTIVE_TASKS.get(new ItemStackKey(stack));
-            if(profile != null){
-                Enchantips.generate_tooltips(lines, profile, stack);
+            var builds = BuildBook.builds(stack);
+            if(!builds.isEmpty()){
+                BuildTooltips.generate(lines, builds, stack);
             }
         });
 
@@ -146,7 +149,7 @@ public class EnchantifyClient implements ClientModInitializer {
             return;
         }
         var key = new ItemStackKey(item);
-        var profile = Enchantips.ACTIVE_TASKS.get(key);
+        var profile = BuildBook.first_build(key);
         if(profile == null){
             return;
         }
@@ -187,12 +190,12 @@ public class EnchantifyClient implements ClientModInitializer {
 
             client.gui.setScreen(EnchantmaxMenu.direct(item, instructions));
         } else {
-            var instructions = EnchantmaxBuilder.build_afterfuse(item);
-            if(instructions.rows.isEmpty()){
+            var plan = EnchantmaxBuilder.build_afterfuse_plan(item);
+            if(plan.groups().isEmpty()){
                 return;
             }
-            
-            //build screen based on config option for autofuse
+
+            client.gui.setScreen(new EnchantmaxMenuAfterfuse(item, plan));
         }
 
         

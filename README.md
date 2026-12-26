@@ -82,9 +82,21 @@ Everything below this line is written by AI, not the maintainer. That is the poi
 
 # Enchantment Tooltips
 
-Hover an enchantment in the maxing menu to see what it does. The Tooltips page of the config picks what the tooltip shows (the name, a short description, the max level and the enchantment's icon) or turns tooltips off. Turn everything but the icon off to see just the picture. The Icon Buttons option in the Labs page draws each enchantment as its icon instead of its name, and the name moves into the tooltip.
+Hover an enchantment in the maxing menu to see what it does. The Tooltips page of the config picks what the tooltip shows (the name, a short description, the max level and the enchantment's icon) or turns tooltips off. Turn everything but the icon off to see just the picture. The Icon Buttons option in the Labs page draws each enchantment as its icon instead of its name, and the name moves into the tooltip. Modded enchantments without an icon keep their names.
 
 Descriptions use the `enchantment.<namespace>.<path>.desc` lang keys, the same ones the Enchantment Descriptions mod uses, so modded enchantments that ship those keys get a description too. A resource pack can reword any of them.
+
+# Afterfuse
+
+Modded enchantments can conflict in long chains, and the X menu then repeats the same enchantment in column after column. Turn on **Do Afterfuse in Menu** in the config to fold those repeats together.
+
+- Everything inside one gray well is linked by conflicts. Whatever sits below the wells conflicts with nothing.
+- Each column is a set that works together, and a wide button belongs to every column it covers. Side by side means pick one; stacked means they go together.
+- When listing every combination would repeat enchantments, the ones that clash with all the same things share one row as small columns instead, above or below the ones they go with.
+- Some chains cannot be folded completely. An enchantment that still has to appear twice gets a purple outline, and its copies act as one button: open, pick or drop one and the rest follow.
+- Dimmed enchantments clash with something you picked. Click one to swap it in; its tooltip lists what you would lose.
+
+Scroll from anywhere on the screen. Swipe sideways, hold Shift, or drag the bar under a well to move a wide group.
 
 # Profiles
 
@@ -177,8 +189,9 @@ Experiments live in the config's **Labs** category. They are off until you turn 
 
 ## Enchantmaxxing Menu
 
-- **Icon Buttons** draws each enchantment in the X menu as its icon, with the name in the tooltip. An enchantment without an icon shows as an enchanted book.
+- **Icon Buttons** draws each enchantment in the X menu as its icon, with the name in the tooltip. An enchantment without an icon keeps its name.
 - **Glint** picks how selected enchantments look in the X menu. **Default** is the usual glint, **Purple** is the sweeping glint Minecraft puts on enchanted items, and **Blue Fire** is animated blue flames.
+- **Separate Builds** lets items that are exactly alike each have a build. With two blank diamond swords, press X for a Sharpness build, then again for a Smite build. Hovering either sword lists both, numbered 1/2 and 2/2, and the Y menu has a row for each. Enchant one sword and the build that wants that enchantment goes with it, while the other sword keeps the other build. If both want it the older build goes, and they trade places if a later enchantment shows that was wrong. Once every copy you have on you or in the open container has a build, X replaces the newest.
 
 ## Anvil Ordering
 

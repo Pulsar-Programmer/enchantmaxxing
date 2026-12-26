@@ -38,9 +38,10 @@ public class ArchetypesInsert {
         inner.put(a, val);
     }
 
-    /** Prepares the pool by inserting an empty vec in the relevant spot. Prepare is important because it notifies the pool that such an Enchantment exists. */
+    /** Prepares the pool by inserting an empty vec in the relevant spot. Prepare is important because it notifies the pool that such an Enchantment exists.
+     * It never clears a set that is already there: that set may hold the mirrored half of another enchantment's one-sided exclusive set. */
     public void prepare(Enchantment a){
-        inner.put(a, new HashSet<>());
+        inner.putIfAbsent(a, new HashSet<>());
     }
 
     public String display(){

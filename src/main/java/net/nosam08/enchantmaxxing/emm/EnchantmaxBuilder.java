@@ -1,7 +1,10 @@
 package net.nosam08.enchantmaxxing.emm;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -19,6 +22,8 @@ import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.resources.Identifier;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.config.CurseOrderOptions;
+import net.nosam08.enchantmaxxing.emm.afterfuse.Afterfuse;
+import net.nosam08.enchantmaxxing.emm.afterfuse.AfterfuseGroup;
 import net.nosam08.enchantmaxxing.emm.ds.ArchetypesInsert;
 import net.nosam08.enchantmaxxing.emm.ds.BucketGroup;
 import net.nosam08.enchantmaxxing.emm.ds.MenuInstructions;
@@ -44,17 +49,32 @@ public class EnchantmaxBuilder {
             return new ArrayList<>();
         }
 
-        Stream<Holder<Enchantment>> entries;
-        ItemEnchantments stored_enchants;
+        var stored_enchants = stored_enchantments(item);
+        var insert = build_from_start(menu_entries(item, enchantments).stream(), item, is_book(item), (Holder<Enchantment> e) -> {
+            if(stored_enchants == null) return false;
+            return stored_enchants.keySet().contains(e);
+        });
+        
+        var stc = OppositeArchetypes.stc(insert);
+        var instructions = OppositeArchetypes.opposite_archetypes(stc);
+        return instructions;
+    }
 
-        var is_book = is_book(item);
-        if(is_book){
+    /** The enchantments already on the item (stored ones for a book), or {@code null} for a plain book. */
+    public static ItemEnchantments stored_enchantments(ItemStack item){
+        return is_book(item) ? item.get(DataComponents.STORED_ENCHANTMENTS) : item.getEnchantments();
+    }
+
+    /** The enchantments the menu offers for this item, after the config's filters. */
+    public static List<Holder<Enchantment>> menu_entries(ItemStack item, Registry<Enchantment> enchantments){
+        Stream<Holder<Enchantment>> entries;
+        var stored_enchants = stored_enchantments(item);
+
+        if(is_book(item)){
             Stream<Enchantment> stream = StreamSupport.stream(enchantments.spliterator(), false);
 
             entries = stream.map((Enchantment x) ->enchantments.wrapAsHolder(x));
 
-            stored_enchants = item.get(DataComponents.STORED_ENCHANTMENTS);
-            
             if(stored_enchants != null && !EnchantifyClient.CONFIG.is_static){
                 entries = entries.filter(ench_i -> is_compatible(stored_enchants, ench_i));
             }
@@ -63,8 +83,6 @@ public class EnchantmaxBuilder {
             Stream<Enchantment> stream = StreamSupport.stream(enchantments.spliterator(), false).filter(ench_i -> ench_i.isSupportedItem(item));
 
             entries = stream.map((Enchantment x) ->enchantments.wrapAsHolder(x));
-
-            stored_enchants = item.getEnchantments();
 
             if(!EnchantifyClient.CONFIG.is_static){
                 entries = entries.filter(ench_i -> is_compatible(stored_enchants, ench_i));
@@ -75,14 +93,85 @@ public class EnchantmaxBuilder {
             entries = entries.filter(ench -> !ench.is(EnchantmentTags.CURSE));
         }
 
-        var insert = build_from_start(entries, item, is_book, (Holder<Enchantment> e) -> {
+        return entries.toList();
+    }
+
+    /** What the Afterfuse menu draws: the laid-out groups, and the incompatibility rule behind them. */
+    public record AfterfusePlan(List<AfterfuseGroup<Enchantment>> groups, BiPredicate<Enchantment, Enchantment> incompatible) {}
+
+    /**
+     * Builds the Afterfuse layout (see {@link Afterfuse}) for the item: the same enchantments and the same
+     * incompatibilities as the direct menu, but grouped with a union-find, bucketed exactly, and ordered so
+     * an enchantment shared by several buckets is one button.
+     */
+    public static AfterfusePlan build_afterfuse_plan(ItemStack item){
+        Registry<Enchantment> enchantments;
+        try {
+            enchantments = all_enchantments();
+        } catch (Exception e) {
+            return new AfterfusePlan(List.of(), (a, b) -> false);
+        }
+
+        var entries = menu_entries(item, enchantments);
+        var stored_enchants = stored_enchantments(item);
+        var insert = build_from_start(entries.stream(), item, is_book(item), (Holder<Enchantment> e) -> {
             if(stored_enchants == null) return false;
             return stored_enchants.keySet().contains(e);
         });
-        
-        var stc = OppositeArchetypes.stc(insert);
-        var instructions = OppositeArchetypes.opposite_archetypes(stc);
-        return instructions;
+
+        ///Only the offered enchantments take part; the insert can name others through mirrored exclusive sets.
+        List<Enchantment> shown = new ArrayList<>();
+        for (var entry : entries) shown.add(entry.value());
+        BiPredicate<Enchantment, Enchantment> incompatible = (a, b) -> {
+            var set = insert.exclusive_set(a);
+            return set != null && set.contains(b);
+        };
+
+        Comparator<Enchantment> order = afterfuse_order(enchantments);
+        var groups = new ArrayList<>(Afterfuse.plan(shown, incompatible, order));
+
+        ///Linked groups (the ones with columns) first, then the free enchantments, each in registry order.
+        groups.sort(Comparator.<AfterfuseGroup<Enchantment>>comparingInt(g -> g.single() ? 1 : 0)
+            .thenComparing(g -> g.items().get(0), order));
+
+        return new AfterfusePlan(curses_last_or_first(groups, enchantments), incompatible);
+    }
+
+    /** Registry order, with curses moved to the top or bottom when the config asks for it. */
+    public static Comparator<Enchantment> afterfuse_order(Registry<Enchantment> reg){
+        var curse_order = EnchantifyClient.CONFIG.curse_order;
+        Comparator<Enchantment> by_id = Comparator.comparingInt(e -> reg.getId(e));
+        if(curse_order.equals(CurseOrderOptions.TOP) || curse_order.equals(CurseOrderOptions.BOTTOM)){
+            var curses_first = curse_order.equals(CurseOrderOptions.TOP);
+            Comparator<Enchantment> curse = Comparator.comparingInt(e -> reg.wrapAsHolder(e).is(EnchantmentTags.CURSE) == curses_first ? 0 : 1);
+            return curse.thenComparing(by_id);
+        }
+        return by_id;
+    }
+
+    /** The Afterfuse version of {@link #to_vec_curses}: groups of only curses go to the configured end. A mixed
+     * group stays put, so one modded curse doesn't drag Mending along; its curses are sorted inside it. */
+    private static List<AfterfuseGroup<Enchantment>> curses_last_or_first(List<AfterfuseGroup<Enchantment>> groups, Registry<Enchantment> reg){
+        var curse_order = EnchantifyClient.CONFIG.curse_order;
+        var top = curse_order.equals(CurseOrderOptions.TOP);
+        if(!top && !curse_order.equals(CurseOrderOptions.BOTTOM)){
+            return groups;
+        }
+        List<AfterfuseGroup<Enchantment>> main = new ArrayList<>();
+        List<AfterfuseGroup<Enchantment>> curses = new ArrayList<>();
+        for (var group : groups) {
+            var all_curses = group.items().stream().allMatch(e -> reg.wrapAsHolder(e).is(EnchantmentTags.CURSE));
+            (all_curses ? curses : main).add(group);
+        }
+        List<AfterfuseGroup<Enchantment>> out = new ArrayList<>();
+        if(top){
+            out.addAll(curses);
+            out.addAll(main);
+        } else {
+            out.addAll(main);
+            out.addAll(curses);
+        }
+        return out;
     }
 
     /** Determines whether the <code>ItemStack</code> is a book or enchanted book. */
@@ -97,7 +186,7 @@ public class EnchantmaxBuilder {
             var id_ench_x = ench_x.getRegisteredName();
             if(id_ench_x.equals(enchantment.getRegisteredName())){
                 ///Add the leveling feature. You can't change your enchantments but you sure can level one of them up.
-                if(enchants.getLevel(ench_x) != ench_x_val.getMaxLevel()){
+                if(enchants.getLevel(ench_x) < ench_x_val.getMaxLevel()){
                     return true;
                 }
                 return false;
