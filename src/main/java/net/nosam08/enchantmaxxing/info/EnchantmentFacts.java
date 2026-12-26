@@ -7,7 +7,7 @@ import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
@@ -82,11 +82,11 @@ public final class EnchantmentFacts {
         String ns = namespace(e);
         String path = path(e);
         String community = "enchantment." + ns + "." + path + ".desc";
-        if (I18n.exists(community)) {
+        if (Language.getInstance().has(community)) {
             return Component.translatable(community);
         }
         String own = "enchantify.description." + ns + "." + path;
-        if (I18n.exists(own)) {
+        if (Language.getInstance().has(own)) {
             return Component.translatable(own);
         }
         return null;
