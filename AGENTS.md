@@ -8,5 +8,12 @@
 # Code layout
 
 - Keep new code separate from existing code. Put each feature in its own files, and in its own package when it needs several.
-- When adding a feature, change existing files only where the new code has to connect to them.
+- Scaffold new features beside the existing code, not inside it. Abstract new logic into its own classes instead of growing or rewriting existing ones.
+- Respect the code that is already there: when adding a feature, change existing files only where the new code has to connect to them.
 - Put all tests in the top-level `tests/` folder, never next to the code in `src/`.
+
+# README
+
+- The README has a Slop Line near the bottom. Everything above it belongs to the maintainer, and everything below it is written by AI.
+- Put any README text you write below the Slop Line. Change text above it only when the maintainer asks for that specific change.
+- Never move or remove the Slop Line unless the maintainer asks.

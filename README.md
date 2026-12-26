@@ -106,3 +106,9 @@ built-in UI code, so newer rows show "—" in that column.
 ¹ **Config Lib**: from `2.1.0+26.1.x` onward FTT uses [WalksyLib](https://modrinth.com/mod/walksylib) for its
 config screen and persistence (the value shown is the WalksyLib version). Releases `2.0.0` and earlier used
 [Cloth Config](https://modrinth.com/mod/cloth-config) instead.
+
+---
+
+# The Slop Line
+
+Everything below this line is written by AI, not the maintainer. That is the point of the line: it lets you tell at a glance which words are the maintainer's and which are not.
