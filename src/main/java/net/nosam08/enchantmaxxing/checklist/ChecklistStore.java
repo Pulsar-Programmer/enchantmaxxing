@@ -10,11 +10,11 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 
 import net.nosam08.enchantmaxxing.EnchantifyClient;
-import net.nosam08.enchantmaxxing.profiles.ProfileStore;
+import net.nosam08.enchantmaxxing.tasks.TaskStore;
 
 /**
  * Per-world persistence for the books {@link Checklist} has seen, kept in {@code checklist.json} beside {@code profiles.json} in the folder
- * {@link ProfileStore} picks for the current world. Writes go through ProfileStore's IO thread.
+ * {@link TaskStore} picks for the current world. Writes go through TaskStore's IO thread.
  */
 public final class ChecklistStore {
 
@@ -26,15 +26,15 @@ public final class ChecklistStore {
 
     /** Serializes the checklist on the caller thread and queues the disk write. No-op when not in a world. */
     public static void save() {
-        if (ProfileStore.world_dir() == null) return;
+        if (TaskStore.world_dir() == null) return;
         byte[] bytes = GSON.toJson(Checklist.to_json()).getBytes(StandardCharsets.UTF_8);
-        ProfileStore.write_async(FILE, bytes);
+        TaskStore.write_async(FILE, bytes);
     }
 
     /** Replaces the checklist with what is saved for this world. A missing or unreadable file starts it empty. */
     public static void load() {
         Checklist.clear();
-        Path dir = ProfileStore.world_dir();
+        Path dir = TaskStore.world_dir();
         if (dir == null) return;
 
         Path file = dir.resolve(FILE);

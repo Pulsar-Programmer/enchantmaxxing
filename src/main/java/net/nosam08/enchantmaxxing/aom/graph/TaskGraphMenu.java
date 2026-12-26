@@ -8,7 +8,7 @@ import net.nosam08.enchantmaxxing.aom.rules.PenaltyGrowth;
 import net.nosam08.enchantmaxxing.emm.component_data.BucketGroupScroller;
 import net.nosam08.enchantmaxxing.labs.GraphChecklist;
 import net.nosam08.enchantmaxxing.labs.LabsConfig;
-import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tasks.ActiveTask;
 import net.nosam08.enchantmaxxing.ui.BaseUIScreen;
 import net.nosam08.enchantmaxxing.ui.Color;
 import net.nosam08.enchantmaxxing.ui.FlowLayout;
@@ -31,15 +31,15 @@ import net.nosam08.enchantmaxxing.ui.VerticalAlignment;
 public class TaskGraphMenu extends BaseUIScreen<FlowLayout> {
 
     private final OrderString order;
-    private final EnchantmaxProfile profile;
+    private final ActiveTask task;
     private final StepFocus focus = new StepFocus();
 
     @SuppressWarnings("unused")
     private BucketGroupScroller<GraphContainer> h_scroll;
 
-    public TaskGraphMenu(OrderString order, EnchantmaxProfile profile) {
+    public TaskGraphMenu(OrderString order, ActiveTask task) {
         this.order = order;
-        this.profile = profile;
+        this.task = task;
     }
 
     /** Builds the layout fresh for the current window size (side by side when it fits, stacked when not). */
@@ -71,7 +71,7 @@ public class TaskGraphMenu extends BaseUIScreen<FlowLayout> {
 
         PlanItems items = PlanItems.of(this.order);
         boolean technical = LabsConfig.technical_graph && !items.plan.steps.isEmpty();
-        var checklist = LabsConfig.inline ? new GraphChecklist(items.plan, this.order, this.profile) : null;
+        var checklist = LabsConfig.inline ? new GraphChecklist(items.plan, this.order, this.task) : null;
         int inner = (int) (this.width * 0.94) - 16;
 
         GraphContainer graph = GraphContainer.of(items, this.focus, checklist, technical);

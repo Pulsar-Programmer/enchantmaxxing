@@ -27,9 +27,9 @@ import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Sighting;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Source;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Status;
 import net.nosam08.enchantmaxxing.labs.LabsConfig;
-import net.nosam08.enchantmaxxing.profiles.ProfileStore;
+import net.nosam08.enchantmaxxing.tasks.TaskStore;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
-import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tasks.ActiveTask;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 
 /**
@@ -38,8 +38,8 @@ import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
  * and in villager trades; with Labs "Autocheck" those boxes turn partial by themselves.
  * {@link ChecklistMenu} shows one item's list.
  *
- * The needs are read straight from the task's profile, so applying an enchantment makes its line drop
- * off by itself. Hand ticks belong to one item and live on its profile ({@link EnchantmaxProfile#marks}).
+ * The needs are read straight from the task's enchantments, so applying an enchantment makes its line drop
+ * off by itself. Hand ticks belong to one item and live on its task ({@link ActiveTask#marks}).
  * Where books were seen is shared by all items and stored per world (see {@link ChecklistStore}).
  */
 public final class Checklist {
@@ -104,45 +104,45 @@ public final class Checklist {
         return ChecklistPlan.resolve(need, seen, mark, LabsConfig.autocheck);
     }
 
-    /** One item's checklist, in the order its profile lists the enchantments, given its anvil order. */
-    public static List<Entry> entries(EnchantmaxProfile profile, String order) {
+    /** One item's checklist, in the order its task lists the enchantments, given its anvil order. */
+    public static List<Entry> entries(ActiveTask task, String order) {
         var seen = sightings();
-        List<Row> rows = new ArrayList<>(profile.profile.size());
-        for (EnchantmentInstance inst : profile.profile) {
+        List<Row> rows = new ArrayList<>(task.enchantments.size());
+        for (EnchantmentInstance inst : task.enchantments) {
             Need need = new Need(inst.enchantment().getRegisteredName(), inst.level(),
                 inst.enchantment().is(EnchantmentTags.IN_ENCHANTING_TABLE));
-            rows.add(resolve(need, seen, profile.marks.get(need.id())));
+            rows.add(resolve(need, seen, task.marks.get(need.id())));
         }
         Set<String> constraint = ChecklistPlan.constraint(order,
             rows.stream().filter(row -> !row.done()).map(row -> row.need().id()).collect(Collectors.toSet()));
         List<Entry> out = new ArrayList<>(rows.size());
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
-            out.add(new Entry(row, profile.profile.get(i).enchantment(),
+            out.add(new Entry(row, task.enchantments.get(i).enchantment(),
                 constraint.contains(row.need().id())));
         }
         return out;
     }
 
     /** Toggles one line of one item's checklist to {@code target} (READY or PARTIAL), or back off it. */
-    public static void toggle(EnchantmaxProfile profile, Need need, Status target) {
+    public static void toggle(ActiveTask task, Need need, Status target) {
         var seen = sightings();
-        Row current = resolve(need, seen, profile.marks.get(need.id()));
+        Row current = resolve(need, seen, task.marks.get(need.id()));
         Row automatic = resolve(need, seen, null);
         Mark next = ChecklistPlan.toggle(current, automatic, target);
-        if (next == null) profile.marks.remove(need.id());
-        else profile.marks.put(need.id(), next);
-        ProfileStore.save();
+        if (next == null) task.marks.remove(need.id());
+        else task.marks.put(need.id(), next);
+        TaskStore.save();
     }
 
     /** Keeps an item's hand ticks when its build is planned again, for the enchantments that did not change. */
-    public static void carry_over(EnchantmaxProfile from, EnchantmaxProfile to) {
+    public static void carry_over(ActiveTask from, ActiveTask to) {
         if (from == null || from == to) return;
-        for (EnchantmentInstance old : from.profile) {
+        for (EnchantmentInstance old : from.enchantments) {
             String id = old.enchantment().getRegisteredName();
             Mark mark = from.marks.get(id);
             if (mark == null) continue;
-            for (EnchantmentInstance now : to.profile) {
+            for (EnchantmentInstance now : to.enchantments) {
                 if (now.level() == old.level() && now.enchantment().getRegisteredName().equals(id)) to.marks.put(id, mark);
             }
         }
@@ -171,7 +171,7 @@ public final class Checklist {
             });
         }
         if (changed[0]) ChecklistStore.save();
-        if (unticked[0]) ProfileStore.save();
+        if (unticked[0]) TaskStore.save();
     }
 
     /**
@@ -180,26 +180,26 @@ public final class Checklist {
      * sightings stay, since the villager still sells it.
      */
     public static void consumed(Collection<EnchantmentInstance> applied, ItemStack result) {
-        EnchantmaxProfile profile = BuildBook.newest_build(new ItemStackKey(result));
+        ActiveTask task = BuildBook.newest_build(new ItemStackKey(result));
         boolean unticked = false;
         boolean forgotten = false;
         for (EnchantmentInstance inst : applied) {
             String id = inst.enchantment().getRegisteredName();
-            if (profile != null) unticked |= profile.marks.remove(id) != null;
+            if (task != null) unticked |= task.marks.remove(id) != null;
             Integer stored = STORAGE.get(id);
             if (stored != null && stored <= inst.level()) {
                 STORAGE.remove(id);
                 forgotten = true;
             }
         }
-        if (unticked) ProfileStore.save();
+        if (unticked) TaskStore.save();
         if (forgotten) ChecklistStore.save();
     }
 
     /** Whether this enchantment is ticked on this item's checklist. Used by the hover guide. */
-    public static boolean covered(EnchantmaxProfile profile, EnchantmentInstance inst) {
+    public static boolean covered(ActiveTask task, EnchantmentInstance inst) {
         String id = inst.enchantment().getRegisteredName();
-        return resolve(new Need(id, inst.level(), false), sightings(), profile.marks.get(id)).done();
+        return resolve(new Need(id, inst.level(), false), sightings(), task.marks.get(id)).done();
     }
 
     /** Forgets the remembered books (on disconnect, after the store has flushed). */
@@ -209,18 +209,18 @@ public final class Checklist {
     }
 
     /** Serializes one item's hand ticks, saved with its task in {@code profiles.json}. */
-    public static JsonObject marks_to_json(EnchantmaxProfile profile) {
+    public static JsonObject marks_to_json(ActiveTask task) {
         JsonObject marks = new JsonObject();
-        profile.marks.forEach((id, mark) -> marks.addProperty(id, mark.name()));
+        task.marks.forEach((id, mark) -> marks.addProperty(id, mark.name()));
         return marks;
     }
 
     /** Restores what {@link #marks_to_json} wrote. Missing or unknown values are skipped. */
-    public static void marks_from_json(JsonElement marks, EnchantmaxProfile profile) {
+    public static void marks_from_json(JsonElement marks, ActiveTask task) {
         if (marks == null || !marks.isJsonObject()) return;
         for (var e : marks.getAsJsonObject().entrySet()) {
             try {
-                profile.marks.put(e.getKey(), Mark.valueOf(e.getValue().getAsString()));
+                task.marks.put(e.getKey(), Mark.valueOf(e.getValue().getAsString()));
             } catch (RuntimeException ignored) {}
         }
     }

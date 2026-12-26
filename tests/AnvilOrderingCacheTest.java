@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
-import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tasks.ActiveTask;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 import net.nosam08.enchantmaxxing.aom.actors.*;
 
@@ -27,9 +27,9 @@ class AnvilOrderingCacheTest {
         mending = reg.add("mending", 4, 1);
     }
 
-    private static EnchantmaxProfile profile(EnchantmentInstance... entries) {
-        var p = new EnchantmaxProfile();
-        for (var e : entries) p.profile.add(e);
+    private static ActiveTask task(EnchantmentInstance... entries) {
+        var p = new ActiveTask();
+        for (var e : entries) p.enchantments.add(e);
         return p;
     }
 
@@ -46,22 +46,22 @@ class AnvilOrderingCacheTest {
 
     @Test
     void signatureIgnoresProfileOrder() {
-        var a = profile(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(unbreaking, 3));
-        var b = profile(new EnchantmentInstance(unbreaking, 3), new EnchantmentInstance(sharpness, 5));
+        var a = task(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(unbreaking, 3));
+        var b = task(new EnchantmentInstance(unbreaking, 3), new EnchantmentInstance(sharpness, 5));
         assertEquals(AnvilOrdering.signature(sword(0), a), AnvilOrdering.signature(sword(0), b));
     }
 
     @Test
     void signatureContainsItemPenaltyAndEntries() {
-        var p = profile(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(mending, 1));
+        var p = task(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(mending, 1));
         assertEquals("minecraft:diamond_sword|3|minecraft:mending;1,minecraft:sharpness;5",
             AnvilOrdering.signature(sword(3), p));
     }
 
     @Test
     void signatureChangesWithLevelItemOrPenalty() {
-        var p5 = profile(new EnchantmentInstance(sharpness, 5));
-        var p4 = profile(new EnchantmentInstance(sharpness, 4));
+        var p5 = task(new EnchantmentInstance(sharpness, 5));
+        var p4 = task(new EnchantmentInstance(sharpness, 4));
         assertNotEquals(AnvilOrdering.signature(sword(0), p5), AnvilOrdering.signature(sword(0), p4));
         assertNotEquals(AnvilOrdering.signature(sword(0), p5), AnvilOrdering.signature(sword(1), p5));
         assertNotEquals(AnvilOrdering.signature(sword(0), p5),
@@ -71,7 +71,7 @@ class AnvilOrderingCacheTest {
     @Test
     void seedThenPeekAndCached() {
         var key = sword(7);
-        var p = profile(new EnchantmentInstance(unbreaking, 2));
+        var p = task(new EnchantmentInstance(unbreaking, 2));
         assertNull(AnvilOrdering.peek(key, p));
         assertNull(AnvilOrdering.cached(key, p));
 
@@ -96,7 +96,7 @@ class AnvilOrderingCacheTest {
     @Test
     void requestSolvesInTheBackground() throws InterruptedException {
         var key = sword(1);
-        var p = profile(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(unbreaking, 3),
+        var p = task(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(unbreaking, 3),
             new EnchantmentInstance(mending, 1));
         assertNull(AnvilOrdering.peek(key, p));
 
@@ -114,7 +114,7 @@ class AnvilOrderingCacheTest {
 
         // Same answer as solving directly on this thread.
         var e = new java.util.ArrayList<net.nosam08.enchantmaxxing.aom.ds.SimEnchantment>();
-        for (var x : p.profile) e.add(net.nosam08.enchantmaxxing.aom.ds.SimEnchantment.from_enchantment(x));
+        for (var x : p.enchantments) e.add(net.nosam08.enchantmaxxing.aom.ds.SimEnchantment.from_enchantment(x));
         var direct = AnvilOrdering.solve(new net.nosam08.enchantmaxxing.aom.ds.SimItem(1, "OBJ"), e);
         assertEquals(direct.getB(), solved.getB());
         assertEquals(direct.getA(), solved.getA());
@@ -128,9 +128,9 @@ class AnvilOrderingCacheTest {
     @Test
     void cancelStopsTheSolveAndFreesTheThread() throws InterruptedException {
         // 18 enchantments take far longer than the deadline below allows for the small one behind them.
-        var big = new EnchantmaxProfile();
-        for (int i = 0; i < 18; i++) big.profile.add(new EnchantmentInstance(reg.add("cancel_" + i, 1 + i % 4, 5), 5));
-        var small = profile(new EnchantmentInstance(sharpness, 3), new EnchantmentInstance(mending, 1));
+        var big = new ActiveTask();
+        for (int i = 0; i < 18; i++) big.enchantments.add(new EnchantmentInstance(reg.add("cancel_" + i, 1 + i % 4, 5), 5));
+        var small = task(new EnchantmentInstance(sharpness, 3), new EnchantmentInstance(mending, 1));
         var key = sword(15);
 
         assertNull(AnvilOrdering.request(key, big));

@@ -34,7 +34,7 @@ import net.nosam08.enchantmaxxing.checklist.ChecklistMenu;
 import net.nosam08.enchantmaxxing.emm.component_data.BucketGroupScroller;
 import net.nosam08.enchantmaxxing.labs.InlineChecklist;
 import net.nosam08.enchantmaxxing.labs.LabsConfig;
-import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tasks.ActiveTask;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 
 public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
@@ -143,7 +143,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
     }
 
     /** A placeholder row shown while a task's order is still being computed in the background. */
-    public UIComponent loading_task(ItemStackKey k, EnchantmaxProfile profile){
+    public UIComponent loading_task(ItemStackKey k, ActiveTask task){
         var label = UIComponents.label(Component.translatable("gui.enchantify.calculating"))
             .color(Color.ofArgb(0xFFFFFF55)) // soft yellow
             .shadow(true);
@@ -152,17 +152,17 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         return UIContainers.horizontalFlow(Sizing.content(), Sizing.content())
             .child(item_stack(k.inner()))
             .child(label)
-            .child(x_button(k, profile, minecraft))
+            .child(x_button(k, task, minecraft))
             .verticalAlignment(VerticalAlignment.CENTER)
             .horizontalAlignment(HorizontalAlignment.CENTER)
             .margins(Insets.vertical(2));
     }
 
-    public UIComponent task(ItemStackKey k, EnchantmaxProfile profile, OrderString order){
+    public UIComponent task(ItemStackKey k, ActiveTask task, OrderString order){
 
-        var x_button = x_button(k, profile, minecraft);
+        var x_button = x_button(k, task, minecraft);
 
-        var graph_button = graph_button(order, profile, minecraft);
+        var graph_button = graph_button(order, task, minecraft);
 
         // The real level total of this order under vanilla's rules, the same figure the graph shows.
         var cost = cost_label(net.nosam08.enchantmaxxing.aom.graph.PlanItems.total(order)).margins(Insets.horizontal(2));
@@ -170,22 +170,22 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         // The checklist (#106): its own screen, or boxes on the books with Labs "Inline".
         var order_row = AnvilMenu.order(order);
         var buttons = LabsConfig.inline
-            ? Arrays.asList(graph_button, new InlineChecklist(order_row, order, profile), cost, x_button)
-            : Arrays.asList(graph_button, ChecklistMenu.button(k.inner(), profile, order.ordering), order_row, cost, x_button);
+            ? Arrays.asList(graph_button, new InlineChecklist(order_row, order, task), cost, x_button)
+            : Arrays.asList(graph_button, ChecklistMenu.button(k.inner(), task, order.ordering), order_row, cost, x_button);
         if (LabsConfig.anvil_rules && net.nosam08.enchantmaxxing.aom.graph.PlanItems.too_expensive(order)) {
             buttons = new ArrayList<>(buttons);
             buttons.add(buttons.size() - 1, UIComponents.label(Component.translatable("container.repair.expensive"))
                 .color(Color.ofArgb(0xFFFF6060)).shadow(true).margins(Insets.horizontal(2)));
         }
 
-        var task = UIContainers.horizontalFlow(Sizing.content(), Sizing.content())
+        var row = UIContainers.horizontalFlow(Sizing.content(), Sizing.content())
         .children(buttons)
         // .padding(Insets.both(0, 2))
         .verticalAlignment(VerticalAlignment.CENTER)
         .horizontalAlignment(HorizontalAlignment.CENTER)
         .margins(Insets.vertical(2));
 
-        var h_scroll = BucketGroupScroller.bucket_group_scroller(task);
+        var h_scroll = BucketGroupScroller.bucket_group_scroller(row);
 
         horizontal_scrollers.add(h_scroll); //threatens static
 
@@ -196,7 +196,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
     }
 
     ///Creates the button that can delete the task.
-    public static UIComponent x_button(ItemStackKey k, EnchantmaxProfile profile, Minecraft minecraft){
+    public static UIComponent x_button(ItemStackKey k, ActiveTask task, Minecraft minecraft){
         LabelComponent label = UIComponents.label(Component.literal("✕"));
         label.color(Color.ofArgb(0xFFFFFFFF)); // White
         label.shadow(true);
@@ -214,9 +214,9 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         label.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
             var key = k;
             if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) { // Left click
-                BuildBook.remove_build(key, profile);
-                AnvilOrdering.cancel(key, profile);
-                net.nosam08.enchantmaxxing.profiles.ProfileStore.save();
+                BuildBook.remove_build(key, task);
+                AnvilOrdering.cancel(key, task);
+                net.nosam08.enchantmaxxing.tasks.TaskStore.save();
                 minecraft.gui.setScreen(null);
                 minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 1.0F);
                 // TODO maybe also add a pop up to prevent quick task losses
@@ -229,7 +229,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
     }
 
     ///Creates the button that opens the task's combine-order graph.
-    public static UIComponent graph_button(OrderString order, EnchantmaxProfile profile, Minecraft minecraft){
+    public static UIComponent graph_button(OrderString order, ActiveTask task, Minecraft minecraft){
         LabelComponent label = UIComponents.label(Component.literal("●"));
         label.color(Color.ofArgb(0xFFFFFFFF)); // White
         label.shadow(true);
@@ -247,7 +247,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
 
         label.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
             if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) { // Left click
-                minecraft.gui.setScreen(new net.nosam08.enchantmaxxing.aom.graph.TaskGraphMenu(order, profile));
+                minecraft.gui.setScreen(new net.nosam08.enchantmaxxing.aom.graph.TaskGraphMenu(order, task));
                 minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 1.0F);
                 return true;
             }

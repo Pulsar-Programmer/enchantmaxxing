@@ -15,7 +15,7 @@ import net.nosam08.enchantmaxxing.checklist.CheckBox;
 import net.nosam08.enchantmaxxing.checklist.Checklist;
 import net.nosam08.enchantmaxxing.checklist.Checklist.Entry;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
-import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tasks.ActiveTask;
 import net.nosam08.enchantmaxxing.ui.FlowLayout;
 import net.nosam08.enchantmaxxing.ui.ItemComponent;
 import net.nosam08.enchantmaxxing.ui.ParentUIComponent;
@@ -35,22 +35,22 @@ public final class InlineChecklist extends FlowLayout {
     /** Laid over the items of a finished group. The same gray as the group, so only the items fade. */
     static final int FADE = Surface.GRAY & 0xFFFFFF | 0xB0000000;
 
-    private final EnchantmaxProfile profile;
+    private final ActiveTask task;
     private final UIComponent row;
     private final String order;
     /** Each book's box. Only drawn, so the book keeps its own tooltip and takes the clicks. */
     private final Map<UIComponent, CheckBox> boxes = new LinkedHashMap<>();
     private final Map<String, CheckBox> by_id = new HashMap<>();
 
-    public InlineChecklist(UIComponent row, OrderString order, EnchantmaxProfile profile) {
+    public InlineChecklist(UIComponent row, OrderString order, ActiveTask task) {
         super(Sizing.content(), Sizing.content(), Algorithm.HORIZONTAL);
-        this.profile = profile;
+        this.task = task;
         this.row = row;
         this.order = order.ordering;
         this.child(row);
 
         Map<String, Entry> entries = new HashMap<>();
-        for (Entry entry : Checklist.entries(profile, this.order)) entries.put(entry.row().need().id(), entry);
+        for (Entry entry : Checklist.entries(task, this.order)) entries.put(entry.row().need().id(), entry);
         this.add_boxes(row, order.object, entries, () -> false);
     }
 
@@ -69,13 +69,13 @@ public final class InlineChecklist extends FlowLayout {
                 CheckBox box = new CheckBox(entry);
                 this.boxes.put(book, box);
                 this.by_id.put(entry.row().need().id(), box);
-                CheckBox.clickable(book, this.profile, entry.row(), this::refresh);
+                CheckBox.clickable(book, this.task, entry.row(), this::refresh);
             }
         }
     }
 
     private void refresh() {
-        for (Entry entry : Checklist.entries(this.profile, this.order)) {
+        for (Entry entry : Checklist.entries(this.task, this.order)) {
             CheckBox box = this.by_id.get(entry.row().need().id());
             if (box != null) box.entry(entry);
         }

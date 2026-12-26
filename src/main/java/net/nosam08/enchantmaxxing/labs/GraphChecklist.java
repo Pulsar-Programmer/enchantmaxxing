@@ -13,30 +13,30 @@ import net.nosam08.enchantmaxxing.aom.graph.AnvilPlan;
 import net.nosam08.enchantmaxxing.checklist.CheckBox;
 import net.nosam08.enchantmaxxing.checklist.Checklist;
 import net.nosam08.enchantmaxxing.checklist.Checklist.Entry;
-import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tasks.ActiveTask;
 
 /**
  * Labs "Inline" on the order graph: the same boxes and graying as {@link InlineChecklist}, on the
- * graph's books. Ticks are stored on the item's profile, so both screens always agree.
+ * graph's books. Ticks are stored on the item's task, so both screens always agree.
  */
 public final class GraphChecklist {
 
     private final AnvilPlan plan;
     private final String order;
-    private final EnchantmaxProfile profile;
+    private final ActiveTask task;
     private final Map<AnvilPlan.Node, Entry> entries = new LinkedHashMap<>();
     private Set<AnvilPlan.Node> finished = Set.of();
 
-    public GraphChecklist(AnvilPlan plan, OrderString order, EnchantmaxProfile profile) {
+    public GraphChecklist(AnvilPlan plan, OrderString order, ActiveTask task) {
         this.plan = plan;
         this.order = order.ordering;
-        this.profile = profile;
+        this.task = task;
         this.refresh();
     }
 
     private void refresh() {
         this.entries.clear();
-        for (Entry entry : Checklist.entries(this.profile, this.order)) {
+        for (Entry entry : Checklist.entries(this.task, this.order)) {
             for (AnvilPlan.Node leaf : this.plan.leaves) {
                 if (leaf.token.split(";")[0].equals(entry.row().need().id())) this.entries.put(leaf, entry);
             }
@@ -79,7 +79,7 @@ public final class GraphChecklist {
 
     public boolean click(AnvilPlan.Node node, MouseButtonEvent click) {
         Entry entry = this.entries.get(node);
-        return entry != null && CheckBox.click(click, this.profile, entry.row(), this::refresh);
+        return entry != null && CheckBox.click(click, this.task, entry.row(), this::refresh);
     }
 
     /** Grays a node's slot if it is done and draws its box. {@code x, y} is the slot's corner. */

@@ -13,9 +13,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
-import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tasks.ActiveTask;
 
-/** What separate builds (issue 88) remember about one build, held in {@link EnchantmaxProfile#build}. */
+/** What separate builds (issue 88) remember about one build, held in {@link ActiveTask#build}. */
 public class BuildInfo {
     /** The whole build as it was chosen, never shrunk, so it can move onto another item by working out
      * again what that item still needs. Empty until {@link BuildBook#start} or a load fills it. */
@@ -26,9 +26,9 @@ public class BuildInfo {
     public String group = null;
 
     /** Adds the build's data to its saved task. A target equal to what is left is not written. */
-    public static void write(JsonObject task, EnchantmaxProfile build) {
+    public static void write(JsonObject task, ActiveTask build) {
         var info = build.build;
-        if (!info.target.isEmpty() && !info.target.equals(build.profile)) {
+        if (!info.target.isEmpty() && !info.target.equals(build.enchantments)) {
             JsonArray target = new JsonArray();
             for (EnchantmentInstance goal : info.target) {
                 JsonObject g = new JsonObject();
@@ -42,7 +42,7 @@ public class BuildInfo {
     }
 
     /** Restores what {@link #write} saved. Without a target, what is left is the target. */
-    public static void read(JsonObject task, EnchantmaxProfile build, HolderLookup.RegistryLookup<Enchantment> enchantments) {
+    public static void read(JsonObject task, ActiveTask build, HolderLookup.RegistryLookup<Enchantment> enchantments) {
         var info = build.build;
         if (task.has("target")) {
             for (JsonElement element : task.getAsJsonArray("target")) {
@@ -54,7 +54,7 @@ public class BuildInfo {
                     .ifPresent(ench -> info.target.add(new EnchantmentInstance(ench, level)));
             }
         }
-        if (info.target.isEmpty()) info.target.addAll(build.profile);
+        if (info.target.isEmpty()) info.target.addAll(build.enchantments);
         if (task.has("group")) info.group = task.get("group").getAsString();
     }
 }

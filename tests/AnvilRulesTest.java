@@ -15,21 +15,21 @@ import net.nosam08.enchantmaxxing.aom.rules.AnvilRules;
 import net.nosam08.enchantmaxxing.aom.rules.AnvilRulesConfig;
 import net.nosam08.enchantmaxxing.aom.rules.PenaltyGrowth;
 import net.nosam08.enchantmaxxing.labs.LabsConfig;
-import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tasks.ActiveTask;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 
 /** The Labs "Anvil Rules" settings: that they stay out of the way while off, and reach every screen while on. */
 class AnvilRulesTest {
 
     private static ItemStackKey sword;
-    private static EnchantmaxProfile profile;
+    private static ActiveTask task;
 
     @BeforeAll
     static void setUp() {
         Mc.boot();
         sword = new ItemStackKey(new ItemStack(Items.DIAMOND_SWORD));
-        profile = new EnchantmaxProfile();
-        profile.profile.add(new EnchantmentInstance(new Mc.Enchants().add("anvil_rules", 2, 5), 5));
+        task = new ActiveTask();
+        task.enchantments.add(new EnchantmentInstance(new Mc.Enchants().add("anvil_rules", 2, 5), 5));
     }
 
     @BeforeEach
@@ -49,16 +49,16 @@ class AnvilRulesTest {
 
     @Test
     void changesNothingWhileOff() {
-        String signature = AnvilOrdering.signature(sword, profile);
+        String signature = AnvilOrdering.signature(sword, task);
         AnvilRulesConfig.limit = 0;
         AnvilRulesConfig.growth = PenaltyGrowth.NEVER;
         assertEquals(AnvilRules.VANILLA, AnvilRulesConfig.rules(id -> true));
-        assertEquals(signature, AnvilOrdering.signature(sword, profile));
+        assertEquals(signature, AnvilOrdering.signature(sword, task));
 
-        var task = new JsonObject();
-        AnvilRulesConfig.stamp(task);
-        assertEquals(0, task.size());
-        assertTrue(AnvilRulesConfig.matches(task), "tasks saved before this existed keep their order");
+        var json = new JsonObject();
+        AnvilRulesConfig.stamp(json);
+        assertEquals(0, json.size());
+        assertTrue(AnvilRulesConfig.matches(json), "tasks saved before this existed keep their order");
     }
 
     @Test
@@ -73,25 +73,25 @@ class AnvilRulesTest {
 
     @Test
     void ordersAreNotReusedUnderOtherRules() {
-        AnvilOrdering.seed(sword, profile, "(OBJ,off)", 1);
+        AnvilOrdering.seed(sword, task, "(OBJ,off)", 1);
         turn_on(40, PenaltyGrowth.DOUBLES);
-        assertNull(AnvilOrdering.peek(sword, profile), "even vanilla rules plan under the limit once on");
-        var task = new JsonObject();
-        AnvilRulesConfig.stamp(task);
-        assertTrue(AnvilRulesConfig.matches(task));
+        assertNull(AnvilOrdering.peek(sword, task), "even vanilla rules plan under the limit once on");
+        var json = new JsonObject();
+        AnvilRulesConfig.stamp(json);
+        assertTrue(AnvilRulesConfig.matches(json));
 
         AnvilRulesConfig.limit = 0;
-        assertFalse(AnvilRulesConfig.matches(task));
+        assertFalse(AnvilRulesConfig.matches(json));
         LabsConfig.anvil_rules = false;
-        assertFalse(AnvilRulesConfig.matches(task));
-        assertEquals("(OBJ,off)", AnvilOrdering.peek(sword, profile).getA());
+        assertFalse(AnvilRulesConfig.matches(json));
+        assertEquals("(OBJ,off)", AnvilOrdering.peek(sword, task).getA());
     }
 
     @Test
     void theMenuSolvesUnderTheRules() throws InterruptedException {
-        var three = new EnchantmaxProfile();
+        var three = new ActiveTask();
         var enchants = new Mc.Enchants();
-        for (String name : new String[]{"x", "y", "z"}) three.profile.add(new EnchantmentInstance(enchants.add(name, 2, 5), 5));
+        for (String name : new String[]{"x", "y", "z"}) three.enchantments.add(new EnchantmentInstance(enchants.add(name, 2, 5), 5));
         turn_on(0, PenaltyGrowth.NEVER);
         long deadline = System.currentTimeMillis() + 30_000;
         while (AnvilOrdering.request(sword, three) == null && System.currentTimeMillis() < deadline) Thread.sleep(10);

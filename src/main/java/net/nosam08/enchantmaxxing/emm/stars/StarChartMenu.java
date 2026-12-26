@@ -23,7 +23,7 @@ import net.nosam08.enchantmaxxing.emm.stars.ChartLayout.Box;
 import net.nosam08.enchantmaxxing.emm.stars.StarChart.Star;
 import net.nosam08.enchantmaxxing.profiles.Profiles;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
-import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tasks.ActiveTask;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 import net.nosam08.enchantmaxxing.ui.BaseUIScreen;
 import net.nosam08.enchantmaxxing.ui.ButtonComponent;
@@ -63,7 +63,7 @@ public class StarChartMenu extends BaseUIScreen<FlowLayout> implements Enchantme
         var task = BuildBook.newest_build(new ItemStackKey(item));
         // Reopening an item that already has a build shows that build, ready to change.
         if (task != null) {
-            for (EnchantmentInstance goal : task.profile) this.light(goal.enchantment().getRegisteredName(), goal.level());
+            for (EnchantmentInstance goal : task.enchantments) this.light(goal.enchantment().getRegisteredName(), goal.level());
         }
     }
 
@@ -182,12 +182,12 @@ public class StarChartMenu extends BaseUIScreen<FlowLayout> implements Enchantme
     }
 
     private void apply() {
-        var profile = new EnchantmaxProfile();
+        var task = new ActiveTask();
         for (Star star : this.chart.stars()) {
-            if (star.chosen()) profile.profile.add(new EnchantmentInstance(this.holders.get(star.id), star.goal()));
+            if (star.chosen()) task.enchantments.add(new EnchantmentInstance(this.holders.get(star.id), star.goal()));
         }
         minecraft.player.playSound(EnchantifyClient.CONFIG.anvil_apply_sound ? SoundEvents.ANVIL_USE : SoundEvents.ENCHANTMENT_TABLE_USE, 1.0F, 1.0F);
         minecraft.gui.setScreen(null);
-        Enchantips.start_tooltips(this.item, profile);
+        Enchantips.start_tooltips(this.item, task);
     }
 }

@@ -21,7 +21,7 @@ import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Source;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Status;
 import net.nosam08.enchantmaxxing.labs.LabsConfig;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
-import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tasks.ActiveTask;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 
 /** Each item keeps its own checklist (issue #106). */
@@ -45,9 +45,9 @@ class ChecklistTest {
         LabsConfig.autocheck = false;
     }
 
-    private static EnchantmaxProfile profile(EnchantmentInstance... entries) {
-        var p = new EnchantmaxProfile();
-        p.profile.addAll(List.of(entries));
+    private static ActiveTask task(EnchantmentInstance... entries) {
+        var p = new ActiveTask();
+        p.enchantments.addAll(List.of(entries));
         return p;
     }
 
@@ -62,8 +62,8 @@ class ChecklistTest {
     @Test
     void aTickBelongsToOneItem() {
         var need = new EnchantmentInstance(mending, 1);
-        var sword = profile(need);
-        var pickaxe = profile(need);
+        var sword = task(need);
+        var pickaxe = task(need);
 
         Checklist.toggle(sword, MENDING, Status.READY);
         assertTrue(Checklist.covered(sword, need));
@@ -76,12 +76,12 @@ class ChecklistTest {
     @Test
     void autocheckMarksASeenBookOnEveryItemAndClearsUnticks() {
         var need = new EnchantmentInstance(mending, 1);
-        var sword = profile(need);
+        var sword = task(need);
         sword.marks.put(MENDING.id(), Mark.NEED);
         BuildBook.add_build(new ItemStackKey(new ItemStack(Items.DIAMOND_SWORD)), sword);
 
         Checklist.saw(List.of(enchanted(new ItemStack(Items.ENCHANTED_BOOK), mending, 1)), Source.STORAGE);
-        for (var item : List.of(sword, profile(need))) {
+        for (var item : List.of(sword, task(need))) {
             assertEquals(Status.NEEDED, status(item));
             LabsConfig.autocheck = true;
             assertEquals(Status.PARTIAL, status(item));
@@ -89,13 +89,13 @@ class ChecklistTest {
         }
     }
 
-    private static Status status(EnchantmaxProfile item) {
+    private static Status status(ActiveTask item) {
         return Checklist.entries(item, "(OBJ,minecraft:mending;1)").getFirst().row().status();
     }
 
     @Test
     void usingABookKeepsTheItemsOtherTicks() {
-        var sword = profile(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(mending, 1));
+        var sword = task(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(mending, 1));
         sword.marks.put("minecraft:sharpness", Mark.HAVE);
         sword.marks.put("minecraft:mending", Mark.HAVE);
         var plain = new ItemStack(Items.DIAMOND_SWORD);
@@ -112,10 +112,10 @@ class ChecklistTest {
 
     @Test
     void replanningKeepsTicksForUnchangedLevels() {
-        var old = profile(new EnchantmentInstance(sharpness, 4), new EnchantmentInstance(mending, 1));
+        var old = task(new EnchantmentInstance(sharpness, 4), new EnchantmentInstance(mending, 1));
         old.marks.put("minecraft:sharpness", Mark.HAVE);
         old.marks.put("minecraft:mending", Mark.PARTIAL);
-        var next = profile(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(mending, 1));
+        var next = task(new EnchantmentInstance(sharpness, 5), new EnchantmentInstance(mending, 1));
 
         Checklist.carry_over(old, next);
         assertEquals(java.util.Map.of("minecraft:mending", Mark.PARTIAL), next.marks);
@@ -123,9 +123,9 @@ class ChecklistTest {
 
     @Test
     void ticksSurviveSaving() {
-        var before = profile();
+        var before = task();
         before.marks.put("minecraft:mending", Mark.PARTIAL);
-        var after = profile();
+        var after = task();
         Checklist.marks_from_json(Checklist.marks_to_json(before), after);
         assertEquals(before.marks, after.marks);
         Checklist.marks_from_json(null, after);

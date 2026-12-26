@@ -86,7 +86,7 @@ sourceSets {
 
 test {
 	useJUnitPlatform()
-	// Profiles/ProfileStore write to "config/ftt/..." relative to the working directory, so give the
+	// Profiles/TaskStore write to "config/ftt/..." relative to the working directory, so give the
 	// tests their own scratch folder instead of the project root.
 	workingDir = layout.buildDirectory.dir("test-run").get().asFile
 	doFirst { workingDir.mkdirs() }

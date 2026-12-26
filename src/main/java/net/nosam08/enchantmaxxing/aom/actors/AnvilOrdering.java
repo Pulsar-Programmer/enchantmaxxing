@@ -22,13 +22,13 @@ import net.nosam08.enchantmaxxing.aom.rules.AnvilRulesConfig;
 import net.nosam08.enchantmaxxing.aom.rules.AnvilRulesSolver;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 import net.nosam08.enchantmaxxing.labs.LabsConfig;
-import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tasks.ActiveTask;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 
 public class AnvilOrdering {
     /**
      * Cache of solved orders, keyed by a content {@link #signature}. Previously keyed by
-     * {@code Tuple<ItemStackKey, EnchantmaxProfile>} — but {@code net.minecraft.util.Tuple} has no
+     * {@code Tuple<ItemStackKey, ActiveTask>} — but {@code net.minecraft.util.Tuple} has no
      * {@code equals}/{@code hashCode}, so every lookup missed and the (exponential) solve reran on
      * every menu open. A value-based string key makes it actually hit, and lets the solved order
      * be persisted and reloaded across restarts (see {@link #seed}/{@link #peek}). Concurrent
@@ -36,15 +36,15 @@ public class AnvilOrdering {
      */
     public static ConcurrentHashMap<String, Tuple<String, Integer>> STORE = new ConcurrentHashMap<>();
 
-    /** Deterministic, restart-stable key for an (item, profile) pair: item id + base work
-     * penalty + the sorted profile, plus the Labs anvil rules while they're on. The solved
+    /** Deterministic, restart-stable key for an (item, task) pair: item id + base work
+     * penalty + the sorted enchantments, plus the Labs anvil rules while they're on. The solved
      * cost/order depend only on these. */
-    public static String signature(ItemStackKey item, EnchantmaxProfile enchantments){
+    public static String signature(ItemStackKey item, ActiveTask task){
         var stack = item.inner();
         var pwp_item = stack.get(DataComponents.REPAIR_COST);
         int base_pwp = pwp_item != null ? pwp_item : 0;
 
-        var entries = enchantments.profile.stream()
+        var entries = task.enchantments.stream()
             .map(AnvilOrdering::serialize_enchantment)
             .sorted()
             .collect(Collectors.joining(","));
@@ -54,34 +54,34 @@ public class AnvilOrdering {
     }
 
     /** Returns the already-solved (order, cost) for this task, or null if not cached yet. */
-    public static Tuple<String, Integer> peek(ItemStackKey item, EnchantmaxProfile enchantments){
-        return STORE.get(signature(item, enchantments));
+    public static Tuple<String, Integer> peek(ItemStackKey item, ActiveTask task){
+        return STORE.get(signature(item, task));
     }
 
     /** Pre-populates the cache with a previously-solved order (used when loading from disk). */
-    public static void seed(ItemStackKey item, EnchantmaxProfile enchantments, String order, int cost){
-        STORE.put(signature(item, enchantments), new Tuple<>(order, cost));
+    public static void seed(ItemStackKey item, ActiveTask task, String order, int cost){
+        STORE.put(signature(item, task), new Tuple<>(order, cost));
     }
 
-    /** Background solver thread so a large profile never freezes the client; results land in
+    /** Background solver thread so a large task never freezes the client; results land in
      * {@link #STORE} and the menu picks them up on its next tick. Single daemon thread. */
     private static final SolveQueue SOLVER = new SolveQueue();
 
     /** Returns the solved order if it is already cached, otherwise null (never computes). */
-    public static OrderString cached(ItemStackKey item, EnchantmaxProfile enchantments){
-        var result = STORE.get(signature(item, enchantments));
+    public static OrderString cached(ItemStackKey item, ActiveTask task){
+        var result = STORE.get(signature(item, task));
         if(result == null) return null;
         return new OrderString(item.inner(), result.getA(), result.getB());
     }
 
     /** Whether a solve for this task is still running in the background. */
-    public static boolean is_loading(ItemStackKey item, EnchantmaxProfile enchantments){
-        return SOLVER.contains(signature(item, enchantments));
+    public static boolean is_loading(ItemStackKey item, ActiveTask task){
+        return SOLVER.contains(signature(item, task));
     }
 
     /** Stops this task's background solve, if there is one. A later {@link #request} starts it over. */
-    public static void cancel(ItemStackKey item, EnchantmaxProfile enchantments){
-        SOLVER.cancel(signature(item, enchantments));
+    public static void cancel(ItemStackKey item, ActiveTask task){
+        SOLVER.cancel(signature(item, task));
     }
 
     /**
@@ -89,15 +89,15 @@ public class AnvilOrdering {
      * the background thread and returns null. The pure-int inputs are gathered here on the client
      * thread (safe ItemStack/registry reads) so the worker never touches game state.
      */
-    public static OrderString request(ItemStackKey item, EnchantmaxProfile enchantments){
-        String key = signature(item, enchantments);
+    public static OrderString request(ItemStackKey item, ActiveTask task){
+        String key = signature(item, task);
         var result = STORE.get(key);
         if(result != null) return new OrderString(item.inner(), result.getA(), result.getB());
 
         if(!SOLVER.contains(key)){
             var pwp_item = item.inner().get(DataComponents.REPAIR_COST);
             int base_pwp = pwp_item != null ? pwp_item : 0;
-            var e = enchantments.profile.stream()
+            var e = task.enchantments.stream()
                 .map(SimEnchantment::from_enchantment)
                 .collect(Collectors.toCollection(ArrayList::new));
             var rules = LabsConfig.anvil_rules ? AnvilRulesConfig.rules() : null;

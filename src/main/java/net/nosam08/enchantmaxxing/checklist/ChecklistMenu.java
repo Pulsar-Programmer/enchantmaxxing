@@ -14,7 +14,7 @@ import net.nosam08.enchantmaxxing.aom.AnvilMenu;
 import net.nosam08.enchantmaxxing.checklist.Checklist.Entry;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Row;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Status;
-import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tasks.ActiveTask;
 import net.nosam08.enchantmaxxing.ui.BaseUIScreen;
 import net.nosam08.enchantmaxxing.ui.Color;
 import net.nosam08.enchantmaxxing.ui.CursorStyle;
@@ -44,19 +44,19 @@ public class ChecklistMenu extends BaseUIScreen<FlowLayout> {
     private static final int BAR_WIDTH = 120;
 
     private final ItemStack item;
-    private final EnchantmaxProfile profile;
+    private final ActiveTask task;
     private final String order;
     private final FlowLayout header = UIContainers.verticalFlow(Sizing.fill(), Sizing.content());
     private final FlowLayout list = UIContainers.verticalFlow(Sizing.fill(), Sizing.content());
 
-    public ChecklistMenu(ItemStack item, EnchantmaxProfile profile, String order) {
+    public ChecklistMenu(ItemStack item, ActiveTask task, String order) {
         this.item = item;
-        this.profile = profile;
+        this.task = task;
         this.order = order;
     }
 
     /** The button on a task row that opens the item's checklist. */
-    public static UIComponent button(ItemStack item, EnchantmaxProfile profile, String order) {
+    public static UIComponent button(ItemStack item, ActiveTask task, String order) {
         LabelComponent label = UIComponents.label(Component.literal("☑"));
         label.color(Color.ofArgb(WHITE));
         label.shadow(true);
@@ -68,7 +68,7 @@ public class ChecklistMenu extends BaseUIScreen<FlowLayout> {
         label.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
             if (click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
             var minecraft = Minecraft.getInstance();
-            minecraft.gui.setScreen(new ChecklistMenu(item, profile, order));
+            minecraft.gui.setScreen(new ChecklistMenu(item, task, order));
             minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 1.0F);
             return true;
         });
@@ -107,7 +107,7 @@ public class ChecklistMenu extends BaseUIScreen<FlowLayout> {
     }
 
     private void refresh() {
-        List<Entry> entries = Checklist.entries(this.profile, this.order);
+        List<Entry> entries = Checklist.entries(this.task, this.order);
         int done = (int) entries.stream().filter(e -> e.row().done()).count();
 
         this.header.clearChildren();
@@ -149,7 +149,7 @@ public class ChecklistMenu extends BaseUIScreen<FlowLayout> {
         flow.child(hand(UIComponents.box(Sizing.expand(), Sizing.fixed(1)).color(Color.ofArgb(0x00000000))));
         flow.child(hand(source(row)));
 
-        CheckBox.clickable(flow, this.profile, row, this::refresh);
+        CheckBox.clickable(flow, this.task, row, this::refresh);
         return flow;
     }
 

@@ -45,7 +45,7 @@ import net.nosam08.enchantmaxxing.emm.ds.MenuInstructions;
 import net.nosam08.enchantmaxxing.profiles.DefaultProfiles;
 import net.nosam08.enchantmaxxing.profiles.Profiles;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
-import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tasks.ActiveTask;
 
 public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> implements EnchantmentChooser {
 
@@ -199,8 +199,8 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> implements Enchantm
         var apply = UIComponents.button(Component.translatable("option.enchantify.enchantmax.apply"), button -> {
             minecraft.player.playSound(EnchantifyClient.CONFIG.anvil_apply_sound ? SoundEvents.ANVIL_USE : apply_sound(), 1.0F, 1.0F);
             minecraft.gui.setScreen(null);
-            var profile = new EnchantmaxProfile(selected_enchantments);
-            Enchantips.start_tooltips(item, profile);
+            var task = new ActiveTask(selected_enchantments);
+            Enchantips.start_tooltips(item, task);
         }).verticalSizing(Sizing.fixed(20));
 
         var item = UIComponents.item(this.item.copy())
@@ -780,9 +780,9 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> implements Enchantm
         if(active_profile == null){
             return;
         }
-        var profile = new EnchantmaxProfile(selected_enchantments);
+        var task = new ActiveTask(selected_enchantments);
         List<Profiles.Entry> entries = new ArrayList<>();
-        for(var ple : profile.profile){
+        for(var ple : task.enchantments){
             entries.add(new Profiles.Entry(ple.enchantment().getRegisteredName(), ple.level()));
         }
         Profiles.save(active_profile, entries);

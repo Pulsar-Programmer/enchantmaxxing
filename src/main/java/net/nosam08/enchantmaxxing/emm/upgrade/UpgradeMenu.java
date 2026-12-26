@@ -31,7 +31,7 @@ import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeBoard.Tier;
 import net.nosam08.enchantmaxxing.profiles.DefaultProfiles;
 import net.nosam08.enchantmaxxing.profiles.Profiles;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
-import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tasks.ActiveTask;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 import net.nosam08.enchantmaxxing.ui.BaseUIScreen;
 import net.nosam08.enchantmaxxing.ui.Color;
@@ -51,7 +51,7 @@ import net.nosam08.enchantmaxxing.ui.VerticalAlignment;
  * The Enchantment Modification Menu as an upgrade screen, in the spirit of Deep Rock Galactic's gear
  * modifications: the item large on the left with a readout of the build, rows of linked diamonds to
  * pick from on the right, and saved profiles as loadout slots along the top. It applies the same
- * {@link EnchantmaxProfile} as the classic {@link net.nosam08.enchantmaxxing.emm.EnchantmaxMenu}.
+ * {@link ActiveTask} as the classic {@link net.nosam08.enchantmaxxing.emm.EnchantmaxMenu}.
  */
 public class UpgradeMenu extends BaseUIScreen<FlowLayout> implements EnchantmentChooser {
 
@@ -78,7 +78,7 @@ public class UpgradeMenu extends BaseUIScreen<FlowLayout> implements Enchantment
 
         var task = BuildBook.newest_build(new ItemStackKey(item));
         if (task != null) {
-            for (EnchantmentInstance goal : task.profile) this.select(goal.enchantment().getRegisteredName(), goal.level());
+            for (EnchantmentInstance goal : task.enchantments) this.select(goal.enchantment().getRegisteredName(), goal.level());
         }
     }
 
@@ -197,16 +197,16 @@ public class UpgradeMenu extends BaseUIScreen<FlowLayout> implements Enchantment
         return footer;
     }
 
-    private EnchantmaxProfile to_profile() {
-        var profile = new EnchantmaxProfile();
-        for (var option : this.board.picked()) profile.profile.add(new EnchantmentInstance(option.key, option.level()));
-        return profile;
+    private ActiveTask to_task() {
+        var task = new ActiveTask();
+        for (var option : this.board.picked()) task.enchantments.add(new EnchantmentInstance(option.key, option.level()));
+        return task;
     }
 
     private void apply() {
         this.play_sound(EnchantifyClient.CONFIG.anvil_apply_sound ? SoundEvents.ANVIL_USE : SoundEvents.ENCHANTMENT_TABLE_USE, 1.0F);
         this.minecraft.gui.setScreen(null);
-        Enchantips.start_tooltips(this.item, this.to_profile());
+        Enchantips.start_tooltips(this.item, this.to_task());
     }
 
     /**
