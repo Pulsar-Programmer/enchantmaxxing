@@ -122,5 +122,27 @@
     "enchantify.info.flag.treasure": "Treasure",
     "enchantify.info.flag.table": "Enchanting Table",
     "enchantify.info.flag.tradeable": "Tradeable",
-    "enchantify.info.flag.loot": "Found in Loot"
+    "enchantify.info.flag.loot": "Found in Loot",
+
+    "gui.enchantify.graph.repair.title": "Repairs After Maxxing:",
+    "gui.enchantify.graph.repair.unbreakable": "Unbreakable",
+    "gui.enchantify.graph.repair.mending": "Mending: %s XP (lv 0-%s)",
+    "gui.enchantify.graph.repair.anvil": "%s anvil repairs (%s lv)",
+    "gui.enchantify.graph.repair.anvil.one": "%s anvil repair (%s lv)",
+    "gui.enchantify.graph.repair.locked": "Too Expensive! (WP %s)",
+    "gui.enchantify.graph.repair.table.number": "#",
+    "gui.enchantify.graph.repair.table.penalty": "Penalty",
+    "gui.enchantify.graph.repair.table.material": "Material",
+    "gui.enchantify.graph.repair.table.copy": "Plain Copy",
+    "gui.enchantify.graph.repair.table.wp": "WP",
+    "gui.enchantify.graph.repair.table.tip.penalty": "Penalty: WP in",
+    "gui.enchantify.graph.repair.table.tip.material": "Material: +1 lv/unit (%s full)",
+    "gui.enchantify.graph.repair.table.tip.copy": "Plain Copy: +2 lv (Enchanted: ~%s lv%s)",
+    "gui.enchantify.graph.repair.table.tip.copy_refused": ", Too Expensive!",
+    "gui.enchantify.graph.repair.table.tip.wp": "WP: WP out",
+    "gui.enchantify.graph.repair.row.tip": "#%s (WP %s)",
+    "gui.enchantify.graph.repair.row.material": "Material: %s + %s = %s",
+    "gui.enchantify.graph.repair.row.copy": "Plain Copy: %s + %s = %s",
+    "gui.enchantify.graph.repair.row.after": "WP -> %s",
+    "gui.enchantify.graph.repair.refused": "Too Exp."
 }
