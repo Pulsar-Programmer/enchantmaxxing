@@ -73,5 +73,7 @@ public class ScreenHandlerMixin {
         ItemStack result = output.getItem();
         var added = Enchantips.added_enchantments(input, result);
         Enchantips.shift_active_task(input.copy(), added, result.copy());
+        // The book that went in is used up: let the checklist (#106) forget it.
+        net.nosam08.enchantmaxxing.checklist.Checklist.consumed(added, result);
     }
 }

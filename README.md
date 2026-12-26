@@ -110,6 +110,34 @@ FTT runs the math so you do not have to. Press Y and it hands you the cheapest o
 
 The solver thinks on its own thread, so even a monster build never stalls your game. You will see a quiet "Calculating..." while it works, then the answer drops in the moment it is ready. It remembers what it solved, so you only pay for the thinking once.
 
+# The Checklist
+
+Press Y, then click the ☑ beside an item to open its checklist: one line per enchantment it still needs.
+
+| Box | Meaning |
+| --- | --- |
+| Empty | You still need this book. |
+| Yellow bar | Partial. |
+| Red | The constraint: the books your anvil order needs first. Go for these first. |
+| Green check | Ready. |
+
+Red follows the anvil order. It marks the missing books of the first combine you cannot do yet, and once you check those off it moves on to the next combine, so there is always a clear next target.
+
+The word on the right is where the book is: **Inventory**, **Chest** (any container you have opened) or **Villager**. While a book is still missing it says where to get one instead: **Enchanting Table** for anything the table can roll, **Villager** for treasure enchantments like Mending, which can also turn up as loot.
+
+Left-click a line to tick it, right-click to mark it partial, and click again to undo. Your ticks belong to that one item, and the hover guide marks a ticked enchantment with a green check. Apply a book at the anvil and its line drops off.
+
+FTT spots books in your inventory straight away. Open a chest, barrel, shulker box, anvil or a villager's trades and the books there are remembered. Turn on **Autocheck** in Labs to have them marked for you.
+
+Everything is saved per world in `config/ftt/sp/<world>/` or `config/ftt/mp/<server>/`: your ticks with their item in `profiles.json`, the books FTT has seen in `checklist.json`.
+
+# Labs
+
+Experiments live in the config's **Labs** category. They are off until you turn them on, and they may change or disappear.
+
+- **Inline** puts each checklist box right on its book in the Y menu, in place of the ☑ button. Click the book to tick it. A finished book turns gray, and a whole group turns gray once every book in it is finished, so whatever is still light is what you have left to do.
+- **Autocheck** puts the partial bar on a book by itself once FTT finds one in your inventory, a container you opened or a villager's trades. The green check stays yours to give.
+
 # The /cftt Command
 
 Building gear in creative mode? Skip the anvil. Hold the item and type `/cftt mending 1`, and it lands on the item in your main hand.

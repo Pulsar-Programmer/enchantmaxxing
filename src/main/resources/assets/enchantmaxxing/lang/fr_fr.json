@@ -51,6 +51,7 @@
     "gui.enchantify.calculating": "Calcul en cours…",
     "gui.enchantify.task.cancel": "Annuler la tâche",
     "gui.enchantify.task.view_graph": "Voir le graphe d'ordre",
+    "gui.enchantify.task.checklist": "Liste de contrôle",
     "gui.enchantify.task.total_cost": "Coût total en niveaux",
     "gui.enchantify.graph.cost": "Coût : %s",
     "message.enchantify.calculating_order": "Calcul de l'ordre…",
