@@ -30,6 +30,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
+import net.nosam08.enchantmaxxing.builds.BuildBook;
+import net.nosam08.enchantmaxxing.builds.BuildInfo;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
@@ -131,7 +133,7 @@ public class ProfileStore {
         RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, lookup);
         JsonArray tasks = new JsonArray();
 
-        for (Map.Entry<ItemStackKey, EnchantmaxProfile> entry : Enchantips.ACTIVE_TASKS.entrySet()) {
+        for (Map.Entry<ItemStackKey, EnchantmaxProfile> entry : BuildBook.all()) {
             ItemStack stack = entry.getKey().inner();
             if (stack == null || stack.isEmpty()) continue;
 
@@ -149,6 +151,7 @@ public class ProfileStore {
             if (!entry.getValue().marks.isEmpty()) {
                 task.add("ticks", net.nosam08.enchantmaxxing.checklist.Checklist.marks_to_json(entry.getValue()));
             }
+            BuildInfo.write(task, entry.getValue());
 
             // Persist the solved combine order so it isn't recomputed (an expensive DP) next launch.
             var solved = net.nosam08.enchantmaxxing.aom.actors.AnvilOrdering.peek(entry.getKey(), entry.getValue());
@@ -214,10 +217,11 @@ public class ProfileStore {
                 }
 
                 net.nosam08.enchantmaxxing.checklist.Checklist.marks_from_json(task.get("ticks"), profile);
+                BuildInfo.read(task, profile, enchantments);
 
                 if (!profile.profile.isEmpty()) {
                     ItemStackKey key = new ItemStackKey(stack);
-                    Enchantips.ACTIVE_TASKS.put(key, profile);
+                    BuildBook.add_build(key, profile);
 
                     // Restore the previously-solved order so the menu doesn't recompute it,
                     // unless it was solved under other anvil rules (Labs "Anvil Rules").

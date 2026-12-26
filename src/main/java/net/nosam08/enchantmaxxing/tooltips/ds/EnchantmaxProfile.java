@@ -7,6 +7,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.core.Holder;
 import net.nosam08.enchantmaxxing.Tuple;
+import net.nosam08.enchantmaxxing.builds.BuildInfo;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan;
 import net.nosam08.enchantmaxxing.emm.component_data.EnchantmentButton;
 
@@ -15,6 +16,9 @@ public class EnchantmaxProfile {
 
     /** What the player ticked by hand on this item's checklist (#106), by enchantment id. */
     public final HashMap<String, ChecklistPlan.Mark> marks = new HashMap<>();
+
+    /** What separate builds (#88) remember about this build. */
+    public final BuildInfo build = new BuildInfo();
 
     /** Empty profile, used when loading from disk. */
     public EnchantmaxProfile(){}

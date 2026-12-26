@@ -13,6 +13,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.nosam08.enchantmaxxing.builds.BuildBook;
 import net.nosam08.enchantmaxxing.checklist.Checklist;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Mark;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Need;
@@ -77,7 +78,7 @@ class ChecklistTest {
         var need = new EnchantmentInstance(mending, 1);
         var sword = profile(need);
         sword.marks.put(MENDING.id(), Mark.NEED);
-        Enchantips.ACTIVE_TASKS.put(new ItemStackKey(new ItemStack(Items.DIAMOND_SWORD)), sword);
+        BuildBook.add_build(new ItemStackKey(new ItemStack(Items.DIAMOND_SWORD)), sword);
 
         Checklist.saw(List.of(enchanted(new ItemStack(Items.ENCHANTED_BOOK), mending, 1)), Source.STORAGE);
         for (var item : List.of(sword, profile(need))) {
@@ -98,14 +99,14 @@ class ChecklistTest {
         sword.marks.put("minecraft:sharpness", Mark.HAVE);
         sword.marks.put("minecraft:mending", Mark.HAVE);
         var plain = new ItemStack(Items.DIAMOND_SWORD);
-        Enchantips.ACTIVE_TASKS.put(new ItemStackKey(plain), sword);
+        BuildBook.add_build(new ItemStackKey(plain), sword);
 
         var result = enchanted(new ItemStack(Items.DIAMOND_SWORD), sharpness, 5);
         var added = Enchantips.added_enchantments(plain, result);
         Enchantips.shift_active_task(plain, added, result);
         Checklist.consumed(added, result);
 
-        var shifted = Enchantips.ACTIVE_TASKS.get(new ItemStackKey(result));
+        var shifted = BuildBook.first_build(new ItemStackKey(result));
         assertEquals(java.util.Map.of("minecraft:mending", Mark.HAVE), shifted.marks);
     }
 
