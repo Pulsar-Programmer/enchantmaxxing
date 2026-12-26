@@ -16,7 +16,7 @@ import net.nosam08.enchantmaxxing.ui.UIComponent;
 
 /**
  * A checklist box (issue #106): empty, partial (bar) or ready (green check). It is red until ready
- * when its book is the constraint, the one to target first.
+ * when its book is the constraint, the one the anvil order needs first.
  */
 public final class CheckBox extends UIComponent {
 

@@ -45,16 +45,18 @@ public class ChecklistMenu extends BaseUIScreen<FlowLayout> {
 
     private final ItemStack item;
     private final EnchantmaxProfile profile;
+    private final String order;
     private final FlowLayout header = UIContainers.verticalFlow(Sizing.fill(), Sizing.content());
     private final FlowLayout list = UIContainers.verticalFlow(Sizing.fill(), Sizing.content());
 
-    public ChecklistMenu(ItemStack item, EnchantmaxProfile profile) {
+    public ChecklistMenu(ItemStack item, EnchantmaxProfile profile, String order) {
         this.item = item;
         this.profile = profile;
+        this.order = order;
     }
 
     /** The button on a task row that opens the item's checklist. */
-    public static UIComponent button(ItemStack item, EnchantmaxProfile profile) {
+    public static UIComponent button(ItemStack item, EnchantmaxProfile profile, String order) {
         LabelComponent label = UIComponents.label(Component.literal("☑"));
         label.color(Color.ofArgb(WHITE));
         label.shadow(true);
@@ -66,7 +68,7 @@ public class ChecklistMenu extends BaseUIScreen<FlowLayout> {
         label.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
             if (click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
             var minecraft = Minecraft.getInstance();
-            minecraft.gui.setScreen(new ChecklistMenu(item, profile));
+            minecraft.gui.setScreen(new ChecklistMenu(item, profile, order));
             minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 1.0F);
             return true;
         });
@@ -105,7 +107,7 @@ public class ChecklistMenu extends BaseUIScreen<FlowLayout> {
     }
 
     private void refresh() {
-        List<Entry> entries = Checklist.entries(this.profile);
+        List<Entry> entries = Checklist.entries(this.profile, this.order);
         int done = (int) entries.stream().filter(e -> e.row().done()).count();
 
         this.header.clearChildren();

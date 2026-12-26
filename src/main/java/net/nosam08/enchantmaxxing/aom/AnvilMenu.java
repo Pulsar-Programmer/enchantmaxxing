@@ -166,8 +166,8 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         // The checklist (#106): its own screen, or boxes on the books with Labs "Inline".
         var order_row = AnvilMenu.order(order);
         var buttons = LabsConfig.inline
-            ? Arrays.asList(graph_button, new InlineChecklist(order_row, order.object, profile), cost, x_button)
-            : Arrays.asList(graph_button, ChecklistMenu.button(k.inner(), profile), order_row, cost, x_button);
+            ? Arrays.asList(graph_button, new InlineChecklist(order_row, order, profile), cost, x_button)
+            : Arrays.asList(graph_button, ChecklistMenu.button(k.inner(), profile, order.ordering), order_row, cost, x_button);
 
         var task = UIContainers.horizontalFlow(Sizing.content(), Sizing.content())
         .children(buttons)

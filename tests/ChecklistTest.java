@@ -18,13 +18,14 @@ import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Mark;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Need;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Source;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Status;
+import net.nosam08.enchantmaxxing.labs.LabsConfig;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 
 /** Each item keeps its own checklist (issue #106). */
 class ChecklistTest {
-    static final Need MENDING = new Need("minecraft:mending", 1, false, 2);
+    static final Need MENDING = new Need("minecraft:mending", 1, false);
     static Holder.Reference<Enchantment> sharpness, mending;
 
     @BeforeAll
@@ -40,6 +41,7 @@ class ChecklistTest {
     void clear() {
         Enchantips.ACTIVE_TASKS.clear();
         Checklist.clear();
+        LabsConfig.autocheck = false;
     }
 
     private static EnchantmaxProfile profile(EnchantmentInstance... entries) {
@@ -71,15 +73,23 @@ class ChecklistTest {
     }
 
     @Test
-    void aSeenBookCountsForEveryItemAndClearsUnticks() {
+    void autocheckMarksASeenBookOnEveryItemAndClearsUnticks() {
         var need = new EnchantmentInstance(mending, 1);
         var sword = profile(need);
         sword.marks.put(MENDING.id(), Mark.NEED);
         Enchantips.ACTIVE_TASKS.put(new ItemStackKey(new ItemStack(Items.DIAMOND_SWORD)), sword);
 
         Checklist.saw(List.of(enchanted(new ItemStack(Items.ENCHANTED_BOOK), mending, 1)), Source.STORAGE);
-        assertTrue(Checklist.covered(sword, need));
-        assertTrue(Checklist.covered(profile(need), need));
+        for (var item : List.of(sword, profile(need))) {
+            assertEquals(Status.NEEDED, status(item));
+            LabsConfig.autocheck = true;
+            assertEquals(Status.PARTIAL, status(item));
+            LabsConfig.autocheck = false;
+        }
+    }
+
+    private static Status status(EnchantmaxProfile item) {
+        return Checklist.entries(item, "(OBJ,minecraft:mending;1)").getFirst().row().status();
     }
 
     @Test

@@ -1,6 +1,9 @@
 package net.nosam08.enchantmaxxing.checklist;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
+import java.util.Set;
 
 /**
  * The pure decision logic behind the item checklists (issue #106), kept free of Minecraft classes
@@ -38,11 +41,11 @@ public final class ChecklistPlan {
 
     /** Whether a needed enchantment is covered. */
     public enum Status {
-        /** Nothing found at the level the item needs. */
+        /** Still to get. */
         NEEDED,
-        /** A book was found at a lower level than the item needs, or the player marked it partial. */
+        /** A book was found, or the player marked it partial. */
         PARTIAL,
-        /** Covered: a book at the needed level (or better) was found, or the player ticked it. */
+        /** Ticked by the player. */
         READY
     }
 
@@ -52,9 +55,8 @@ public final class ChecklistPlan {
      * @param id    the enchantment's registry id, e.g. {@code minecraft:sharpness}
      * @param level the level the item needs
      * @param table whether the enchanting table can roll it (not a treasure enchantment)
-     * @param weight how common the game makes it: 10 is common, 1 is very rare
      */
-    public record Need(String id, int level, boolean table, int weight) {}
+    public record Need(String id, int level, boolean table) {}
 
     /** A book for {@code id} at {@code level}, found at {@code source}. */
     public record Sighting(String id, Source source, int level) {}
@@ -70,8 +72,11 @@ public final class ChecklistPlan {
         }
     }
 
-    /** Decides one need's row from its hand mark, or failing that, from the best sighting. */
-    public static Row resolve(Need need, Collection<Sighting> sightings, Mark mark) {
+    /**
+     * Decides one need's row from its hand mark, or failing that, from the best sighting. A found
+     * book makes the row partial when {@code autocheck} is on; READY is always the player's call.
+     */
+    public static Row resolve(Need need, Collection<Sighting> sightings, Mark mark, boolean autocheck) {
         if (mark == Mark.NEED) {
             return new Row(need, Status.NEEDED, null);
         }
@@ -91,16 +96,38 @@ public final class ChecklistPlan {
         if (best == null) {
             return new Row(need, Status.NEEDED, null);
         }
-        Status status = best.level() >= need.level() ? Status.READY : Status.PARTIAL;
-        return new Row(need, status, best.source());
+        return new Row(need, autocheck ? Status.PARTIAL : Status.NEEDED, best.source());
     }
 
     /**
-     * The constraint: the weight of the rarest enchantments still open, which hold the build up and
-     * so should be targeted first. 0 when every row is done.
+     * The constraint: the open books of the earliest anvil combine that still misses one, so what
+     * the order needs first. Empty when every row is done.
+     *
+     * @param order the solved order, e.g. {@code ((OBJ,a;1),(b;3,c;2))}. Combines happen in the
+     *              order their brackets close.
+     * @param open  the ids of the enchantments not done yet
      */
-    public static int constraint(Collection<Row> rows) {
-        return rows.stream().filter(row -> !row.done()).mapToInt(row -> row.need().weight()).min().orElse(0);
+    public static Set<String> constraint(String order, Set<String> open) {
+        List<List<String>> groups = new ArrayList<>();
+        StringBuilder name = new StringBuilder();
+        for (char c : order.toCharArray()) {
+            if (c != '(' && c != ',' && c != ')') {
+                name.append(c);
+                continue;
+            }
+            if (!name.isEmpty()) {
+                String id = name.toString().split(";")[0];
+                if (open.contains(id)) groups.getLast().add(id);
+                name.setLength(0);
+            }
+            if (c == '(') {
+                groups.add(new ArrayList<>());
+            } else if (c == ')') {
+                List<String> books = groups.removeLast();
+                if (!books.isEmpty()) return Set.copyOf(books);
+            }
+        }
+        return Set.of();
     }
 
     /** A higher level wins; on equal levels the closer source (inventory, then storage, then villager) wins. */

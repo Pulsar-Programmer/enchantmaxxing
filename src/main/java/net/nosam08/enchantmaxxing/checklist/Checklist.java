@@ -5,6 +5,8 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -23,6 +25,7 @@ import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Row;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Sighting;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Source;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Status;
+import net.nosam08.enchantmaxxing.labs.LabsConfig;
 import net.nosam08.enchantmaxxing.profiles.ProfileStore;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
@@ -30,8 +33,9 @@ import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 
 /**
  * The item checklists (issue #106): for each active task, the enchantments its item still needs,
- * ticked off as matching books turn up in the player's inventory, in a container they open, or in a
- * villager's trades. {@link ChecklistMenu} shows one item's list.
+ * ticked off by hand. Matching books are spotted in the player's inventory, in containers they open
+ * and in villager trades; with Labs "Autocheck" those boxes turn partial by themselves.
+ * {@link ChecklistMenu} shows one item's list.
  *
  * The needs are read straight from the task's profile, so applying an enchantment makes its line drop
  * off by itself. Hand ticks belong to one item and live on its profile ({@link EnchantmaxProfile#marks}).
@@ -44,7 +48,7 @@ public final class Checklist {
     /**
      * One checklist line, with the enchantment the screen needs to draw it.
      *
-     * @param constraint whether this is one of the rarest books still open, to be targeted first
+     * @param constraint whether the anvil order needs this book first among those still open
      */
     public record Entry(Row row, Holder<Enchantment> enchantment, boolean constraint) {}
 
@@ -95,21 +99,26 @@ public final class Checklist {
         return book;
     }
 
-    /** One item's checklist, in the order its profile lists the enchantments. */
-    public static List<Entry> entries(EnchantmaxProfile profile) {
+    private static Row resolve(Need need, List<Sighting> seen, Mark mark) {
+        return ChecklistPlan.resolve(need, seen, mark, LabsConfig.autocheck);
+    }
+
+    /** One item's checklist, in the order its profile lists the enchantments, given its anvil order. */
+    public static List<Entry> entries(EnchantmaxProfile profile, String order) {
         var seen = sightings();
         List<Row> rows = new ArrayList<>(profile.profile.size());
         for (EnchantmentInstance inst : profile.profile) {
             Need need = new Need(inst.enchantment().getRegisteredName(), inst.level(),
-                inst.enchantment().is(EnchantmentTags.IN_ENCHANTING_TABLE), inst.enchantment().value().getWeight());
-            rows.add(ChecklistPlan.resolve(need, seen, profile.marks.get(need.id())));
+                inst.enchantment().is(EnchantmentTags.IN_ENCHANTING_TABLE));
+            rows.add(resolve(need, seen, profile.marks.get(need.id())));
         }
-        int constraint = ChecklistPlan.constraint(rows);
+        Set<String> constraint = ChecklistPlan.constraint(order,
+            rows.stream().filter(row -> !row.done()).map(row -> row.need().id()).collect(Collectors.toSet()));
         List<Entry> out = new ArrayList<>(rows.size());
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
             out.add(new Entry(row, profile.profile.get(i).enchantment(),
-                !row.done() && row.need().weight() == constraint));
+                constraint.contains(row.need().id())));
         }
         return out;
     }
@@ -117,8 +126,8 @@ public final class Checklist {
     /** Toggles one line of one item's checklist to {@code target} (READY or PARTIAL), or back off it. */
     public static void toggle(EnchantmaxProfile profile, Need need, Status target) {
         var seen = sightings();
-        Row current = ChecklistPlan.resolve(need, seen, profile.marks.get(need.id()));
-        Row automatic = ChecklistPlan.resolve(need, seen, null);
+        Row current = resolve(need, seen, profile.marks.get(need.id()));
+        Row automatic = resolve(need, seen, null);
         Mark next = ChecklistPlan.toggle(current, automatic, target);
         if (next == null) profile.marks.remove(need.id());
         else profile.marks.put(need.id(), next);
@@ -140,8 +149,8 @@ public final class Checklist {
 
     /**
      * Records the enchanted books among these stacks as seen at {@code source} (STORAGE or VILLAGER),
-     * keeping the highest level per enchantment. A new or better book clears an untick or
-     * partial mark for that enchantment. Saves only when something new was learned.
+     * keeping the highest level per enchantment. A new or better book clears an untick
+     * for that enchantment. Saves only when something new was learned.
      */
     public static void saw(Collection<ItemStack> stacks, Source source) {
         Map<String, Integer> into = source == Source.VILLAGER ? VILLAGER : STORAGE;
@@ -152,9 +161,9 @@ public final class Checklist {
                 Integer prev = into.get(id);
                 if (prev == null || prev < level) {
                     into.put(id, level);
-                    // Fresh evidence beats an old untick or partial mark.
+                    // Fresh evidence beats an old untick.
                     for (EnchantmaxProfile profile : Enchantips.ACTIVE_TASKS.values()) {
-                        unticked[0] |= profile.marks.remove(id, Mark.NEED) || profile.marks.remove(id, Mark.PARTIAL);
+                        unticked[0] |= profile.marks.remove(id, Mark.NEED);
                     }
                     changed[0] = true;
                 }
@@ -186,10 +195,10 @@ public final class Checklist {
         if (forgotten) ChecklistStore.save();
     }
 
-    /** Whether this enchantment is covered on this item's checklist. Used by the hover guide. */
+    /** Whether this enchantment is ticked on this item's checklist. Used by the hover guide. */
     public static boolean covered(EnchantmaxProfile profile, EnchantmentInstance inst) {
         String id = inst.enchantment().getRegisteredName();
-        return ChecklistPlan.resolve(new Need(id, inst.level(), false, 0), sightings(), profile.marks.get(id)).done();
+        return resolve(new Need(id, inst.level(), false), sightings(), profile.marks.get(id)).done();
     }
 
     /** Forgets the remembered books (on disconnect, after the store has flushed). */
