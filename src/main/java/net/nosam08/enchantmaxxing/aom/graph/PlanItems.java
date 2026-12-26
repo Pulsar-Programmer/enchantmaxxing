@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.nosam08.enchantmaxxing.aom.ds.OrderString;
+import net.nosam08.enchantmaxxing.aom.rules.AnvilRulesConfig;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 
 /**
@@ -32,7 +33,7 @@ public final class PlanItems {
 
     private PlanItems(OrderString order) {
         this.order = order;
-        this.plan = AnvilPlan.parse(order.ordering, start_pwp(order.object), PlanItems::value);
+        this.plan = plan(order);
     }
 
     /** Works out the plan for an order. Call on the client thread (it reads the enchantment registry). */
@@ -40,9 +41,18 @@ public final class PlanItems {
         return new PlanItems(order);
     }
 
-    /** The plan's real level total, using vanilla's work penalty rules. */
+    /** The plan's real level total. */
     public static int total(OrderString order) {
-        return AnvilPlan.parse(order.ordering, start_pwp(order.object), PlanItems::value).total();
+        return plan(order).total();
+    }
+
+    /** Whether the anvil would refuse one of the order's steps. */
+    public static boolean too_expensive(OrderString order) {
+        return !plan(order).too_expensive_steps().isEmpty();
+    }
+
+    private static AnvilPlan plan(OrderString order) {
+        return AnvilPlan.parse(order.ordering, start_pwp(order.object), PlanItems::value, AnvilRulesConfig.rules());
     }
 
     private static int start_pwp(ItemStack object) {

@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import net.nosam08.enchantmaxxing.aom.graph.AnvilPlan;
+import net.nosam08.enchantmaxxing.aom.rules.AnvilRules;
 
 /**
  * What repairing a finished item costs, so the plan screen can carry on past the last combine.
@@ -44,13 +44,17 @@ public final class RepairGuide {
     }
 
     /** One anvil repair in a row of them, each starting from the penalty the last one left. */
-    public record Repair(int number, int pwp, int material_cost, int item_cost, int pwp_after) {
+    public record Repair(int number, int pwp, int material_cost, int item_cost, int pwp_after, AnvilRules rules) {
+        public Repair(int number, int pwp, int material_cost, int item_cost, int pwp_after) {
+            this(number, pwp, material_cost, item_cost, pwp_after, AnvilRules.VANILLA);
+        }
+
         public boolean material_ok() {
-            return this.material_cost < AnvilPlan.TOO_EXPENSIVE;
+            return !this.rules.too_expensive(this.material_cost);
         }
 
         public boolean item_ok() {
-            return this.item_cost < AnvilPlan.TOO_EXPENSIVE;
+            return !this.rules.too_expensive(this.item_cost);
         }
 
         /** Whether either full repair is still allowed. */
@@ -79,8 +83,11 @@ public final class RepairGuide {
     public final int copy_enchant_cost;
     /** Anvil repairs in order, up to and including the first one Survival refuses. */
     public final List<Repair> repairs;
+    /** The anvil rules the repairs are priced under. */
+    public final AnvilRules rules;
 
-    private RepairGuide(int pwp, int max_durability, boolean mending, int copy_enchant_cost) {
+    private RepairGuide(int pwp, int max_durability, boolean mending, int copy_enchant_cost, AnvilRules rules) {
+        this.rules = rules;
         this.pwp = Math.max(0, pwp);
         this.max_durability = max_durability;
         this.mending = mending;
@@ -96,7 +103,12 @@ public final class RepairGuide {
      * @param copy_enchant_cost what a second enchanted copy's enchantments would cost as a sacrifice
      */
     public static RepairGuide of(int pwp, int max_durability, boolean mending, int copy_enchant_cost) {
-        return new RepairGuide(pwp, max_durability, mending, copy_enchant_cost);
+        return of(pwp, max_durability, mending, copy_enchant_cost, AnvilRules.VANILLA);
+    }
+
+    /** The same guide priced under other anvil rules. */
+    public static RepairGuide of(int pwp, int max_durability, boolean mending, int copy_enchant_cost, AnvilRules rules) {
+        return new RepairGuide(pwp, max_durability, mending, copy_enchant_cost, rules);
     }
 
     private List<Repair> build_repairs() {
@@ -104,8 +116,8 @@ public final class RepairGuide {
         if (this.max_durability <= 0) return out;
         int pwp = this.pwp;
         for (int number = 1; number <= MAX_ROWS; number++) {
-            int after = AnvilPlan.next_pwp(pwp, 0);
-            var repair = new Repair(number, pwp, pwp + this.full_units, pwp + PLAIN_ITEM_COST, after);
+            int after = this.rules.next(pwp, 0);
+            var repair = new Repair(number, pwp, pwp + this.full_units, pwp + PLAIN_ITEM_COST, after, this.rules);
             out.add(repair);
             if (!repair.possible()) break;
             pwp = after;
@@ -117,6 +129,11 @@ public final class RepairGuide {
         if (this.max_durability <= 0) return Verdict.UNBREAKABLE;
         if (this.mending) return Verdict.MENDING;
         return this.anvil_repairs_left() > 0 ? Verdict.ANVIL : Verdict.LOCKED;
+    }
+
+    /** Whether the anvil still allows repairs after the last row, so there is no count to give. */
+    public boolean endless() {
+        return !this.repairs.isEmpty() && this.repairs.get(this.repairs.size() - 1).possible();
     }
 
     /** Full anvil repairs (the cheaper of material or a plain copy) before Survival says Too Expensive. */

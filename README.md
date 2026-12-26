@@ -184,6 +184,14 @@ Experiments live in the config's **Labs** category. They are off until you turn 
 - **Technical AOM Graph** turns the order graph into the full plan, for when you want to know how it works and not just what to merge. It adds the total levels, steps, rounds, biggest step and final work penalty, the 0, 1, 3, 7, 15, 31, 63 penalty ladder, each merge's level cost, and a table of every anvil use. Purple lines mark what goes in the right slot. Steps in the same round can be done in any order. Point at a step in the graph or the table and it lights up in both.
 - **Vivid** gives the merge groups in the Y menu bright colors: gold for the pairs to merge first, then aqua, pink and white working outward. Without it the same steps are muted sand, slate, mauve and gray.
 
+## Anvil Rules
+
+For servers and modpacks that change the anvil. With **Anvil Rules** on, FTT plans under the settings below it, never picks a step the anvil would refuse, and prices the order graph and Repair Guidance the same way. If no order fits, the Y menu shows the cheapest one marked "Too Expensive!".
+
+- **Too Expensive Limit** is the level cost at which the anvil refuses a step: 40 in vanilla, 0 for no limit.
+- **Work Penalty** is how the penalty grows with each use: **Doubles** (vanilla: 0, 1, 3, 7, 15), **Adds One**, or **Never**.
+- **Detect Mods** follows Too Cheap, No Too Expensive, Enchantments Unbound, Anvil Tweak and NoAddRepCost when they are installed next to FTT, over the two settings above. A mod that only runs on the server can't be seen from your side, so set the rules yourself there.
+
 ## Checklist
 
 - **Inline** puts each checklist box right on its book in the Y menu, in place of the ☑ button. Click the book to tick it. A finished book turns gray, and a whole group turns gray once every book in it is finished, so whatever is still light is what you have left to do. The order graph gets the same boxes, and ticking a book in either place ticks it in both.

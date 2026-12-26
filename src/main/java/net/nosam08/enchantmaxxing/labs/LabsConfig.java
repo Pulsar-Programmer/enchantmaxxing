@@ -3,6 +3,7 @@ package net.nosam08.enchantmaxxing.labs;
 import main.walksy.lib.api.config.option.Category;
 import main.walksy.lib.api.config.option.OptionGroup;
 import main.walksy.lib.api.config.option.Options;
+import net.nosam08.enchantmaxxing.aom.rules.AnvilRulesConfig;
 import net.nosam08.enchantmaxxing.info.IconSet;
 import net.nosam08.enchantmaxxing.notes.ItemNotesConfig;
 
@@ -42,6 +43,9 @@ public final class LabsConfig {
     /** Enables the item note commands and tooltip display. */
     public static boolean item_notes = false;
 
+    /** Plans anvil orders under the limit and work penalty set in {@link AnvilRulesConfig}. */
+    public static boolean anvil_rules = false;
+
     private LabsConfig() {}
 
     /** The "Labs" config category, a section per feature. */
@@ -69,6 +73,7 @@ public final class LabsConfig {
                     .description("Bright merge groups in the Anvil Ordering Menu.")
                     .build())
                 .build())
+            .group(AnvilRulesConfig.group())
             .group(OptionGroup.builder("Checklist")
                 .option(Options.ofBoolean("Inline", () -> inline, false, v -> inline = v)
                     .description("Checkboxes on the books in the Anvil Ordering Menu.")
