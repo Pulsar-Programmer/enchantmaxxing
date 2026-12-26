@@ -1,0 +1,59 @@
+{
+    "title.enchantify.config": "Nastavení FTT",
+    "key.category.enchantify.main": "Nastavení FTT",
+
+    "category.enchantify.general": "Obecné",
+    "option.enchantify.defaultX": "Ve výchozím stavu maximalizovat předměty",
+    "option.enchantify.defaultX.tooltip": "Přeskočí stisk tlačítka `X`, který je nutný pro zahájení maximalizace předmětu.",
+    "option.enchantify.hoverColor": "Barva očarování v popisku",
+    "option.enchantify.hoverColor.tooltip": "Barva potřebných očarování zobrazených pod předmětem.",
+    "option.enchantify.is_static": "Statické poznámky Enchantmax",
+    "option.enchantify.is_static.tooltip": "Určuje, zda maximalizovat již použitá očarování.",
+
+    "category.enchantify.menu": "Nabídka",
+    "option.enchantify.do_autofuse": "Afterfuse v nabídce",
+    "option.enchantify.do_autofuse.tooltip": "Určuje, zda použít vylepšení Afterfuse v nabídce úprav očarování.",
+    "option.enchantify.anvil_apply_sound": "Zvuk kovadliny při použití",
+    "option.enchantify.anvil_apply_sound.tooltip": "Určuje, zda se při kliknutí na Použít přehraje zvuk kovadliny.",
+    "option.enchantify.do_fancy_menu": "Ozdobná nabídka",
+    "option.enchantify.do_fancy_menu.tooltip": "Určuje, zda použít ozdobnou nebo běžnou nabídku.",
+    "option.enchantify.force_combinable": "Vynutit kombinovatelná očarování",
+    "option.enchantify.force_combinable.tooltip": "Ignoruje veškerou vzájemnou výlučnost očarování, takže lze kombinovat jakákoli (např. všechny ochrany). Použijte s mody kompatibility, které povolují kombinování na kovadlině, ale ne herní kontrolu canBeCombined. Mody, které upravují canBeCombined, se rozpoznají automaticky a tuto volbu nepotřebují.",
+    "option.enchantify.curse_order": "Pořadí kleteb",
+    "option.enchantify.curse_order.tooltip": "Určuje pořadí kleteb v nabídce.",
+    "option.enchantify.top": "NAHOŘE",
+    "option.enchantify.bottom": "DOLE",
+    "option.enchantify.off": "VYP.",
+    "option.enchantify.random": "NÁHODNĚ",
+
+    "category.enchantify.anvil": "Priorita kovadliny",
+    "option.enchantify.do_anvil_notes": "Poznámky priority kovadliny",
+    "option.enchantify.do_anvil_notes.tooltip": "Určuje, zda zobrazovat poznámky priority kovadliny.",
+    "option.enchantify.next_fuse_color": "Barva dalšího spojení",
+    "option.enchantify.next_fuse_color.tooltip": "Barva poznámek priority kovadliny.",
+
+    "key.enchantify.opengui": "Otevřít nabídku úprav Enchantmaxxing",
+    "key.enchantify.ordering": "Otevřít nabídku pořadí na kovadlině",
+    "key.enchantify.graph": "Otevřít graf pořadí pro předmět pod kurzorem",
+
+    "option.enchantify.enchantmax.back": "Zpět",
+    "option.enchantify.enchantmax.apply": "Použít",
+    "enchantment.level.0": "Ø",
+
+    "gui.enchantify.profile.none": "Žádný",
+    "gui.enchantify.profile.default": "Výchozí",
+    "gui.enchantify.profile.select": "Vybrat profil",
+    "gui.enchantify.profile.add": "Přidat profil",
+    "gui.enchantify.profile.save": "Uložit profil",
+    "gui.enchantify.profile.delete": "Smazat profil",
+    "gui.enchantify.profile.create": "Vytvořit profil",
+
+    "gui.enchantify.calculating": "Výpočet…",
+    "gui.enchantify.task.cancel": "Zrušit úkol",
+    "gui.enchantify.task.view_graph": "Zobrazit graf pořadí",
+    "gui.enchantify.task.total_cost": "Celková cena v úrovních",
+    "gui.enchantify.graph.cost": "Cena: %s",
+    "message.enchantify.calculating_order": "Výpočet pořadí…",
+
+    "modmenu.descriptionTranslation.enchantify": "Mod, který pomáhá maximalizovat očarování předmětů."
+}
