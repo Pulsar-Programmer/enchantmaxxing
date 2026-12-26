@@ -45,10 +45,10 @@ import net.nosam08.enchantmaxxing.ui.VerticalAlignment;
  * <p>Each group of linked enchantments is a grid: one column per bucket, and one button per enchantment that
  * stretches across every bucket it belongs to, so it is shown and picked once. Picks are tracked per
  * enchantment, so moving to another bucket keeps whatever the two buckets share. Enchantments that would
- * replace a current pick are dimmed, and clicking one swaps it in. The strip above each grid lights the
- * buckets the current picks still fit. In very large groups, interchangeable
- * enchantments share a row as small columns of their own. Everything in one group sits together in a well; the enchantments
- * below the wells conflict with nothing. See {@link net.nosam08.enchantmaxxing.emm.afterfuse.Afterfuse} for
+ * replace a current pick are dimmed, and clicking one swaps it in. In very large groups, interchangeable
+ * enchantments share a row as small columns of their own. Everything in one group sits together in a well;
+ * the enchantments below the wells conflict with nothing. See
+ * {@link net.nosam08.enchantmaxxing.emm.afterfuse.Afterfuse} for
  * the layout, including the rare groups where a button has to be drawn in several linked pieces.
  *
  * <p>Everything else (level picking, Apply, profiles) is inherited from {@link EnchantmaxMenu}.
@@ -68,9 +68,6 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
     private static final int SCROLLBAR = 4;
 
     private static final int LINKED_OUTLINE = 0xFFB088FF;
-    private static final int COLUMN_LIT = 0xFF55FF55;
-    private static final int COLUMN_FREE = 0xFF8A8A8A;
-    private static final int COLUMN_OUT = 0xFF202020;
     private static final int GRID_LINE = 0x40FFFFFF;
 
     private final EnchantmaxBuilder.AfterfusePlan plan;
@@ -78,8 +75,6 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
 
     /** One per enchantment, holding every button that stands for it. */
     private final Map<Enchantment, Slot> slots = new HashMap<>();
-    /** The column strips above each grid, per group. */
-    private final List<List<BoxComponent>> strips = new ArrayList<>();
     /** The enchantment whose level rows are open. */
     private Slot open;
 
@@ -120,7 +115,6 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
     @Override
     public ArrayList<UIComponent> buttons() {
         slots.clear();
-        strips.clear();
         open = null;
 
         var reg = EnchantmaxBuilder.all_enchantments();
@@ -185,22 +179,6 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
         int k = group.columnCount();
         var grid = UIContainers.verticalFlow(Sizing.content(), Sizing.content());
         grid.horizontalAlignment(HorizontalAlignment.LEFT);
-
-        ///The strip: one bar per bucket, lit while the current picks fit in it. Only with every bucket shown.
-        List<BoxComponent> strip = new ArrayList<>();
-        if (k > 1 && !group.partial()) {
-            var header = UIContainers.horizontalFlow(Sizing.content(), Sizing.content());
-            for (int c = 0; c < k; c++) {
-                var bar = new BoxComponent(Sizing.fixed(width), Sizing.fixed(2));
-                bar.color(Color.ofArgb(COLUMN_FREE));
-                strip.add(bar);
-                header.child(bar);
-                if (c < k - 1) header.child(new BoxComponent(Sizing.fixed(GAP), Sizing.fixed(2)).color(Color.ofArgb(0)));
-            }
-            header.margins(Insets.bottom(3));
-            grid.child(header);
-        }
-        strips.add(strip);
 
         Map<AfterfuseCell<Enchantment>, UIComponent> built = new HashMap<>();
         for (var cell : group.cells()) {
@@ -426,7 +404,7 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
 
     // ------------------------------------------------------------------ showing state
 
-    /** Dims what a pick would replace, and lights the buckets the picks fit. */
+    /** Dims what a pick would replace. */
     private void refresh() {
         for (var entry : slots.entrySet()) {
             List<Component> replaces = new ArrayList<>();
@@ -435,20 +413,6 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
                 if (other != null) replaces.add(enchantment_text(other.holder, selection.picks().get(conflict)));
             }
             for (var piece : entry.getValue().pieces) piece.button.replaces(replaces);
-        }
-
-        var picked = selection.picks().keySet();
-        var groups = plan.groups();
-        for (int i = 0; i < groups.size() && i < strips.size(); i++) {
-            var strip = strips.get(i);
-            if (strip.isEmpty()) continue;
-            var group = groups.get(i);
-            boolean any = group.items().stream().anyMatch(picked::contains);
-            boolean[] active = group.activeColumns(picked);
-            for (int c = 0; c < strip.size(); c++) {
-                int color = !any ? COLUMN_FREE : active[c] ? COLUMN_LIT : COLUMN_OUT;
-                strip.get(c).color(Color.ofArgb(color));
-            }
         }
     }
 }

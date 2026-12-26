@@ -265,8 +265,7 @@ class AfterfuseTest {
                 Set<String> picked = selection.picks().keySet();
                 for (String a : picked) for (String b : picked) assertFalse(inc.test(a, b));
                 for (var g : groups) {
-                    boolean any = false;
-                    for (boolean on : g.activeColumns(picked)) any |= on;
+                    boolean any = g.columns().stream().anyMatch(c -> picked.stream().allMatch(p -> !g.items().contains(p) || c.contains(p)));
                     assertTrue(any || g.partial(), "picks " + picked + " fit no bucket of\n" + g.display());
                 }
             }
@@ -296,17 +295,6 @@ class AfterfuseTest {
         assertEquals(Map.of("A", 3), s.picks());
         assertTrue(s.unpick("A"));
         assertFalse(s.unpick("A"));
-    }
-
-    @Test
-    void activeColumnsFollowThePicks() {
-        var g = only(plan("A B C D", "A-B B-C C-D"));
-        boolean[] none = g.activeColumns(List.of());
-        for (boolean on : none) assertTrue(on);
-        boolean[] withA = g.activeColumns(List.of("A"));
-        for (int c = 0; c < g.columnCount(); c++) {
-            assertEquals(g.columns().get(c).contains("A"), withA[c]);
-        }
     }
 
     // ------------------------------------------------------------------ helpers

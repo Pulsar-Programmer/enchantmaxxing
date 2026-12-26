@@ -1,7 +1,6 @@
 package net.nosam08.enchantmaxxing.emm.afterfuse;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -73,27 +72,6 @@ public final class AfterfuseGroup<T> {
     /** Whether a single enchantment with no conflicts makes up the whole group. */
     public boolean single() {
         return items.size() == 1;
-    }
-
-    /**
-     * For each column, whether it holds every one of {@code selected} that belongs to this group. These are
-     * the buckets the current picks still fit in. Because picks are always kept compatible, at least one
-     * column is lit whenever the group has a pick, unless the columns are {@link #partial()}.
-     */
-    public boolean[] activeColumns(Collection<? extends T> selected) {
-        boolean[] active = new boolean[columns.size()];
-        for (int c = 0; c < columns.size(); c++) {
-            List<T> column = columns.get(c);
-            boolean ok = true;
-            for (T s : selected) {
-                if (items.contains(s) && !column.contains(s)) {
-                    ok = false;
-                    break;
-                }
-            }
-            active[c] = ok;
-        }
-        return active;
     }
 
     /** Debug view, one row per line, with {@code |} between columns. */
