@@ -96,7 +96,7 @@ public class EnchantmentButton extends ButtonComponent {
 
     /** Whether the Icon Buttons setting is on, so the button shows the sprite and the name moves to the tooltip. */
     private static boolean iconMode() {
-        return EnchantifyClient.CONFIG.icon_buttons;
+        return LabsConfig.icon_buttons;
     }
 
     /** The numeral shown after the sprite in an icon button, or null at level 0. */

@@ -56,9 +56,6 @@ public class EnchantifyConfigDefinition implements WalksyLibConfig {
             .option(bool("Toggle Max Level",
                 () -> cfg.toggle_max_level, def.toggle_max_level, v -> cfg.toggle_max_level = v,
                 "Clicking an enchantment picks its highest level, and clicking again deselects it. Turn off to choose levels with buttons."))
-            .option(bool("Icon Buttons",
-                () -> cfg.icon_buttons, def.icon_buttons, v -> cfg.icon_buttons = v,
-                "Shows each enchantment as its sprite instead of its name. Hover a button to see the name."))
             .option(bool("Force Combinable Enchantments",
                 () -> cfg.force_combinable, def.force_combinable, v -> cfg.force_combinable = v,
                 "Ignores enchantment exclusivity so any enchantments can be combined (e.g. all protections)."))
