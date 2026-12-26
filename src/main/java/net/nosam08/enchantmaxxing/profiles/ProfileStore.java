@@ -168,7 +168,16 @@ public class ProfileStore {
         // Snapshot path + bytes now, then hand the blocking write off-thread.
         final Path dir = current_dir;
         final byte[] bytes = GSON.toJson(root).getBytes(StandardCharsets.UTF_8);
-        write_async(dir, "profiles.json", bytes);
+        IO.execute(() -> write(dir, bytes));
+    }
+
+    private static void write(Path dir, byte[] bytes) {
+        try {
+            Files.createDirectories(dir);
+            Files.write(dir.resolve("profiles.json"), bytes);
+        } catch (IOException e) {
+            EnchantifyClient.LOGGER.error("Failed to save enchant profiles", e);
+        }
     }
 
     /** Replaces the in-memory active tasks with whatever is saved for this world. */
