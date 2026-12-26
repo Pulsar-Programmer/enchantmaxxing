@@ -82,7 +82,7 @@ Everything below this line is written by AI, not the maintainer. That is the poi
 
 # Enchantment Tooltips
 
-Hover an enchantment in the maxing menu to see what it does. The Tooltips page of the config picks what the tooltip shows (the name, a short description, the max level and the enchantment's icon) or turns tooltips off. Turn everything but the icon off to see just the picture. The Icon Buttons option in the Labs page (on by default) draws each enchantment as its icon instead of its name, and the name moves into the tooltip.
+Hover an enchantment in the maxing menu to see what it does. The Tooltips page of the config picks what the tooltip shows (the name, a short description, the max level and the enchantment's icon) or turns tooltips off. Turn everything but the icon off to see just the picture. The Icon Buttons option in the Labs page draws each enchantment as its icon instead of its name, and the name moves into the tooltip.
 
 Descriptions use the `enchantment.<namespace>.<path>.desc` lang keys, the same ones the Enchantment Descriptions mod uses, so modded enchantments that ship those keys get a description too. A resource pack can reword any of them.
 
@@ -177,11 +177,13 @@ Experiments live in the config's **Labs** category. They are off until you turn 
 
 ## Enchantmaxxing Menu
 
+- **Icon Buttons** draws each enchantment in the X menu as its icon, with the name in the tooltip. An enchantment without an icon shows as an enchanted book.
 - **Glint** picks how selected enchantments look in the X menu. **Default** is the usual glint, **Purple** is the sweeping glint Minecraft puts on enchanted items, and **Blue Fire** is animated blue flames.
 
 ## Anvil Ordering
 
 - **Technical AOM Graph** turns the order graph into the full plan, for when you want to know how it works and not just what to merge. It adds the total levels, steps, rounds, biggest step and final work penalty, the 0, 1, 3, 7, 15, 31, 63 penalty ladder, each merge's level cost, and a table of every anvil use. Purple lines mark what goes in the right slot. Steps in the same round can be done in any order. Point at a step in the graph or the table and it lights up in both.
+- **Repair Guidance** adds a section under the order graph on keeping the item repaired once it is maxed: how much XP Mending needs for a full repair, how many anvil repairs are left, and a table of what each one costs with materials or a plain copy as the work penalty (WP) grows.
 - **Vivid** gives the merge groups in the Y menu bright colors: gold for the pairs to merge first, then aqua, pink and white working outward. Without it the same steps are muted sand, slate, mauve and gray.
 
 ## Anvil Rules

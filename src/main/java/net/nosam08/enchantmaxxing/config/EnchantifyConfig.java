@@ -42,7 +42,7 @@ public class EnchantifyConfig {
     public boolean do_fancy_menu = false; //TODO
 
     /** Determines the order of the curses in the menu. */
-    public CurseOrderOptions curse_order = CurseOrderOptions.BOTTOM;
+    public CurseOrderOptions curse_order = CurseOrderOptions.OFF;
 
     /** Shows a tooltip when hovering an enchantment button in the menu. Turn off to hide them all. */
     public boolean enchant_tooltips = true;
