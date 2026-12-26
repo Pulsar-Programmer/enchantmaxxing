@@ -315,14 +315,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
 
     /** Creates a pair of items. */
     public static UIComponent item_pair(UIComponent left, UIComponent right){
-        var container = UIContainers.horizontalFlow(Sizing.content(), Sizing.content())
-        .children(Arrays.asList(left, right))
-        // .padding(Insets.both(0, 2))
-        .surface(Surface.PANEL_INSET) //WELLS effect 
-        .verticalAlignment(VerticalAlignment.CENTER)
-        .horizontalAlignment(HorizontalAlignment.CENTER)
-        .margins(Insets.both(1, 1));
-        return container;
+        return new MergePair(left, right);
     }
 
     /** Exactly item but handles if OBJ is given. To be used with the order component creator. */

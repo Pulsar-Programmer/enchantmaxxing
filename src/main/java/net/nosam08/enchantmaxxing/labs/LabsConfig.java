@@ -13,6 +13,9 @@ public final class LabsConfig {
     /** Marks a book's box partial by itself once the book is found (inventory, containers, villagers). */
     public static boolean autocheck = false;
 
+    /** Bright colors for the merge groups in the Anvil Ordering Menu, in place of the muted ones. */
+    public static boolean vivid = false;
+
     private LabsConfig() {}
 
     /** The "Labs" config category. */
@@ -23,6 +26,9 @@ public final class LabsConfig {
                 .build())
             .option(Options.ofBoolean("Autocheck", () -> autocheck, false, v -> autocheck = v)
                 .description("Marks books you already have.")
+                .build())
+            .option(Options.ofBoolean("Vivid", () -> vivid, false, v -> vivid = v)
+                .description("Bright merge groups in the Anvil Ordering Menu.")
                 .build())
             .build();
         return Category.builder("Labs").group(group).build();

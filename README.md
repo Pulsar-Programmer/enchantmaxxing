@@ -137,6 +137,7 @@ Experiments live in the config's **Labs** category. They are off until you turn 
 
 - **Inline** puts each checklist box right on its book in the Y menu, in place of the ☑ button. Click the book to tick it. A finished book turns gray, and a whole group turns gray once every book in it is finished, so whatever is still light is what you have left to do.
 - **Autocheck** puts the partial bar on a book by itself once FTT finds one in your inventory, a container you opened or a villager's trades. The green check stays yours to give.
+- **Vivid** gives the merge groups in the Y menu bright colors: gold for the pairs to merge first, then aqua, pink and white working outward. Without it the same steps are muted sand, slate, mauve and gray.
 
 # The /cftt Command
 

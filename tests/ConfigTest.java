@@ -34,6 +34,7 @@ class ConfigTest {
         assertFalse(c.do_fancy_menu);
         assertFalse(net.nosam08.enchantmaxxing.labs.LabsConfig.inline);
         assertFalse(net.nosam08.enchantmaxxing.labs.LabsConfig.autocheck);
+        assertFalse(net.nosam08.enchantmaxxing.labs.LabsConfig.vivid);
         assertEquals(CurseOrderOptions.BOTTOM, c.curse_order);
         assertEquals(0xFFA500, c.hoverColor.getRGB() & 0xFFFFFF);
     }

@@ -3,6 +3,7 @@ package net.nosam08.enchantmaxxing.labs;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
@@ -50,13 +51,16 @@ public final class InlineChecklist extends FlowLayout {
 
         Map<String, Entry> entries = new HashMap<>();
         for (Entry entry : Checklist.entries(profile, this.order)) entries.put(entry.row().need().id(), entry);
-        this.add_boxes(row, order.object, entries);
+        this.add_boxes(row, order.object, entries, () -> false);
     }
 
-    private void add_boxes(UIComponent component, ItemStack subject, Map<String, Entry> entries) {
+    private void add_boxes(UIComponent component, ItemStack subject, Map<String, Entry> entries, BooleanSupplier outer_done) {
         if (component instanceof ParentUIComponent parent) {
-            parent.surface((context, c) -> (this.done(parent) ? Surface.PANEL_INSET_GRAY : Surface.PANEL_INSET).draw(context, parent));
-            for (UIComponent child : parent.children()) this.add_boxes(child, subject, entries);
+            Surface unfinished = parent.surface();
+            // A pair inside a finished group is finished too, even with a single book in it.
+            BooleanSupplier finished = () -> outer_done.getAsBoolean() || this.done(parent);
+            parent.surface((context, c) -> (finished.getAsBoolean() ? Surface.PANEL_INSET_GRAY : unfinished).draw(context, parent));
+            for (UIComponent child : parent.children()) this.add_boxes(child, subject, entries, finished);
         } else if (component instanceof ItemComponent book
             && book.stack() != subject && book.stack().getItem() == Items.ENCHANTED_BOOK) {
             for (var enchantment : Enchantips.effective_enchantments(book.stack()).keySet()) {
