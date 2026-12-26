@@ -8,7 +8,7 @@ public class EnchantifyConfig {
     
     /** Skips the `X` button press required to start maxing out an item. */
     //automatically applies the default profile of the item
-    public boolean defaultX = true;
+    public boolean defaultX = false;
 
     /** Determines whether to enchantmax enchantments that are already applied. */
     public boolean is_static = false;
@@ -23,10 +23,10 @@ public class EnchantifyConfig {
     public boolean force_combinable = false;
 
     /**
-     * Shows the row of level buttons when an enchantment is clicked in the Enchantmax menu.
-     * Off by default: a click selects the enchantment at its highest level, and a second click deselects it.
+     * In the Enchantmax menu, a click selects an enchantment at its highest level and a second click
+     * deselects it, with no level buttons. Turn off to show the row of level buttons instead.
      */
-    public boolean choose_levels = false;
+    public boolean toggle_max_level = true;
 
 
 
