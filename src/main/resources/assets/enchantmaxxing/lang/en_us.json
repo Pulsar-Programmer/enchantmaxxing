@@ -57,9 +57,9 @@
 
     "modmenu.descriptionTranslation.enchantify": "Mod that helps max out enchants on items.",
 
-    "command.enchantify.ftt.applied": "Applied %s to %s",
-    "command.enchantify.ftt.removed": "Removed %s from %s",
-    "command.enchantify.ftt.unknown": "Unknown enchantment: %s",
-    "command.enchantify.ftt.empty_hand": "Hold the item you want to enchant in your main hand",
-    "command.enchantify.ftt.not_creative": "/ftt only works in creative mode"
+    "command.enchantify.cftt.applied": "Applied %s to %s",
+    "command.enchantify.cftt.removed": "Removed %s from %s",
+    "command.enchantify.cftt.unknown": "Unknown enchantment: %s",
+    "command.enchantify.cftt.empty_hand": "Hold the item you want to enchant in your main hand",
+    "command.enchantify.cftt.not_creative": "/cftt only works in creative mode"
 }

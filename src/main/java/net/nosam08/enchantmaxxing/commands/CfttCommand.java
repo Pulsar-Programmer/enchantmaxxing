@@ -24,8 +24,8 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 
 /**
- * {@code /ftt <enchantment> [level]}: a creative-mode shortcut that puts an enchantment straight onto the
- * item in your main hand, e.g. {@code /ftt mending 1} or {@code /ftt minecraft:sharpness}.
+ * {@code /cftt <enchantment> [level]}: a creative-mode shortcut that puts an enchantment straight onto the
+ * item in your main hand, e.g. {@code /cftt mending 1} or {@code /cftt minecraft:sharpness}.
  *
  * <ul>
  *   <li>Leaving out the level applies the enchantment's highest level.</li>
@@ -39,7 +39,7 @@ import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
  * mode: the changed item is sent to the server through the creative inventory, exactly as if you had placed it
  * in your hotbar from the creative menu.
  */
-public final class FttCommand {
+public final class CfttCommand {
 
     /** Highest level an item's enchantment component stores. */
     public static final int MAX_LEVEL = 255;
@@ -47,11 +47,11 @@ public final class FttCommand {
     /** First hotbar slot in the player's inventory menu, which is how the creative slot packet numbers slots. */
     private static final int HOTBAR_MENU_SLOT_START = 36;
 
-    private FttCommand() {
+    private CfttCommand() {
     }
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(ClientCommands.literal("ftt")
+        dispatcher.register(ClientCommands.literal("cftt")
             .then(ClientCommands.argument("enchantment", IdentifierArgument.id())
                 // Enchantments come from the server's registries, so suggest from the live connection.
                 .suggests((context, builder) -> {
@@ -76,7 +76,7 @@ public final class FttCommand {
         }
 
         if (!player.hasInfiniteMaterials()) {
-            source.sendError(Component.translatable("command.enchantify.ftt.not_creative"));
+            source.sendError(Component.translatable("command.enchantify.cftt.not_creative"));
             return 0;
         }
 
@@ -84,14 +84,14 @@ public final class FttCommand {
         Registry<Enchantment> enchantments = enchantments();
         Optional<Holder.Reference<Enchantment>> found = enchantments == null ? Optional.empty() : enchantments.get(id);
         if (found.isEmpty()) {
-            source.sendError(Component.translatable("command.enchantify.ftt.unknown", id.toString()));
+            source.sendError(Component.translatable("command.enchantify.cftt.unknown", id.toString()));
             return 0;
         }
         Holder<Enchantment> enchantment = found.get();
 
         ItemStack held = player.getMainHandItem();
         if (held.isEmpty()) {
-            source.sendError(Component.translatable("command.enchantify.ftt.empty_hand"));
+            source.sendError(Component.translatable("command.enchantify.cftt.empty_hand"));
             return 0;
         }
 
@@ -103,10 +103,10 @@ public final class FttCommand {
         client.gameMode.handleCreativeModeItemAdd(result, HOTBAR_MENU_SLOT_START + player.getInventory().getSelectedSlot());
 
         if (level == 0) {
-            source.sendFeedback(Component.translatable("command.enchantify.ftt.removed",
+            source.sendFeedback(Component.translatable("command.enchantify.cftt.removed",
                 enchantment.value().description(), result.getHoverName()));
         } else {
-            source.sendFeedback(Component.translatable("command.enchantify.ftt.applied",
+            source.sendFeedback(Component.translatable("command.enchantify.cftt.applied",
                 Enchantment.getFullname(enchantment, level), result.getHoverName()));
         }
         return Command.SINGLE_SUCCESS;

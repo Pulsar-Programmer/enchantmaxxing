@@ -24,7 +24,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.resources.Identifier;
 import net.nosam08.enchantmaxxing.aom.AnvilMenu;
-import net.nosam08.enchantmaxxing.commands.FttCommand;
+import net.nosam08.enchantmaxxing.commands.CfttCommand;
 import net.nosam08.enchantmaxxing.config.EnchantifyConfig;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
@@ -143,8 +143,8 @@ public class EnchantifyClient implements ClientModInitializer {
             GLOBAL_ARCHETYPES = EnchantmaxBuilder.global_archetypes(entries);
         });
 
-        // /ftt <enchantment> [level]: creative-mode shortcut that enchants the held item.
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, _buildContext) -> FttCommand.register(dispatcher));
+        // /cftt <enchantment> [level]: creative-mode shortcut that enchants the held item.
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, _buildContext) -> CfttCommand.register(dispatcher));
 
         // Load this world's saved profiles once joined; flush them on disconnect.
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> ProfileStore.on_join(client));
