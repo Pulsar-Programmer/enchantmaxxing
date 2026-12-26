@@ -1,0 +1,59 @@
+{
+    "title.enchantify.config": "FTT Ayarları",
+    "key.category.enchantify.main": "FTT Ayarları",
+
+    "category.enchantify.general": "Genel",
+    "option.enchantify.defaultX": "Eşyaları varsayılan olarak en üst seviyeye çıkar",
+    "option.enchantify.defaultX.tooltip": "Bir eşyayı en üst seviyeye çıkarmaya başlamak için gereken `X` düğmesine basmayı atlar.",
+    "option.enchantify.hoverColor": "İpucundaki büyü rengi",
+    "option.enchantify.hoverColor.tooltip": "Eşyanın altında görünen gerekli büyülerin rengi.",
+    "option.enchantify.is_static": "Sabit Enchantmax notları",
+    "option.enchantify.is_static.tooltip": "Zaten uygulanmış büyülerin de en üst seviyeye çıkarılıp çıkarılmayacağını belirler.",
+
+    "category.enchantify.menu": "Menü",
+    "option.enchantify.do_autofuse": "Menüde Afterfuse kullan",
+    "option.enchantify.do_autofuse.tooltip": "Büyü düzenleme menüsündeki Afterfuse geliştirmesinin kullanılıp kullanılmayacağını belirler.",
+    "option.enchantify.anvil_apply_sound": "Uygularken örs sesi",
+    "option.enchantify.anvil_apply_sound.tooltip": "Eşyana Uygula'ya tıkladığında örs sesinin çalıp çalmayacağını belirler.",
+    "option.enchantify.do_fancy_menu": "Süslü menü",
+    "option.enchantify.do_fancy_menu.tooltip": "Süslü menünün mü yoksa normal menünün mü kullanılacağını belirler.",
+    "option.enchantify.force_combinable": "Büyüleri birleştirmeye zorla",
+    "option.enchantify.force_combinable.tooltip": "Büyüler arasındaki tüm dışlamaları yok sayar, böylece her büyü üst üste eklenebilir (ör. tüm korumalar). Örste birleştirmeye izin veren ama oyunun canBeCombined denetimini açmayan uyumluluk modlarıyla kullan. canBeCombined'ı değiştiren modlar otomatik algılanır ve buna ihtiyaç duymaz.",
+    "option.enchantify.curse_order": "Lanet sırası",
+    "option.enchantify.curse_order.tooltip": "Lanetlerin menüdeki sırasını belirler.",
+    "option.enchantify.top": "ÜSTTE",
+    "option.enchantify.bottom": "ALTTA",
+    "option.enchantify.off": "KAPALI",
+    "option.enchantify.random": "RASTGELE",
+
+    "category.enchantify.anvil": "Örs önceliği",
+    "option.enchantify.do_anvil_notes": "Örs öncelik notları",
+    "option.enchantify.do_anvil_notes.tooltip": "Örs öncelik notlarının gösterilip gösterilmeyeceğini belirler.",
+    "option.enchantify.next_fuse_color": "Sonraki birleştirme rengi",
+    "option.enchantify.next_fuse_color.tooltip": "Örs öncelik notlarının rengi.",
+
+    "key.enchantify.opengui": "Enchantmaxxing düzenleme menüsünü aç",
+    "key.enchantify.ordering": "Örs sıralama menüsünü aç",
+    "key.enchantify.graph": "İmlecin altındaki eşyanın sıra grafiğini aç",
+
+    "option.enchantify.enchantmax.back": "Geri",
+    "option.enchantify.enchantmax.apply": "Uygula",
+    "enchantment.level.0": "Ø",
+
+    "gui.enchantify.profile.none": "Yok",
+    "gui.enchantify.profile.default": "Varsayılan",
+    "gui.enchantify.profile.select": "Profil seç",
+    "gui.enchantify.profile.add": "Profil ekle",
+    "gui.enchantify.profile.save": "Profili kaydet",
+    "gui.enchantify.profile.delete": "Profili sil",
+    "gui.enchantify.profile.create": "Profil oluştur",
+
+    "gui.enchantify.calculating": "Hesaplanıyor…",
+    "gui.enchantify.task.cancel": "Görevi iptal et",
+    "gui.enchantify.task.view_graph": "Sıra grafiğini göster",
+    "gui.enchantify.task.total_cost": "Toplam seviye maliyeti",
+    "gui.enchantify.graph.cost": "Maliyet: %s",
+    "message.enchantify.calculating_order": "Sıra hesaplanıyor…",
+
+    "modmenu.descriptionTranslation.enchantify": "Eşyalardaki büyüleri en üst seviyeye çıkarmana yardım eden mod."
+}
