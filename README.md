@@ -116,7 +116,7 @@ FTT runs the math so you do not have to. Press Y and it hands you the cheapest o
 
 Read the graph left to right. Your item and books start on the left, each number is a merge, and you do them in that order until you reach the finished item on the right. The upper item of each pair goes in the anvil's left slot, the lower one in the right. A red frame means Survival would call that merge Too Expensive.
 
-The solver thinks on its own thread, so even a monster build never stalls your game. You will see a quiet "Calculating..." while it works, then the answer drops in the moment it is ready. It remembers what it solved, so you only pay for the thinking once.
+The solver thinks on its own thread, so even a monster build never stalls your game. You will see a quiet "Calculating..." while it works, then the answer drops in the moment it is ready. Click the ✕ next to it to drop the task and stop the solve. It remembers what it solved, so you only pay for the thinking once.
 
 # Controls
 

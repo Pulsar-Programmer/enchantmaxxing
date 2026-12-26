@@ -150,6 +150,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         return UIContainers.horizontalFlow(Sizing.content(), Sizing.content())
             .child(item_stack(k.inner()))
             .child(label)
+            .child(x_button(k, minecraft))
             .verticalAlignment(VerticalAlignment.CENTER)
             .horizontalAlignment(HorizontalAlignment.CENTER)
             .margins(Insets.vertical(2));
@@ -211,7 +212,8 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         label.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
             var key = k;
             if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) { // Left click
-                Enchantips.ACTIVE_TASKS.remove(key);
+                var profile = Enchantips.ACTIVE_TASKS.remove(key);
+                if (profile != null) AnvilOrdering.cancel(key, profile);
                 net.nosam08.enchantmaxxing.profiles.ProfileStore.save();
                 minecraft.gui.setScreen(null);
                 minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 1.0F);

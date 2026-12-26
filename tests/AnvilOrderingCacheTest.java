@@ -124,4 +124,25 @@ class AnvilOrderingCacheTest {
         assertFalse(AnvilOrdering.is_loading(key, p));
         assertNotNull(AnvilOrdering.request(key, p));
     }
+
+    @Test
+    void cancelStopsTheSolveAndFreesTheThread() throws InterruptedException {
+        // 18 enchantments take far longer than the deadline below allows for the small one behind them.
+        var big = new EnchantmaxProfile();
+        for (int i = 0; i < 18; i++) big.profile.add(new EnchantmentInstance(reg.add("cancel_" + i, 1 + i % 4, 5), 5));
+        var small = profile(new EnchantmentInstance(sharpness, 3), new EnchantmentInstance(mending, 1));
+        var key = sword(15);
+
+        assertNull(AnvilOrdering.request(key, big));
+        Thread.sleep(200); // let it get going
+        assertTrue(AnvilOrdering.is_loading(key, big));
+        AnvilOrdering.request(key, small);
+        AnvilOrdering.cancel(key, big);
+        assertFalse(AnvilOrdering.is_loading(key, big));
+
+        long deadline = System.currentTimeMillis() + 2_000;
+        while (AnvilOrdering.peek(key, small) == null && System.currentTimeMillis() < deadline) Thread.sleep(10);
+        assertNotNull(AnvilOrdering.peek(key, small), "the cancelled solve still holds the thread");
+        assertNull(AnvilOrdering.peek(key, big));
+    }
 }
