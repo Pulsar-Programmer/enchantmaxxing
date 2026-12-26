@@ -49,7 +49,8 @@ def viewerStubs = tasks.register("compileViewerStubs", JavaCompile) {
 	classpath = files()
 	destinationDirectory = layout.buildDirectory.dir("viewer-stubs")
 	// The empty Identifier in compat-stubs/mc only lets the stubs compile; no class is made for it.
-	options.compilerArgs += ["-implicit:none", "-sourcepath", file("compat-stubs/mc").absolutePath]
+	options.sourcepath = files("compat-stubs/mc")
+	options.compilerArgs += ["-implicit:none"]
 }
 
 dependencies {
