@@ -91,8 +91,8 @@ Descriptions use the `enchantment.<namespace>.<path>.desc` lang keys, the same o
 Modded enchantments can conflict in long chains, and the X menu then repeats the same enchantment in column after column. Turn on **Do Afterfuse in Menu** in the config to fold those repeats together.
 
 - Everything inside one gray well is linked by conflicts. Whatever sits below the wells conflicts with nothing.
-- When a well has columns, each column is a set that works together, and a wide button belongs to every column it covers.
-- Enchantments sharing one box, or a well with no columns, are alternatives: pick one.
+- Each column is a set that works together, and a wide button belongs to every column it covers. Side by side means pick one; stacked means they go together.
+- Huge groups do not repeat every combination. Enchantments that clash with all the same things share one row as small columns, above or below the ones they go with.
 - Some chains cannot be folded completely. An enchantment that still has to appear twice gets a purple outline, and its copies act as one button: open, pick or drop one and the rest follow.
 - Dimmed enchantments clash with something you picked. Click one to swap it in; its tooltip lists what you would lose.
 - The bars on top of the columns turn green while your picks still fit there.

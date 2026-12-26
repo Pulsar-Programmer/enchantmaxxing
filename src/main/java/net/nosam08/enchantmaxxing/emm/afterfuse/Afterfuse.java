@@ -21,11 +21,12 @@ import java.util.function.BiPredicate;
  * which in graph terms is a maximal independent set of the incompatibility graph. Each bucket becomes a
  * column. An enchantment that sits in several buckets is drawn as one wide button across all of them.
  *
- * <h2>Choices</h2>
- * Modded groups often hold many enchantments that are interchangeable: they clash with each other and with
- * exactly the same others. Counted one by one they multiply the buckets (nine of one kind and six of another
- * already make 54), so they are first folded into a single cell, a <em>choice</em>, and everything below
- * works on choices. An enchantment with no such twins is a choice of one.
+ * <h2>Large groups</h2>
+ * A group with up to {@value #MAX_LISTED} buckets gets a column for each. Bucket counts multiply (nine
+ * interchangeable enchantments of one kind and six of another already make 54), so past that,
+ * enchantments that clash with each other and with exactly the same others are folded into a single cell, a
+ * <em>choice</em>, drawn as small columns side by side. Everything below then works on choices. In a listed
+ * group every choice holds one enchantment.
  *
  * <h2>What is and isn't possible</h2>
  * One button can only cover its buckets if those columns are side by side. Asking for a column order where
@@ -49,10 +50,12 @@ import java.util.function.BiPredicate;
 public final class Afterfuse {
 
     /**
-     * Up to this many buckets a group shows all of them, in the best order there is. Bucket counts can double
-     * with every enchantment, so larger groups show a selection instead (see {@link #coveringSets}). There
-     * is no size past which a group is not drawn as a grid.
+     * Up to this many buckets, a group shows every one as a column. Counts can double with each enchantment,
+     * so larger groups are folded, and shown as a selection if that isn't enough (see {@link #coveringSets}).
+     * There is no size past which a group is not drawn as a grid.
      */
+    public static final int MAX_LISTED = 64;
+    /** Column counts up to this are ordered by an exact search; larger ones by a local search. */
     public static final int EXACT_ORDER_LIMIT = 14;
     /** How many different first columns the local search tries. */
     private static final int SEARCH_STARTS = 16;
@@ -114,18 +117,23 @@ public final class Afterfuse {
                 List.of(new AfterfuseCell<>(List.of(items.get(0)), 0, 0, 1, 0, 1)), 1, false);
         }
 
-        List<List<Integer>> twins = choices(conflict);
-        int m = twins.size();
         List<List<T>> choices = new ArrayList<>();
-        boolean[][] between = new boolean[m][m];
-        for (int a = 0; a < m; a++) {
-            choices.add(twins.get(a).stream().<T>map(items::get).toList());
-            for (int b = 0; b < m; b++) between[a][b] = a != b && conflict[twins.get(a).get(0)][twins.get(b).get(0)];
+        for (T item : items) choices.add(List.of(item));
+        List<BitSet> buckets = maximalCompatibleSets(conflict, MAX_LISTED);
+        boolean partial = false;
+        if (buckets == null) {
+            List<List<Integer>> twins = choices(conflict);
+            int m = twins.size();
+            choices.clear();
+            boolean[][] between = new boolean[m][m];
+            for (int a = 0; a < m; a++) {
+                choices.add(twins.get(a).stream().<T>map(items::get).toList());
+                for (int b = 0; b < m; b++) between[a][b] = a != b && conflict[twins.get(a).get(0)][twins.get(b).get(0)];
+            }
+            buckets = maximalCompatibleSets(between, MAX_LISTED);
+            partial = buckets == null;
+            if (partial) buckets = coveringSets(between);
         }
-
-        List<BitSet> buckets = maximalCompatibleSets(between, EXACT_ORDER_LIMIT);
-        boolean partial = buckets == null;
-        if (partial) buckets = coveringSets(between);
 
         int[] order = orderColumns(buckets);
         List<BitSet> ordered = new ArrayList<>();

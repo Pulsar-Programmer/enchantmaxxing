@@ -25,9 +25,4 @@ public record AfterfuseCell<T>(List<T> items, int row, int start, int span, int 
     public boolean split() {
         return parts > 1;
     }
-
-    /** Whether this cell offers several enchantments, of which one can be picked. */
-    public boolean choice() {
-        return items.size() > 1;
-    }
 }

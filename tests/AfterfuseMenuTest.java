@@ -103,8 +103,6 @@ class AfterfuseMenuTest {
         var font = unsafe.allocateInstance(Font.class);
         set(Font.class, "splitter", font, new StringSplitter((codepoint, style) -> 6));
         var connection = unsafe.allocateInstance(ClientPacketListener.class);
-        set(ClientPacketListener.class, "registryAccess", connection,
-            new RegistryAccess.ImmutableRegistryAccess(Map.of(Registries.ENCHANTMENT, enchants.registry)).freeze());
         var player = unsafe.allocateInstance(LocalPlayer.class);
         set(LocalPlayer.class, "connection", player, connection);
         var client = unsafe.allocateInstance(Minecraft.class);
@@ -116,6 +114,13 @@ class AfterfuseMenuTest {
         instance.setAccessible(true);
         realMinecraft = instance.get(null);
         instance.set(null, client);
+        useRegistry();
+    }
+
+    /** Has the client see {@link #enchants}. */
+    private static void useRegistry() throws ReflectiveOperationException {
+        set(ClientPacketListener.class, "registryAccess", Minecraft.getInstance().getConnection(),
+            new RegistryAccess.ImmutableRegistryAccess(Map.of(Registries.ENCHANTMENT, enchants.registry)).freeze());
     }
 
     @AfterAll
@@ -231,23 +236,46 @@ class AfterfuseMenuTest {
         assertTrue(menu.buttons("b").stream().noneMatch(b -> b.enchanted));
     }
 
-    /** Enchantments that all clash share one well, on as many lines as the screen needs. */
+    /** A group too big to list (81 combinations): alternatives sit side by side on one row, never stacked. */
     @Test
-    void alternativesWrapToTheScreenAndStayInsideTheirWell() {
+    void hugeGroupsPutAlternativesSideBySide() {
         EnchantifyClient.CONFIG.toggle_max_level = true;
-        menu = open(new ItemStack(Items.DIAMOND_SWORD), (x, y) -> x != y, 200, 400);
-        var well = menu.all(BucketGroupScroller.class).get(0);
-        assertFalse(well.canScroll());
-        var buttons = menu.all(AfterfuseButton.class);
-        assertEquals(5, buttons.size());
-        assertEquals(2, buttons.stream().map(UIComponent::y).distinct().count());
-        for (var b : buttons) {
-            assertTrue(b.x() >= well.x() && b.x() + b.width() <= well.x() + well.width());
-            assertTrue(b.y() >= well.y() && b.y() + b.height() <= well.y() + well.height());
-            for (var o : buttons) assertTrue(b == o || b.y() != o.y() || b.x() + b.width() <= o.x() || o.x() + o.width() <= b.x());
+        var many = new Mc.Enchants();
+        for (int i = 0; i < 9; i++) many.add("a" + i, 1, 1);
+        for (int i = 0; i < 9; i++) many.add("b" + i, 1, 1);
+        many.add("x", 1, 1);
+        many.withEmptyTags();
+        java.util.function.BiPredicate<Enchantment, Enchantment> clash = (p, q) -> {
+            String a = many.registry.getKey(p).getPath(), b = many.registry.getKey(q).getPath();
+            return !a.equals(b) && (a.charAt(0) == b.charAt(0) || a.equals("x") || b.equals("x"));
+        };
+        var before = enchants;
+        try {
+            enchants = many;
+            useRegistry();
+            menu = open(new ItemStack(Items.DIAMOND_SWORD), clash, 400, 400);
+            for (String kind : List.of("a", "b")) {
+                var row = new ArrayList<AfterfuseButton>();
+                for (int i = 0; i < 9; i++) {
+                    assertEquals(1, menu.buttons(kind + i).size());
+                    row.add(menu.buttons(kind + i).get(0));
+                }
+                for (int i = 1; i < 9; i++) {
+                    assertEquals(row.get(0).y(), row.get(i).y());
+                    assertTrue(row.get(i - 1).x() + row.get(i - 1).width() <= row.get(i).x());
+                }
+            }
+            menu.buttons("a3").get(0).onPress();
+            menu.buttons("b5").get(0).onPress();
+            menu.buttons("a7").get(0).onPress();
+            assertEquals(List.of("minecraft:a7", "minecraft:b5"), menu.all(AfterfuseButton.class).stream()
+                .filter(b -> b.enchanted).map(b -> b.enchantment.getRegisteredName()).sorted().toList());
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        } finally {
+            enchants = before;
+            assertDoesNotThrow(AfterfuseMenuTest::useRegistry);
         }
-        for (var b : buttons) b.onPress();
-        assertEquals(1, buttons.stream().filter(b -> b.enchanted).count());
     }
 
     @Test

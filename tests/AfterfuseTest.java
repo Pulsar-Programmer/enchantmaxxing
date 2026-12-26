@@ -56,8 +56,7 @@ class AfterfuseTest {
         var groups = plan("Flame Infinity Mending Power Punch Unbreaking", "Infinity-Mending");
         assertEquals(5, groups.size());
         var g = only(groups);
-        assertEquals(1, g.cells().size());
-        assertEquals(List.of("Infinity", "Mending"), g.cells().get(0).items());
+        assertEquals(List.of(List.of("Infinity"), List.of("Mending")), g.columns());
         assertTrue(g.contiguous());
     }
 
@@ -96,12 +95,31 @@ class AfterfuseTest {
     }
 
     @Test
-    void enchantmentsThatAllClashAreOneChoice() {
+    void cliqueIsOneColumnEach() {
         var g = only(plan("Blast Fire Projectile Protection",
             "Blast-Fire Blast-Projectile Blast-Protection Fire-Projectile Fire-Protection Projectile-Protection"));
-        assertEquals(1, g.columnCount());
-        assertEquals(1, g.cells().size());
-        assertEquals(4, g.cells().get(0).items().size());
+        assertEquals(4, g.columnCount());
+        assertEquals(1, g.rowCount());
+        assertTrue(g.contiguous());
+    }
+
+    @Test
+    void upToTheLimitEveryBucketGetsItsOwnColumn() {
+        // Two sets of eight that all clash, joined through X: 8 * 8 columns without X would be 64, so seven each.
+        List<String> items = new ArrayList<>(List.of("X"));
+        var spec = new StringBuilder("X-a0 X-b0");
+        for (String kind : List.of("a", "b")) {
+            for (int i = 0; i < 7; i++) {
+                items.add(kind + i);
+                for (int j = 0; j < i; j++) spec.append(' ').append(kind).append(j).append('-').append(kind).append(i);
+            }
+        }
+        var g = only(plan(String.join(" ", items), spec.toString()));
+        assertTrue(g.columnCount() > Afterfuse.EXACT_ORDER_LIMIT && g.columnCount() <= Afterfuse.MAX_LISTED);
+        assertTrue(g.cells().stream().allMatch(c -> c.items().size() == 1));
+        assertFalse(g.partial());
+        checkLayout(g, edges(spec.toString()));
+        assertEquals(bruteBuckets(g.items(), edges(spec.toString())), expand(g));
     }
 
     /** Enchantments Encore's bow: 69 buckets one by one, three columns once twins are folded together. */
@@ -133,7 +151,7 @@ class AfterfuseTest {
         BiPredicate<String, String> oneWay = (a, b) -> a.equals("A") && b.equals("B");
         var groups = Afterfuse.plan(List.of("A", "B"), oneWay, Comparator.naturalOrder());
         assertEquals(1, groups.size());
-        assertEquals(List.of("A", "B"), groups.get(0).cells().get(0).items());
+        assertEquals(2, groups.get(0).columnCount());
     }
 
     @Test
