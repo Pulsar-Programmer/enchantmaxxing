@@ -36,7 +36,7 @@ class ConfigTest {
         assertFalse(net.nosam08.enchantmaxxing.labs.LabsConfig.inline);
         assertFalse(net.nosam08.enchantmaxxing.labs.LabsConfig.autocheck);
         assertFalse(net.nosam08.enchantmaxxing.labs.LabsConfig.vivid);
-        assertFalse(net.nosam08.enchantmaxxing.labs.LabsConfig.blue_fire);
+        assertEquals(net.nosam08.enchantmaxxing.labs.GlintStyle.DEFAULT, net.nosam08.enchantmaxxing.labs.LabsConfig.glint);
         assertEquals(CurseOrderOptions.BOTTOM, c.curse_order);
         assertEquals(0xFFA500, c.hoverColor.getRGB() & 0xFFFFFF);
     }
