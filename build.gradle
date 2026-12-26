@@ -30,6 +30,12 @@ fabricApi {
 	configureDataGeneration {
 		client = true
 	}
+	configureTests {
+		createSourceSet = true
+		modId = "enchantify-gametest"
+		enableGameTests = false
+		enableClientGameTests = true
+	}
 }
 
 // Multi-version libraries (mod menu, walksylib) can transitively request a Fabric API

@@ -26,10 +26,16 @@ jobs:
           java-version: 25
           cache: gradle
 
-      - name: Run tests
-        run: |
-          chmod +x ./gradlew
-          ./gradlew test --stacktrace
+      - name: Shots
+        timeout-minutes: 7
+        run: bash shots.sh
+
+      - name: Upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: build/run/clientGameTest/screenshots/
 
       - name: Upload test report
         if: always()
