@@ -110,6 +110,17 @@ FTT runs the math so you do not have to. Press Y and it hands you the cheapest o
 
 The solver thinks on its own thread, so even a monster build never stalls your game. You will see a quiet "Calculating..." while it works, then the answer drops in the moment it is ready. It remembers what it solved, so you only pay for the thinking once.
 
+# The /cftt Command
+
+Building gear in creative mode? Skip the anvil. Hold the item and type `/cftt mending 1`, and it lands on the item in your main hand.
+
+- `/cftt <enchantment>` applies the enchantment's highest level, so `/cftt sharpness` gives Sharpness V.
+- `/cftt <enchantment> <level>` sets exactly that level, up to 255. It replaces the level already on the item, so it can lower one too.
+- `/cftt <enchantment> 0` takes the enchantment off.
+- Hold a plain book and it becomes an enchanted book.
+
+Names tab-complete, modded enchantments included, and `minecraft:` is optional. Like everything else in creative, `/cftt` does not stop you from stacking enchantments that normally clash. It only works while you are in creative mode, and since it runs on your side it works on any world or server where you are.
+
 # Owo Lib
 
 Owo Lib is no longer needed from the release after `2.1.0+26.2`: FTT now draws its menus with its own
