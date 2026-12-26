@@ -7,7 +7,7 @@ import main.walksy.lib.api.config.option.Options;
 /** Flags for experimental features, all off by default. They show as the "Labs" config category. */
 public final class LabsConfig {
 
-    /** Shows the checklist (#106) as boxes above the books in the Anvil Ordering Menu, in place of its own screen. */
+    /** Shows the checklist (#106) as boxes on the books in the Anvil Ordering Menu, in place of its own screen. */
     public static boolean inline = false;
 
     private LabsConfig() {}
@@ -16,7 +16,7 @@ public final class LabsConfig {
     public static Category category() {
         OptionGroup group = OptionGroup.builder("Labs")
             .option(Options.ofBoolean("Inline", () -> inline, false, v -> inline = v)
-                .description("Checkboxes above the books in the Anvil Ordering Menu.")
+                .description("Checkboxes on the books in the Anvil Ordering Menu.")
                 .build())
             .build();
         return Category.builder("Labs").group(group).build();

@@ -41,8 +41,12 @@ public final class Checklist {
 
     private Checklist() {}
 
-    /** One checklist line, with the enchantment the screen needs to draw it. */
-    public record Entry(Row row, Holder<Enchantment> enchantment) {}
+    /**
+     * One checklist line, with the enchantment the screen needs to draw it.
+     *
+     * @param constraint whether this is one of the rarest books still open, to be targeted first
+     */
+    public record Entry(Row row, Holder<Enchantment> enchantment, boolean constraint) {}
 
     /** Highest book level seen in a container, by enchantment id. */
     static final Map<String, Integer> STORAGE = new HashMap<>();
@@ -94,11 +98,18 @@ public final class Checklist {
     /** One item's checklist, in the order its profile lists the enchantments. */
     public static List<Entry> entries(EnchantmaxProfile profile) {
         var seen = sightings();
-        List<Entry> out = new ArrayList<>(profile.profile.size());
+        List<Row> rows = new ArrayList<>(profile.profile.size());
         for (EnchantmentInstance inst : profile.profile) {
             Need need = new Need(inst.enchantment().getRegisteredName(), inst.level(),
-                inst.enchantment().is(EnchantmentTags.IN_ENCHANTING_TABLE));
-            out.add(new Entry(ChecklistPlan.resolve(need, seen, profile.marks.get(need.id())), inst.enchantment()));
+                inst.enchantment().is(EnchantmentTags.IN_ENCHANTING_TABLE), inst.enchantment().value().getWeight());
+            rows.add(ChecklistPlan.resolve(need, seen, profile.marks.get(need.id())));
+        }
+        int constraint = ChecklistPlan.constraint(rows);
+        List<Entry> out = new ArrayList<>(rows.size());
+        for (int i = 0; i < rows.size(); i++) {
+            Row row = rows.get(i);
+            out.add(new Entry(row, profile.profile.get(i).enchantment(),
+                !row.done() && row.need().weight() == constraint));
         }
         return out;
     }
@@ -178,7 +189,7 @@ public final class Checklist {
     /** Whether this enchantment is covered on this item's checklist. Used by the hover guide. */
     public static boolean covered(EnchantmaxProfile profile, EnchantmentInstance inst) {
         String id = inst.enchantment().getRegisteredName();
-        return ChecklistPlan.resolve(new Need(id, inst.level(), false), sightings(), profile.marks.get(id)).done();
+        return ChecklistPlan.resolve(new Need(id, inst.level(), false, 0), sightings(), profile.marks.get(id)).done();
     }
 
     /** Forgets the remembered books (on disconnect, after the store has flushed). */

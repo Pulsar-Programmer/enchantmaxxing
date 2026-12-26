@@ -118,7 +118,10 @@ Press Y, then click the ☑ beside an item to open its checklist: one line per e
 | --- | --- |
 | Empty | You still need this book. |
 | Yellow bar | Partial: you have the book at a lower level than you need. |
+| Red | The constraint: the rarest books you are still missing. Go for these first. |
 | Green check | Ready: you have the book, or a villager sells it. |
+
+Red follows the game's own rarity. Check off the rarest books and it moves on to the next rarest, so there is always a clear next target.
 
 The word on the right is where the book is: **Inventory**, **Chest** (any container you have opened) or **Villager**. While a book is still missing it says where to get one instead: **Enchanting Table** for anything the table can roll, **Villager** for treasure enchantments like Mending, which can also turn up as loot.
 
@@ -132,7 +135,7 @@ Everything is saved per world in `config/ftt/sp/<world>/` or `config/ftt/mp/<ser
 
 Experiments live in the config's **Labs** category. They are off until you turn them on, and they may change or disappear.
 
-- **Inline** floats each checklist box right above its book in the Y menu, in place of the ☑ button. The boxes and clicks work the same as in the checklist.
+- **Inline** puts each checklist box right on its book in the Y menu, in place of the ☑ button. Click the book to tick it. Finished books go dark, and so does a whole group once every book in it is finished, so whatever is still light is what you have left to do.
 
 # The /cftt Command
 

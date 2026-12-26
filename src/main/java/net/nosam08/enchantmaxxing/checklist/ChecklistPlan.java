@@ -52,8 +52,9 @@ public final class ChecklistPlan {
      * @param id    the enchantment's registry id, e.g. {@code minecraft:sharpness}
      * @param level the level the item needs
      * @param table whether the enchanting table can roll it (not a treasure enchantment)
+     * @param weight how common the game makes it: 10 is common, 1 is very rare
      */
-    public record Need(String id, int level, boolean table) {}
+    public record Need(String id, int level, boolean table, int weight) {}
 
     /** A book for {@code id} at {@code level}, found at {@code source}. */
     public record Sighting(String id, Source source, int level) {}
@@ -92,6 +93,14 @@ public final class ChecklistPlan {
         }
         Status status = best.level() >= need.level() ? Status.READY : Status.PARTIAL;
         return new Row(need, status, best.source());
+    }
+
+    /**
+     * The constraint: the weight of the rarest enchantments still open, which hold the build up and
+     * so should be targeted first. 0 when every row is done.
+     */
+    public static int constraint(Collection<Row> rows) {
+        return rows.stream().filter(row -> !row.done()).mapToInt(row -> row.need().weight()).min().orElse(0);
     }
 
     /** A higher level wins; on equal levels the closer source (inventory, then storage, then villager) wins. */

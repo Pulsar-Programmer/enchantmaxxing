@@ -138,7 +138,7 @@ public class ChecklistMenu extends BaseUIScreen<FlowLayout> {
             if (c.hovered()) context.fill(c.x(), c.y(), c.x() + c.width(), c.y() + c.height(), 0x30FFFFFF);
         });
 
-        flow.child(hand(new CheckBox(row.status())));
+        flow.child(hand(new CheckBox(entry)));
         flow.child(hand(UIComponents.item(Checklist.book(entry.enchantment(), row.need().level()))
             .margins(Insets.horizontal(4))));
         flow.child(hand(UIComponents.label(Enchantment.getFullname(entry.enchantment(), row.need().level()).copy()

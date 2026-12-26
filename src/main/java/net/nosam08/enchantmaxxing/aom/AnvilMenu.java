@@ -163,7 +163,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
 
         var cost = cost_label(order.cost).margins(Insets.horizontal(2));
 
-        // The checklist (#106): its own screen, or boxes above the books with Labs "Inline".
+        // The checklist (#106): its own screen, or boxes on the books with Labs "Inline".
         var order_row = AnvilMenu.order(order);
         var buttons = LabsConfig.inline
             ? Arrays.asList(graph_button, new InlineChecklist(order_row, order.object, profile), cost, x_button)

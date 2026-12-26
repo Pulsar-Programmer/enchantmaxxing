@@ -24,7 +24,7 @@ import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 
 /** Each item keeps its own checklist (issue #106). */
 class ChecklistTest {
-    static final Need MENDING = new Need("minecraft:mending", 1, false);
+    static final Need MENDING = new Need("minecraft:mending", 1, false, 2);
     static Holder.Reference<Enchantment> sharpness, mending;
 
     @BeforeAll

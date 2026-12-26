@@ -15,9 +15,9 @@ import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Status;
 /** Tests the item checklists' tick rules (issue #106). */
 class ChecklistPlanTest {
 
-    static final Need SHARP = new Need("minecraft:sharpness", 5, true);
-    static final Need UNBREAK = new Need("minecraft:unbreaking", 3, true);
-    static final Need MENDING = new Need("minecraft:mending", 1, false);
+    static final Need SHARP = new Need("minecraft:sharpness", 5, true, 10);
+    static final Need UNBREAK = new Need("minecraft:unbreaking", 3, true, 5);
+    static final Need MENDING = new Need("minecraft:mending", 1, false, 2);
 
     @Test
     void nothing_found_is_needed() {
@@ -87,5 +87,14 @@ class ChecklistPlanTest {
         Row auto = ChecklistPlan.resolve(SHARP, List.of(), null);
         Row have = ChecklistPlan.resolve(SHARP, List.of(), Mark.HAVE);
         assertEquals(Mark.PARTIAL, ChecklistPlan.toggle(have, auto, Status.PARTIAL));
+    }
+
+    @Test
+    void the_constraint_is_the_rarest_open_row_and_moves_on_when_done() {
+        Row sharp = new Row(SHARP, Status.NEEDED, null);
+        Row unbreaking = new Row(UNBREAK, Status.PARTIAL, null);
+        assertEquals(2, ChecklistPlan.constraint(List.of(sharp, unbreaking, new Row(MENDING, Status.NEEDED, null))));
+        assertEquals(5, ChecklistPlan.constraint(List.of(sharp, unbreaking, new Row(MENDING, Status.READY, null))));
+        assertEquals(0, ChecklistPlan.constraint(List.of(new Row(MENDING, Status.READY, null))));
     }
 }
