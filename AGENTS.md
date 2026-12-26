@@ -14,6 +14,6 @@
 
 # README
 
-- The README has a Slop Line near the bottom. Everything above it belongs to the maintainer, and everything below it is written by AI.
+- The README has a Slop Line. Everything above it belongs to the maintainer, and everything below it is written by AI.
 - Put any README text you write below the Slop Line. Change text above it only when the maintainer asks for that specific change.
 - Never move or remove the Slop Line unless the maintainer asks.
