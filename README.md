@@ -120,6 +120,35 @@ Every FTT key lives on one page: open FTT's config and pick **Controls**. Click 
 | Open Anvil Ordering Menu | Y |
 | Open Order Graph | Unbound |
 
+# The Checklist
+
+Press Y, then click the ☑ beside an item to open its checklist: one line per enchantment it still needs.
+
+| Box | Meaning |
+| --- | --- |
+| Empty | You still need this book. |
+| Yellow bar | Partial. |
+| Red | The constraint: the books your anvil order needs first. Go for these first. |
+| Green check | Ready. |
+
+Red follows the anvil order. It marks the missing books of the first combine you cannot do yet, and once you check those off it moves on to the next combine, so there is always a clear next target.
+
+The word on the right is where the book is: **Inventory**, **Chest** (any container you have opened) or **Villager**. While a book is still missing it says where to get one instead: **Enchanting Table** for anything the table can roll, **Villager** for treasure enchantments like Mending, which can also turn up as loot.
+
+Left-click a line to tick it, right-click to mark it partial, and click again to undo. Your ticks belong to that one item, and the hover guide marks a ticked enchantment with a green check. Apply a book at the anvil and its line drops off.
+
+FTT spots books in your inventory straight away. Open a chest, barrel, shulker box, anvil or a villager's trades and the books there are remembered. Turn on **Autocheck** in Labs to have them marked for you.
+
+Everything is saved per world in `config/ftt/sp/<world>/` or `config/ftt/mp/<server>/`: your ticks with their item in `profiles.json`, the books FTT has seen in `checklist.json`.
+
+# Labs
+
+Experiments live in the config's **Labs** category. They are off until you turn them on, and they may change or disappear.
+
+- **Inline** puts each checklist box right on its book in the Y menu, in place of the ☑ button. Click the book to tick it. A finished book turns gray, and a whole group turns gray once every book in it is finished, so whatever is still light is what you have left to do.
+- **Autocheck** puts the partial bar on a book by itself once FTT finds one in your inventory, a container you opened or a villager's trades. The green check stays yours to give.
+- **Vivid** gives the merge groups in the Y menu bright colors: gold for the pairs to merge first, then aqua, pink and white working outward. Without it the same steps are muted sand, slate, mauve and gray.
+
 # The /cftt Command
 
 Building gear in creative mode? Skip the anvil. Hold the item and type `/cftt mending 1`, and it lands on the item in your main hand.
@@ -130,6 +159,16 @@ Building gear in creative mode? Skip the anvil. Hold the item and type `/cftt me
 - Hold a plain book and it becomes an enchanted book.
 
 Names tab-complete, modded enchantments included, and `minecraft:` is optional. Like everything else in creative, `/cftt` does not stop you from stacking enchantments that normally clash. It only works while you are in creative mode, and since it runs on your side it works on any world or server where you are.
+
+# Item Notes
+
+Leave yourself a reminder on any item. Hold it in your main hand and type `/citemnote set <text>` in chat, and the note shows in the item's tooltip, under its enchantments. Type `\n` inside the text to start a new line; long notes wrap on their own.
+
+- `/citemnote` shows the note on the item you are holding.
+- `/citemnote set <text>` adds or replaces it (up to 256 characters).
+- `/citemnote clear` removes it.
+
+Pick the note's color with **Item Note Color**, in the config's Item Notes category. Notes stay on your side only: nothing about the item changes, and other players never see them. They are saved per world and per server in `config/ftt/itemnotes/sp/<world>.json` and `config/ftt/itemnotes/mp/<server>.json`. A note follows its item through the anvil, the enchanting table and the grindstone, and wear doesn't affect it. Two items that are exactly alike (same enchantments, name and work penalty) share one note.
 
 # Owo Lib
 

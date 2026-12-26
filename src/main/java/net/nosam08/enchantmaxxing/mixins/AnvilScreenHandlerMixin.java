@@ -39,6 +39,8 @@ public class AnvilScreenHandlerMixin {
         ///we wanna take the difference from before and after enchantments
         ArrayList<EnchantmentInstance> added_enchantments = Enchantips.added_enchantments(captured_old, stack);
         Enchantips.shift_active_task(captured_old, added_enchantments, stack);
+        // The book that went in is used up: let the checklist (#106) forget it.
+        net.nosam08.enchantmaxxing.checklist.Checklist.consumed(added_enchantments, stack);
         captured_old = null;
     }
 }

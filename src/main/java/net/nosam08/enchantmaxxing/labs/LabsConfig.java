@@ -1,0 +1,36 @@
+package net.nosam08.enchantmaxxing.labs;
+
+import main.walksy.lib.api.config.option.Category;
+import main.walksy.lib.api.config.option.OptionGroup;
+import main.walksy.lib.api.config.option.Options;
+
+/** Flags for experimental features, all off by default. They show as the "Labs" config category. */
+public final class LabsConfig {
+
+    /** Shows the checklist (#106) as boxes on the books in the Anvil Ordering Menu, in place of its own screen. */
+    public static boolean inline = false;
+
+    /** Marks a book's box partial by itself once the book is found (inventory, containers, villagers). */
+    public static boolean autocheck = false;
+
+    /** Bright colors for the merge groups in the Anvil Ordering Menu, in place of the muted ones. */
+    public static boolean vivid = false;
+
+    private LabsConfig() {}
+
+    /** The "Labs" config category. */
+    public static Category category() {
+        OptionGroup group = OptionGroup.builder("Labs")
+            .option(Options.ofBoolean("Inline", () -> inline, false, v -> inline = v)
+                .description("Checkboxes on the books in the Anvil Ordering Menu.")
+                .build())
+            .option(Options.ofBoolean("Autocheck", () -> autocheck, false, v -> autocheck = v)
+                .description("Marks books you already have.")
+                .build())
+            .option(Options.ofBoolean("Vivid", () -> vivid, false, v -> vivid = v)
+                .description("Bright merge groups in the Anvil Ordering Menu.")
+                .build())
+            .build();
+        return Category.builder("Labs").group(group).build();
+    }
+}

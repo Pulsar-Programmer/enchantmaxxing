@@ -21,6 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
 import net.nosam08.enchantmaxxing.aom.AnvilMenu;
+import net.nosam08.enchantmaxxing.checklist.ChecklistDetector;
 import net.nosam08.enchantmaxxing.commands.CfttCommand;
 import net.nosam08.enchantmaxxing.config.EnchantifyConfig;
 import net.nosam08.enchantmaxxing.config.FttControls;
@@ -118,6 +119,9 @@ public class EnchantifyClient implements ClientModInitializer {
 
         // /cftt <enchantment> [level]: creative-mode shortcut that enchants the held item.
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, _buildContext) -> CfttCommand.register(dispatcher));
+
+        // Ticks the item checklists off from chests and villager trades as they are opened.
+        ChecklistDetector.register();
 
         // Load this world's saved profiles once joined; flush them on disconnect.
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> ProfileStore.on_join(client));

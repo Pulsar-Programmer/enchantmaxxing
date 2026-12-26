@@ -70,6 +70,8 @@ public class EnchantifyConfigDefinition implements WalksyLibConfig {
             .category(Category.builder("General").group(general).build())
             .category(Category.builder("Menu").group(menu).build())
             .category(FttControls.category())
+            .category(net.nosam08.enchantmaxxing.notes.ItemNotesConfig.category())
+            .category(net.nosam08.enchantmaxxing.labs.LabsConfig.category())
             .build();
     }
 

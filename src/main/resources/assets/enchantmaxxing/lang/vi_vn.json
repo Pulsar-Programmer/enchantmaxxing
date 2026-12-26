@@ -51,6 +51,7 @@
     "gui.enchantify.calculating": "Đang tính…",
     "gui.enchantify.task.cancel": "Hủy nhiệm vụ",
     "gui.enchantify.task.view_graph": "Xem biểu đồ thứ tự",
+    "gui.enchantify.task.checklist": "Danh sách kiểm tra",
     "gui.enchantify.task.total_cost": "Tổng chi phí cấp độ",
     "gui.enchantify.graph.cost": "Chi phí: %s",
     "message.enchantify.calculating_order": "Đang tính thứ tự…",
