@@ -64,7 +64,7 @@ class EnchantmentViewerTest {
             }
         }
         assertTrue(ItemIconLayer.forEnchantment("mod:sharpness").isEmpty());
-        assertEquals(IconSet.ICON_SET_1, LabsConfig.icon_set);
+        assertEquals(IconSet.ICON_SET_3, LabsConfig.icon_set);
     }
 
     @Test

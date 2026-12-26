@@ -28,7 +28,7 @@ public final class LabsConfig {
     public static boolean condensed = false;
 
     /** Which built-in icons the Enchantment Viewer draws. */
-    public static IconSet icon_set = IconSet.ICON_SET_1;
+    public static IconSet icon_set = IconSet.ICON_SET_3;
 
     /** Enables the item note commands and tooltip display. */
     public static boolean item_notes = false;
@@ -63,7 +63,7 @@ public final class LabsConfig {
                 .option(Options.ofBoolean("Condensed", () -> condensed, false, v -> condensed = v)
                     .description("A smaller viewer, in icons.")
                     .build())
-                .option(Options.ofEnum("Enchantment Icons", () -> icon_set, IconSet.ICON_SET_1, v -> icon_set = v, IconSet.class)
+                .option(Options.ofEnum("Enchantment Icons", () -> icon_set, IconSet.ICON_SET_3, v -> icon_set = v, IconSet.class)
                     .description("The icons in the Enchantment Viewer.")
                     .build())
                 .build())
