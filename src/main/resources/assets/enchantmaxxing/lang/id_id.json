@@ -15,8 +15,6 @@
     "option.enchantify.do_autofuse.tooltip": "Menentukan apakah peningkatan Afterfuse pada menu pengubah pesona digunakan.",
     "option.enchantify.anvil_apply_sound": "Suara landasan saat menerapkan",
     "option.enchantify.anvil_apply_sound.tooltip": "Menentukan apakah suara landasan diputar saat kamu mengklik Terapkan.",
-    "option.enchantify.do_fancy_menu": "Menu mewah",
-    "option.enchantify.do_fancy_menu.tooltip": "Menentukan apakah menu mewah atau menu biasa yang digunakan.",
     "option.enchantify.force_combinable": "Paksa pesona bisa digabung",
     "option.enchantify.force_combinable.tooltip": "Mengabaikan semua eksklusivitas pesona sehingga pesona apa pun bisa ditumpuk (mis. semua perlindungan). Gunakan dengan mod kompatibilitas yang membuka penggabungan di landasan tetapi tidak lolos pemeriksaan canBeCombined dari game. Mod yang mengubah canBeCombined terdeteksi otomatis dan tidak memerlukan ini.",
     "option.enchantify.curse_order": "Urutan kutukan",
@@ -52,9 +50,12 @@
 
     "gui.enchantify.stars.on_item": "Pada item: %s",
     "gui.enchantify.stars.rivals": "Tidak bisa digabung dengan %s",
-    "gui.enchantify.stars.hint": "Klik nama untuk level tertinggi, atau titik untuk level tertentu",
 
     "gui.enchantify.calculating": "Menghitung…",
+    "gui.enchantify.upgrade.title": "Peningkatan Sihir",
+    "gui.enchantify.upgrade.picked": "Dipilih: %s",
+    "gui.enchantify.upgrade.conflicts": "Tidak bisa digabung dengan %s",
+    "gui.enchantify.upgrade.owned": "Sudah ada di barang",
     "gui.enchantify.task.cancel": "Batalkan tugas",
     "gui.enchantify.task.view_graph": "Lihat grafik urutan",
     "gui.enchantify.task.checklist": "Daftar periksa",

@@ -23,11 +23,15 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
+import net.nosam08.enchantmaxxing.emm.component_data.EnchantmentTooltips;
 import net.nosam08.enchantmaxxing.emm.stars.ChartLayout.Box;
 import net.nosam08.enchantmaxxing.emm.stars.ChartLayout.Hit;
 import net.nosam08.enchantmaxxing.emm.stars.ChartLayout.Ray;
 import net.nosam08.enchantmaxxing.emm.stars.StarChart.Star;
+import net.nosam08.enchantmaxxing.info.EnchantmentIcon;
+import net.nosam08.enchantmaxxing.labs.LabsConfig;
 import net.nosam08.enchantmaxxing.ui.Sizing;
 import net.nosam08.enchantmaxxing.ui.UIComponent;
 
@@ -76,10 +80,14 @@ public class StarChartComponent extends UIComponent {
     private int layoutWidth = -1, layoutHeight = -1, layoutPage = -1;
     private List<Box> layoutKeepClear = List.of();
 
-    @Nullable private Ray dragging;
+    private final ChartDrag drag;
+    private final boolean icons = LabsConfig.icon_buttons;
+    private final Map<Star, EnchantmentIcon> iconOf = new IdentityHashMap<>();
     /** Where each star is drawn along its ray, in levels; glides to the chosen level. */
     private final Map<Star, Double> shown = new IdentityHashMap<>();
     private final List<Rune> runes = new ArrayList<>();
+    /** What the mouse was on in the last frame. */
+    @Nullable private Ray pointed;
     private double seconds = 0;
     /** 0 when the menu opens or the page turns, 1 once the rays have grown out. */
     private double open = 0;
@@ -93,6 +101,7 @@ public class StarChartComponent extends UIComponent {
         this.chart = chart;
         this.holders = holders;
         this.onChange = onChange;
+        this.drag = new ChartDrag(chart, this::choose);
         this.wasComplete = chart.complete();
     }
 
@@ -107,7 +116,7 @@ public class StarChartComponent extends UIComponent {
         if (pages < 2) return;
         this.page = Math.floorMod(this.page + by, pages);
         this.open = 0;
-        this.dragging = null;
+        this.drag.stop();
         this.onChange.run();
     }
 
@@ -125,7 +134,9 @@ public class StarChartComponent extends UIComponent {
             this.layoutHeight = this.height;
             this.layoutPage = this.page;
             this.layoutKeepClear = List.copyOf(this.keepClear);
-            this.layout = ChartLayout.of(this.chart.pages().get(this.page), this.width, this.height, this::widestName, this.layoutKeepClear);
+            var stars = this.chart.pages().get(this.page);
+            this.layout = this.icons ? ChartLayout.ofIcons(stars, this.width, this.height, this.layoutKeepClear)
+                : ChartLayout.of(stars, this.width, this.height, this::widestName, this.layoutKeepClear);
         }
         return this.layout;
     }
@@ -142,6 +153,12 @@ public class StarChartComponent extends UIComponent {
     private Component name(Star star, int level) {
         // The same wording as everywhere else in the mod, without its colors.
         return Component.literal(EnchantmaxMenu.enchantment_text(this.holders.get(star.id), level).getString());
+    }
+
+    /** The enchantment under the mouse, or null. */
+    @Nullable
+    Holder<Enchantment> hovered_enchantment() {
+        return this.pointed == null ? null : this.holders.get(this.pointed.star.id);
     }
 
     // ---------------------------------------------------------------- choosing
@@ -184,37 +201,24 @@ public class StarChartComponent extends UIComponent {
     public boolean onMouseDown(MouseButtonEvent click, boolean doubled) {
         if (super.onMouseDown(click, doubled)) return true;
         if (!this.isTop(click.x(), click.y())) return false;
-        Hit hit = this.chartLayout().hit(click.x(), click.y());
-        if (hit == null) return false;
-        if (click.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
-            this.choose(hit.ray(), 0);
+        if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+            this.drag.press(this.chartLayout(), click.x(), click.y());
             return true;
         }
-        if (click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
-        if (hit.onName()) {
-            this.chart.toggle(hit.ray().star);
-            this.changed(hit.ray());
-        } else if (hit.level() == hit.ray().star.goal()) {
-            this.choose(hit.ray(), 0);
-        } else {
-            this.choose(hit.ray(), hit.level());
-            this.dragging = hit.ray();
-        }
+        Hit hit = this.chartLayout().hit(click.x(), click.y());
+        if (hit == null || click.button() != InputConstants.MOUSE_BUTTON_RIGHT) return false;
+        this.choose(hit.ray(), 0);
         return true;
     }
 
     @Override
     public boolean onMouseDrag(MouseButtonEvent click, double deltaX, double deltaY) {
-        if (this.dragging == null) return false;
-        this.choose(this.dragging, this.chartLayout().levelAt(this.dragging, click.x(), click.y()));
-        return true;
+        return this.drag.move(this.chartLayout(), click.x(), click.y());
     }
 
     @Override
     public boolean onMouseUp(MouseButtonEvent click) {
-        boolean was = this.dragging != null;
-        this.dragging = null;
-        return was;
+        return click.button() == InputConstants.MOUSE_BUTTON_LEFT && this.drag.release();
     }
 
     /** Over a star the wheel changes its level; over empty sky it turns the page. */
@@ -244,9 +248,12 @@ public class StarChartComponent extends UIComponent {
 
         ChartLayout at = this.chartLayout();
         double grow = 1 - Math.pow(1 - this.open, 3);
-        Hit hit = this.dragging != null
-            ? new Hit(this.dragging, at.levelAt(this.dragging, mouseX, mouseY))
-            : this.hovered && this.isTop(mouseX, mouseY) ? at.hit(mouseX, mouseY) : null;
+        Hit hit = null;
+        if (this.drag.dragging()) {
+            Ray held = this.drag.held();
+            if (held != null) hit = new Hit(held, held.star.level());
+        } else if (this.hovered && this.isTop(mouseX, mouseY)) hit = at.hit(mouseX, mouseY);
+        this.pointed = hit == null ? null : hit.ray();
 
         SkyPainter.sky(context, this.width, this.height, at.cx, at.cy, this.seconds);
         this.drawRim(context, at, grow);
@@ -255,7 +262,10 @@ public class StarChartComponent extends UIComponent {
         for (Ray ray : at.rays) this.drawStar(context, at, ray, hit, grow);
         this.drawItem(context, at);
         this.drawRunes(context, at, step);
-        for (Ray ray : at.rays) this.drawName(context, at, ray, hit, grow);
+        for (Ray ray : at.rays) {
+            if (this.icons) this.drawIcon(context, ray, hit, grow);
+            else this.drawName(context, at, ray, hit, grow);
+        }
         this.drawCaption(context, at, hit, complete);
     }
 
@@ -379,19 +389,37 @@ public class StarChartComponent extends UIComponent {
         }
     }
 
+    private static int labelColor(Star star, @Nullable Hit hit, boolean hovered) {
+        if (hovered) return 0xFFFFFFFF;
+        if (isRival(hit, star)) return RIVAL;
+        if (star.chosen()) return GOLD;
+        if (star.level() > 0) return ON_ITEM;
+        if (star.eclipsed()) return DIM;
+        return star.curse ? CURSE : IDLE;
+    }
+
+    /** The enchantment's icon in place of its name, on a glow of the color the name would have. */
+    private void drawIcon(GuiGraphicsExtractor context, Ray ray, @Nullable Hit hit, double grow) {
+        Star star = ray.star;
+        Box box = ray.label;
+        int size = (int) Math.round(box.width() * grow);
+        if (size <= 0) return;
+        int x = box.x() + (box.width() - size) / 2, y = box.y() + (box.height() - size) / 2;
+        int color = labelColor(star, hit, hit != null && hit.ray() == ray);
+        if (color != IDLE && color != DIM) {
+            SkyPainter.disc(context, box.x() + box.width() / 2, box.y() + box.height() / 2, size / 2 + 3, SkyPainter.fade(color, 0.3));
+        }
+        this.iconOf.computeIfAbsent(star, s -> new EnchantmentIcon(this.holders.get(s.id))).draw(context, x, y, size);
+        // An item model can't be drawn see-through, so night is drawn over the ruled out ones.
+        if (color == DIM) context.fill(x, y, x + size, y + size, 0xA0140D29);
+    }
+
     private void drawName(GuiGraphicsExtractor context, ChartLayout at, Ray ray, @Nullable Hit hit, double grow) {
         Star star = ray.star;
         boolean hovered = hit != null && hit.ray() == ray;
         int level = hovered ? (hit.onName() ? (star.chosen() ? star.goal() : star.max) : Math.max(hit.level(), star.base)) : star.level();
 
-        int color;
-        if (hovered) color = 0xFFFFFFFF;
-        else if (isRival(hit, star)) color = RIVAL;
-        else if (star.chosen()) color = GOLD;
-        else if (star.level() > 0) color = ON_ITEM;
-        else if (star.eclipsed()) color = DIM;
-        else color = star.curse ? CURSE : IDLE;
-
+        int color = labelColor(star, hit, hovered);
         Box box = ray.label;
         Component name = this.name(star, level);
         if (this.font.width(name) > box.width()) name = this.cut(name, box.width());
@@ -403,7 +431,7 @@ public class StarChartComponent extends UIComponent {
         return Component.literal(this.font.plainSubstrByWidth(name.getString(), Math.max(0, width - this.font.width("…"))) + "…");
     }
 
-    /** Top left: what is under the mouse, or the item and, until something is chosen, how to choose. */
+    /** Top left: what is under the mouse, or the item. */
     private void drawCaption(GuiGraphicsExtractor context, ChartLayout at, @Nullable Hit hit, boolean complete) {
         List<Component> lines = new ArrayList<>();
         int title = 0xFFFFFFFF;
@@ -411,6 +439,8 @@ public class StarChartComponent extends UIComponent {
             Star star = hit.ray().star;
             int level = hit.onName() ? star.max : Math.max(hit.level(), star.base);
             lines.add(this.name(star, level));
+            Component description = EnchantmentTooltips.description(EnchantifyClient.CONFIG, this.holders.get(star.id));
+            if (description != null) lines.add(description);
             if (star.base > 0) lines.add(Component.translatable("gui.enchantify.stars.on_item", Component.translatable("enchantment.level." + star.base)));
             if (!star.rivals().isEmpty()) {
                 var names = new ArrayList<String>();
@@ -419,7 +449,6 @@ public class StarChartComponent extends UIComponent {
             }
         } else {
             lines.add(this.item.getHoverName());
-            if (this.chart.chosenCount() == 0) lines.add(Component.translatable("gui.enchantify.stars.hint"));
             if (complete) title = GOLD;
         }
         // Wrap it narrower until it is clear of the names around the circle.

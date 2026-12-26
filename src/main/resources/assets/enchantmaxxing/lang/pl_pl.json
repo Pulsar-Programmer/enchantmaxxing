@@ -15,8 +15,6 @@
     "option.enchantify.do_autofuse.tooltip": "Określa, czy używać ulepszenia Afterfuse w menu modyfikacji zaklęć.",
     "option.enchantify.anvil_apply_sound": "Dźwięk kowadła przy zastosowaniu",
     "option.enchantify.anvil_apply_sound.tooltip": "Określa, czy po kliknięciu Zastosuj odtwarzać dźwięk kowadła.",
-    "option.enchantify.do_fancy_menu": "Ozdobne menu",
-    "option.enchantify.do_fancy_menu.tooltip": "Określa, czy używać ozdobnego menu, czy zwykłego.",
     "option.enchantify.force_combinable": "Wymuś łączenie zaklęć",
     "option.enchantify.force_combinable.tooltip": "Ignoruje wszelkie wykluczenia między zaklęciami, więc dowolne zaklęcia można łączyć (np. wszystkie ochrony). Do modów zgodności, które pozwalają łączyć na kowadle, ale nie przechodzą sprawdzenia canBeCombined w grze. Mody zmieniające canBeCombined są wykrywane automatycznie i tego nie potrzebują.",
     "option.enchantify.curse_order": "Kolejność klątw",
@@ -52,9 +50,12 @@
 
     "gui.enchantify.stars.on_item": "Na przedmiocie: %s",
     "gui.enchantify.stars.rivals": "Nie łączy się z: %s",
-    "gui.enchantify.stars.hint": "Kliknij nazwę, aby wybrać najwyższy poziom, lub punkt, aby wybrać konkretny",
 
     "gui.enchantify.calculating": "Obliczanie…",
+    "gui.enchantify.upgrade.title": "Ulepszenia zaklęć",
+    "gui.enchantify.upgrade.picked": "Wybrano: %s",
+    "gui.enchantify.upgrade.conflicts": "Nie łączy się z: %s",
+    "gui.enchantify.upgrade.owned": "Już na przedmiocie",
     "gui.enchantify.task.cancel": "Anuluj zadanie",
     "gui.enchantify.task.view_graph": "Pokaż graf kolejności",
     "gui.enchantify.task.checklist": "Lista kontrolna",

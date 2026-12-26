@@ -6,6 +6,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
@@ -16,6 +18,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
+import net.nosam08.enchantmaxxing.emm.EnchantmentChooser;
 import net.nosam08.enchantmaxxing.emm.ds.Bucket;
 import net.nosam08.enchantmaxxing.emm.ds.BucketGroup;
 import net.nosam08.enchantmaxxing.emm.stars.ChartLayout.Box;
@@ -38,11 +41,11 @@ import net.nosam08.enchantmaxxing.ui.UIContainers;
 import net.nosam08.enchantmaxxing.ui.VerticalAlignment;
 
 /**
- * The Enchantmax menu as a star chart, used when the config's menu style is STAR_CHART. The item is
+ * The Enchantmax menu as a star chart, used when Menu Style in Labs is STAR_CHART. The item is
  * in the middle, each enchantment has its own ray, and further out is a higher level. Lines join the
  * chosen levels.
  */
-public class StarChartMenu extends BaseUIScreen<FlowLayout> {
+public class StarChartMenu extends BaseUIScreen<FlowLayout> implements EnchantmentChooser {
 
     /** See-through panel that lets the sky show behind the corner controls. */
     static final Surface GLASS = ((Surface) (context, c) ->
@@ -111,9 +114,10 @@ public class StarChartMenu extends BaseUIScreen<FlowLayout> {
         return this.sky;
     }
 
-    /** True while a profile name is being typed, so the mod's hotkeys should stay quiet. */
-    public boolean typing() {
-        return this.profiles != null && this.profiles.typing();
+    @Override
+    @Nullable
+    public Holder<Enchantment> hovered_enchantment() {
+        return this.sky.hovered_enchantment();
     }
 
     // ---------------------------------------------------------------- screen

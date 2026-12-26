@@ -15,8 +15,6 @@
     "option.enchantify.do_autofuse.tooltip": "Avgör om Afterfuse-förbättringen i förtrollningsmenyn ska användas.",
     "option.enchantify.anvil_apply_sound": "Städljud vid applicering",
     "option.enchantify.anvil_apply_sound.tooltip": "Avgör om städets ljud spelas när du klickar på Applicera.",
-    "option.enchantify.do_fancy_menu": "Snygg meny",
-    "option.enchantify.do_fancy_menu.tooltip": "Avgör om den snygga eller den vanliga menyn används.",
     "option.enchantify.force_combinable": "Tvinga kombinerbara förtrollningar",
     "option.enchantify.force_combinable.tooltip": "Ignorerar all uteslutning mellan förtrollningar så att alla kan staplas (t.ex. alla skydd). Använd med kompatibilitetsmoddar som tillåter kombinering i städet men inte spelets canBeCombined-kontroll. Moddar som ändrar canBeCombined upptäcks automatiskt och behöver inte detta.",
     "option.enchantify.curse_order": "Förbannelsernas ordning",
@@ -52,9 +50,12 @@
 
     "gui.enchantify.stars.on_item": "På föremålet: %s",
     "gui.enchantify.stars.rivals": "Går inte ihop med %s",
-    "gui.enchantify.stars.hint": "Klicka på ett namn för högsta nivån, eller på en punkt för en viss nivå",
 
     "gui.enchantify.calculating": "Beräknar…",
+    "gui.enchantify.upgrade.title": "Förtrollningsuppgraderingar",
+    "gui.enchantify.upgrade.picked": "Valda: %s",
+    "gui.enchantify.upgrade.conflicts": "Går inte ihop med %s",
+    "gui.enchantify.upgrade.owned": "Finns redan på föremålet",
     "gui.enchantify.task.cancel": "Avbryt uppgift",
     "gui.enchantify.task.view_graph": "Visa ordningsgraf",
     "gui.enchantify.task.checklist": "Checklista",

@@ -141,11 +141,7 @@ The Viewer draws at three quarters of your GUI Scale so more fits on screen, and
 
 ## Your own icons
 
-<<<<<<< HEAD
-Pick one of three icon sets with **Enchantment Icons** in Labs. A resource pack or a mod can add or replace any icon, whichever set is on, with a 16x16 PNG at:
-=======
-FTT ships three icon sets; pick one with **Enchantment Icons** in Labs. A resource pack or a mod can add or replace any icon, whichever set is on, with a 16x16 PNG at:
->>>>>>> t3/create-icon-set-four
+Pick one of four icon sets with **Enchantment Icons** in Labs. A resource pack or a mod can add or replace any icon, whichever set is on, with a 16x16 PNG at:
 
 ```
 assets/enchantify/textures/gui/sprites/enchantment/<namespace>/<path>.png
@@ -180,6 +176,7 @@ Experiments live in the config's **Labs** category. They are off until you turn 
 
 ## Enchantmaxxing Menu
 
+- **Menu Style** picks the menu X opens. **Classic** is the list of buttons, **Diamond** is the [Diamond Menu](#diamond-menu) and **Star Chart** is the [Star Chart Menu](#star-chart-menu). All three share your Profiles, and opening an item you already configured starts from its current build.
 - **Glint** picks how selected enchantments look in the X menu. **Default** is the usual glint, **Purple** is the sweeping glint Minecraft puts on enchanted items, and **Blue Fire** is animated blue flames.
 
 ## Anvil Ordering
@@ -223,14 +220,29 @@ Pick the note's color with **Item Note Color** in the same section. Notes stay o
 Owo Lib is no longer needed from the release after `2.1.0+26.2`: FTT now draws its menus with its own
 built-in UI code, so newer rows show "—" in the Owo Lib column of the Dependency Guide.
 
+# Diamond Menu
+
+Set **Menu Style** in Labs to **Diamond** and X opens an upgrade bench. Your item floats on the left with a readout of the build so far; the right side is rows of diamonds.
+
+- Every enchantment is one diamond. Diamonds joined by a bar exclude each other, so picking one drops the others. A `+` between two diamonds means they go together.
+- Click a diamond to pop up its levels, then click the one you want. The red `✕` there takes the enchantment off again, and so does a right-click on the diamond.
+- With **Toggle Max Level** on, the click also picks the highest level right away, so you only need the pop-up to go lower. Enchantments with a single level just switch on and off.
+- Gray means it's already on the item.
+- The squares along the top are your Profiles: None, Default (the star), then one per saved Profile. `+` saves the current picks as a new one; the blue `✔` and red `✕` save over or delete the active one.
+
+Diamonds show the **Enchantment Icons** set picked in Labs, or initials for an enchantment without an icon.
+
 # Star Chart Menu
 
-Set `Menu Style` to `STAR_CHART` in the config and X opens a star chart instead of the list of buttons. Each enchantment the item can take has a ray around it, and a point further out is a higher level.
+Set **Menu Style** in Labs to **Star Chart** and X opens a star chart. Each enchantment the item can take has a ray around it, and a point further out is a higher level.
 
 ![The star chart menu](https://raw.githubusercontent.com/Pulsar-Programmer/enchantmaxxing/main/docs/star-chart.png)
 
-- Click a name for its highest level. Click it again to clear it.
+- Drag around the circle to max the item out in one go. Every ray the mouse passes lights up as far out as the mouse is, so stay on the rim or outside it for the highest levels and closer in for lower ones. A drag skips curses and anything that clashes with what you already chose.
+- Click an icon for its highest level. Click it again to clear it.
 - Click a point on a ray, or drag along it, for an exact level. The mouse wheel changes it by one, and a right click clears it.
-- Enchantments that exclude each other are joined by a bracket. Choosing one replaces the other.
+- Enchantments that exclude each other are joined by a bracket. Clicking one replaces the other.
 - Blue points are levels the item already has.
 - Books have two pages. Scroll over empty space or use the arrows.
+
+Turn **Icon Buttons** off in Labs to see names around the circle instead of icons, as in the picture.

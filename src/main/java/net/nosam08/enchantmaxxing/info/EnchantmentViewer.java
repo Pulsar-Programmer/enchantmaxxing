@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.config.FttControls;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
+import net.nosam08.enchantmaxxing.emm.EnchantmentChooser;
 import net.nosam08.enchantmaxxing.info.viewers.RecipeViewers;
 import net.nosam08.enchantmaxxing.mixins.HandledScreenAccessor;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
@@ -58,6 +59,7 @@ public final class EnchantmentViewer {
 
     private static boolean typing(Screen screen) {
         if (screen instanceof EnchantmaxMenu menu && menu.is_naming()) return true;
+        if (screen instanceof BaseUIScreen<?> menu && menu.isTyping()) return true;
         return screen.isInputCaptured() || !(screen instanceof BaseUIScreen<?>) && RecipeViewers.typing();
     }
 
@@ -74,9 +76,9 @@ public final class EnchantmentViewer {
     private static void onKey(Minecraft client, Screen screen) {
         if (client.getConnection() == null) return;
 
-        if (screen instanceof EnchantmaxMenu menu && menu.hovered_enchantment() != null) {
-            client.gui.setScreen(new EnchantmentInfoMenu(menu.hovered_enchantment(), menu));
-        } else if (screen instanceof EnchantmaxMenu || screen instanceof ViewerScreen) {
+        if (screen instanceof EnchantmentChooser menu && menu.hovered_enchantment() != null) {
+            client.gui.setScreen(new EnchantmentInfoMenu(menu.hovered_enchantment(), screen));
+        } else if (screen instanceof EnchantmentChooser || screen instanceof ViewerScreen) {
             if (!(screen instanceof EnchantmentCatalogMenu)) client.gui.setScreen(new EnchantmentCatalogMenu(screen));
         } else if (screen instanceof BaseUIScreen<?>) {
             openHeld(client, screen);

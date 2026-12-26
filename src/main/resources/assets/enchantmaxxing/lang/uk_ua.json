@@ -15,8 +15,6 @@
     "option.enchantify.do_autofuse.tooltip": "Визначає, чи використовувати покращення Afterfuse у меню зміни чарів.",
     "option.enchantify.anvil_apply_sound": "Звук ковадла під час застосування",
     "option.enchantify.anvil_apply_sound.tooltip": "Визначає, чи звучить ковадло, коли ви натискаєте «Застосувати».",
-    "option.enchantify.do_fancy_menu": "Гарне меню",
-    "option.enchantify.do_fancy_menu.tooltip": "Визначає, використовувати гарне меню чи звичайне.",
     "option.enchantify.force_combinable": "Поєднувати будь-які чари",
     "option.enchantify.force_combinable.tooltip": "Ігнорує несумісність чарів, щоб будь-які чари можна було поєднувати (наприклад, усі види захисту). Для модів сумісності, які дозволяють поєднання на ковадлі, але не перевірку гри canBeCombined. Моди, що змінюють canBeCombined, визначаються автоматично, і їм це не потрібно.",
     "option.enchantify.curse_order": "Порядок прокльонів",
@@ -52,9 +50,12 @@
 
     "gui.enchantify.stars.on_item": "На предметі: %s",
     "gui.enchantify.stars.rivals": "Не поєднується з: %s",
-    "gui.enchantify.stars.hint": "Натисніть на назву для найвищого рівня або на точку для потрібного рівня",
 
     "gui.enchantify.calculating": "Обчислення…",
+    "gui.enchantify.upgrade.title": "Покращення чарів",
+    "gui.enchantify.upgrade.picked": "Вибрано: %s",
+    "gui.enchantify.upgrade.conflicts": "Несумісно з: %s",
+    "gui.enchantify.upgrade.owned": "Уже на предметі",
     "gui.enchantify.task.cancel": "Скасувати завдання",
     "gui.enchantify.task.view_graph": "Показати граф порядку",
     "gui.enchantify.task.checklist": "Список",

@@ -15,8 +15,6 @@
     "option.enchantify.do_autofuse.tooltip": "마법 부여 수정 메뉴의 Afterfuse 기능을 사용할지 정합니다.",
     "option.enchantify.anvil_apply_sound": "적용 시 모루 소리",
     "option.enchantify.anvil_apply_sound.tooltip": "아이템에 적용을 누를 때 모루 소리를 낼지 정합니다.",
-    "option.enchantify.do_fancy_menu": "화려한 메뉴",
-    "option.enchantify.do_fancy_menu.tooltip": "화려한 메뉴와 일반 메뉴 중 무엇을 쓸지 정합니다.",
     "option.enchantify.force_combinable": "마법 부여 결합 강제",
     "option.enchantify.force_combinable.tooltip": "마법 부여 간의 배타성을 모두 무시하여 어떤 마법 부여든 겹칠 수 있게 합니다(예: 모든 보호 계열). 모루에서 결합은 허용하지만 게임의 canBeCombined 검사는 통과하지 못하는 호환 모드와 함께 사용하세요. canBeCombined를 수정하는 모드는 자동으로 감지되므로 이 설정이 필요 없습니다.",
     "option.enchantify.curse_order": "저주 순서",
@@ -52,9 +50,12 @@
 
     "gui.enchantify.stars.on_item": "아이템의 현재 레벨: %s",
     "gui.enchantify.stars.rivals": "함께 쓸 수 없음: %s",
-    "gui.enchantify.stars.hint": "이름을 클릭하면 최고 레벨, 점을 클릭하면 해당 레벨을 선택합니다",
 
     "gui.enchantify.calculating": "계산 중…",
+    "gui.enchantify.upgrade.title": "마법 부여 업그레이드",
+    "gui.enchantify.upgrade.picked": "선택됨: %s",
+    "gui.enchantify.upgrade.conflicts": "%s와(과) 함께 쓸 수 없음",
+    "gui.enchantify.upgrade.owned": "이미 아이템에 있음",
     "gui.enchantify.task.cancel": "작업 취소",
     "gui.enchantify.task.view_graph": "순서 그래프 보기",
     "gui.enchantify.task.checklist": "체크리스트",

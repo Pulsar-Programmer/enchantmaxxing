@@ -15,8 +15,6 @@
     "option.enchantify.do_autofuse.tooltip": "Define se a melhoria Afterfuse do menu de modificação de encantamentos será usada.",
     "option.enchantify.anvil_apply_sound": "Som de bigorna ao aplicar",
     "option.enchantify.anvil_apply_sound.tooltip": "Define se o som da bigorna toca ao clicar em Aplicar no seu item.",
-    "option.enchantify.do_fancy_menu": "Menu sofisticado",
-    "option.enchantify.do_fancy_menu.tooltip": "Define se será usado o menu sofisticado ou o normal.",
     "option.enchantify.force_combinable": "Forçar encantamentos combináveis",
     "option.enchantify.force_combinable.tooltip": "Ignora toda exclusividade entre encantamentos para que quaisquer encantamentos possam ser acumulados (ex.: todas as proteções). Use com mods de compatibilidade que liberam a combinação na bigorna, mas não a verificação canBeCombined do jogo. Mods que alteram canBeCombined são detectados automaticamente e não precisam disto.",
     "option.enchantify.curse_order": "Ordem das maldições",
@@ -52,9 +50,12 @@
 
     "gui.enchantify.stars.on_item": "No item: %s",
     "gui.enchantify.stars.rivals": "Não combina com %s",
-    "gui.enchantify.stars.hint": "Clique em um nome para o nível máximo, ou em um ponto para um nível exato",
 
     "gui.enchantify.calculating": "Calculando…",
+    "gui.enchantify.upgrade.title": "Melhorias de encantamentos",
+    "gui.enchantify.upgrade.picked": "Escolhidos: %s",
+    "gui.enchantify.upgrade.conflicts": "Não combina com %s",
+    "gui.enchantify.upgrade.owned": "Já está no item",
     "gui.enchantify.task.cancel": "Cancelar tarefa",
     "gui.enchantify.task.view_graph": "Ver gráfico de ordem",
     "gui.enchantify.task.checklist": "Lista de tarefas",

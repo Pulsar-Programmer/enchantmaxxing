@@ -77,11 +77,6 @@ final class ProfileBar extends FlowLayout {
         this.showName();
     }
 
-    /** True while the player is typing a profile name, so hotkeys should stay quiet. */
-    boolean typing() {
-        return this.nameBox != null && this.nameBox.isFocused();
-    }
-
     // ---------------------------------------------------------------- pieces
 
     private static FlowLayout row() {

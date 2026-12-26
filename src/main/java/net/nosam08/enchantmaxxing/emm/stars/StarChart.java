@@ -204,9 +204,12 @@ public final class StarChart {
         return true;
     }
 
-    /** One click on a name: the highest level, or back to nothing if it was already chosen. */
-    public boolean toggle(Star star) {
-        return this.choose(star, star.chosen() ? 0 : star.max);
+    /**
+     * Whether a drag passing over this star may light it. Sweeping round the chart never replaces a
+     * rival that is already part of the build, and never picks up a curse.
+     */
+    public boolean canSweep(Star star) {
+        return !star.curse && !star.eclipsed();
     }
 
     public void clear() {

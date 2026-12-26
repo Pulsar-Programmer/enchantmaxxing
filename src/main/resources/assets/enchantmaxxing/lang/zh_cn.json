@@ -15,8 +15,6 @@
     "option.enchantify.do_autofuse.tooltip": "决定是否启用魔咒修改菜单的 Afterfuse 增强功能。",
     "option.enchantify.anvil_apply_sound": "应用时播放铁砧音效",
     "option.enchantify.anvil_apply_sound.tooltip": "决定点击“应用”时是否播放铁砧音效。",
-    "option.enchantify.do_fancy_menu": "精美菜单",
-    "option.enchantify.do_fancy_menu.tooltip": "决定使用精美菜单还是普通菜单。",
     "option.enchantify.force_combinable": "强制魔咒可合并",
     "option.enchantify.force_combinable.tooltip": "忽略所有魔咒互斥，使任意魔咒都能叠加（例如所有保护类魔咒）。适用于允许在铁砧上合并、但未通过游戏 canBeCombined 检查的兼容模组。修改了 canBeCombined 的模组会被自动识别，无需开启此项。",
     "option.enchantify.curse_order": "诅咒排序",
@@ -52,9 +50,12 @@
 
     "gui.enchantify.stars.on_item": "物品当前等级：%s",
     "gui.enchantify.stars.rivals": "无法与 %s 共存",
-    "gui.enchantify.stars.hint": "点击名称选择最高等级，点击圆点选择具体等级",
 
     "gui.enchantify.calculating": "计算中…",
+    "gui.enchantify.upgrade.title": "魔咒升级",
+    "gui.enchantify.upgrade.picked": "已选择：%s",
+    "gui.enchantify.upgrade.conflicts": "无法与 %s 共存",
+    "gui.enchantify.upgrade.owned": "物品上已有",
     "gui.enchantify.task.cancel": "取消任务",
     "gui.enchantify.task.view_graph": "查看合并顺序图",
     "gui.enchantify.task.checklist": "清单",

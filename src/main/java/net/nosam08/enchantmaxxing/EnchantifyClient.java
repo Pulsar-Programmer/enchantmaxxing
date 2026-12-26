@@ -29,7 +29,9 @@ import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
 import net.nosam08.enchantmaxxing.emm.ds.ArchetypesInsert;
 import net.nosam08.enchantmaxxing.emm.stars.StarChartMenu;
+import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeMenu;
 import net.nosam08.enchantmaxxing.info.EnchantmentViewer;
+import net.nosam08.enchantmaxxing.labs.LabsConfig;
 import net.nosam08.enchantmaxxing.mixins.HandledScreenAccessor;
 import net.nosam08.enchantmaxxing.profiles.ProfileStore;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
@@ -80,7 +82,7 @@ public class EnchantifyClient implements ClientModInitializer {
                     return;
                 }
                 // Letters typed into a profile name aren't hotkeys.
-                if (screen instanceof StarChartMenu chart && chart.typing()) {
+                if (screen instanceof net.nosam08.enchantmaxxing.ui.BaseUIScreen<?> menu && menu.isTyping()) {
                     return;
                 }
                 if (MAXXING.matches(keyInput)) {
@@ -187,9 +189,10 @@ public class EnchantifyClient implements ClientModInitializer {
             //     Enchantify.LOGGER.info(bucketGroup.display());
             // }
 
-            client.gui.setScreen(switch(CONFIG.menu_style){
+            client.gui.setScreen(switch(LabsConfig.menu_style){
                 case CLASSIC -> EnchantmaxMenu.direct(item, instructions);
                 case STAR_CHART -> new StarChartMenu(item, instructions);
+                case DIAMOND -> new UpgradeMenu(item, instructions);
             });
         } else {
             var instructions = EnchantmaxBuilder.build_afterfuse(item);

@@ -15,8 +15,6 @@
     "option.enchantify.do_autofuse.tooltip": "Détermine s'il faut appliquer l'amélioration Afterfuse du menu de modification des enchantements.",
     "option.enchantify.anvil_apply_sound": "Son d'enclume à l'application",
     "option.enchantify.anvil_apply_sound.tooltip": "Détermine s'il faut jouer le son de l'enclume quand vous cliquez sur Appliquer.",
-    "option.enchantify.do_fancy_menu": "Menu détaillé",
-    "option.enchantify.do_fancy_menu.tooltip": "Détermine s'il faut utiliser le menu détaillé ou le menu normal.",
     "option.enchantify.force_combinable": "Forcer la combinaison des enchantements",
     "option.enchantify.force_combinable.tooltip": "Ignore toute exclusivité entre enchantements pour que n'importe lesquels puissent être cumulés (par ex. toutes les protections). À utiliser avec les mods de compatibilité qui autorisent la combinaison à l'enclume mais pas la vérification canBeCombined du jeu. Les mods qui modifient canBeCombined sont détectés automatiquement et n'en ont pas besoin.",
     "option.enchantify.curse_order": "Ordre des malédictions",
@@ -52,9 +50,12 @@
 
     "gui.enchantify.stars.on_item": "Sur l'objet : %s",
     "gui.enchantify.stars.rivals": "Incompatible avec %s",
-    "gui.enchantify.stars.hint": "Cliquez sur un nom pour le niveau maximal, ou sur un point pour un niveau précis",
 
     "gui.enchantify.calculating": "Calcul en cours…",
+    "gui.enchantify.upgrade.title": "Améliorations d'enchantements",
+    "gui.enchantify.upgrade.picked": "Choisis : %s",
+    "gui.enchantify.upgrade.conflicts": "Incompatible avec %s",
+    "gui.enchantify.upgrade.owned": "Déjà sur l'objet",
     "gui.enchantify.task.cancel": "Annuler la tâche",
     "gui.enchantify.task.view_graph": "Voir le graphe d'ordre",
     "gui.enchantify.task.checklist": "Liste de contrôle",

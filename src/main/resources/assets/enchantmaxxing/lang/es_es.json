@@ -15,8 +15,6 @@
     "option.enchantify.do_autofuse.tooltip": "Determina si se aplica la mejora Afterfuse del menú de modificación de encantamientos.",
     "option.enchantify.anvil_apply_sound": "Sonido de yunque al aplicar",
     "option.enchantify.anvil_apply_sound.tooltip": "Determina si se usa el sonido del yunque al pulsar Aplicar en tu objeto.",
-    "option.enchantify.do_fancy_menu": "Menú elegante",
-    "option.enchantify.do_fancy_menu.tooltip": "Determina si se usa el menú elegante o el normal.",
     "option.enchantify.force_combinable": "Forzar encantamientos combinables",
     "option.enchantify.force_combinable.tooltip": "Ignora toda exclusividad entre encantamientos para que cualquiera se pueda acumular (p. ej., todas las protecciones). Úsalo con mods de compatibilidad que permiten combinar en el yunque pero no pasan la comprobación canBeCombined del juego. Los mods que modifican canBeCombined se detectan automáticamente y no lo necesitan.",
     "option.enchantify.curse_order": "Orden de las maldiciones",
@@ -52,9 +50,12 @@
 
     "gui.enchantify.stars.on_item": "En el objeto: %s",
     "gui.enchantify.stars.rivals": "No se combina con %s",
-    "gui.enchantify.stars.hint": "Haz clic en un nombre para el nivel máximo, o en un punto para un nivel exacto",
 
     "gui.enchantify.calculating": "Calculando…",
+    "gui.enchantify.upgrade.title": "Mejoras de encantamientos",
+    "gui.enchantify.upgrade.picked": "Elegidos: %s",
+    "gui.enchantify.upgrade.conflicts": "No se puede combinar con %s",
+    "gui.enchantify.upgrade.owned": "Ya está en el objeto",
     "gui.enchantify.task.cancel": "Cancelar tarea",
     "gui.enchantify.task.view_graph": "Ver gráfico de orden",
     "gui.enchantify.task.checklist": "Lista de tareas",

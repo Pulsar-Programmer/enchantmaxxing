@@ -10,7 +10,7 @@ import net.nosam08.enchantmaxxing.emm.stars.StarChart.Star;
 /**
  * Where everything on one page of the star chart goes, in GUI pixels. Each star has a ray running
  * out from the item; levels are evenly spaced along it, so a maxed star always sits on the rim.
- * Names stand around the rim, spread out so none overlap.
+ * Names stand around the rim, spread out so none overlap; icons sit at the ends of their rays.
  */
 public final class ChartLayout {
 
@@ -23,6 +23,9 @@ public final class ChartLayout {
     public static final int LABEL_HEIGHT = 9;
     private static final int LABEL_STEP = 11;
     private static final int EDGE = 4;
+    private static final int ICON = 16;
+    /** From the rim to the middle of the icons, clear of the brackets around rivals. */
+    private static final int ICON_GAP = 20;
     /** Space between two families, as a share of the space between two rays. */
     private static final double FAMILY_GAP = 0.6;
     /** How far to the side of a ray the mouse still counts as on it. */
@@ -43,7 +46,7 @@ public final class ChartLayout {
     public static final class Ray {
         public final Star star;
         public final double angle, cos, sin;
-        /** The name's place; its width may be cut short when the screen is small. */
+        /** The name's or icon's place; a name may be cut short and an icon shrunk when the screen is small. */
         public Box label;
 
         Ray(Star star, double angle) {
@@ -58,7 +61,7 @@ public final class ChartLayout {
         }
     }
 
-    /** What the mouse is on: a ray and the level it points at, or a name (level -1). */
+    /** What the mouse is on: a ray and the level it points at, or a name or icon (level -1). */
     public record Hit(Ray ray, int level) {
         public boolean onName() {
             return this.level < 0;
@@ -82,6 +85,32 @@ public final class ChartLayout {
         // Names decide how big the circle can be: shrink it until they all fit beside it.
         while (!placeNames(rays, cx, cy, rim, width, height, nameWidth, keepClear) && rim > MIN_RIM) rim--;
         return new ChartLayout(cx, cy, rim, rays);
+    }
+
+    /** The same chart with a square icon at the end of each ray in place of its name. */
+    public static ChartLayout ofIcons(StarChart.Page page, int width, int height, List<Box> keepClear) {
+        List<Ray> rays = rays(page);
+        int cx = width / 2, cy = height / 2;
+        int rim = Math.max(MIN_RIM, Math.min(MAX_RIM, Math.min(width, height) / 2 - ICON_GAP - ICON / 2 - EDGE));
+        while (!placeIcons(rays, cx, cy, rim, keepClear) && rim > MIN_RIM) rim--;
+        return new ChartLayout(cx, cy, rim, rays);
+    }
+
+    /** Places every icon for this rim size. Returns whether they are all clear of the corner controls. */
+    private static boolean placeIcons(List<Ray> rays, int cx, int cy, int rim, List<Box> keepClear) {
+        int ring = rim + ICON_GAP;
+        int size = ICON;
+        for (int i = 1; i < rays.size(); i++) {
+            // Two squares this far apart can't touch, whichever way they lie. One pixel is for rounding.
+            double apart = 2 * ring * Math.sin(Math.min(Math.PI, rays.get(i).angle - rays.get(i - 1).angle) / 2);
+            size = Math.min(size, (int) (apart / Math.sqrt(2)) - 1);
+        }
+        boolean clear = true;
+        for (Ray ray : rays) {
+            ray.label = new Box((int) Math.round(cx + ray.cos * ring - size / 2.0), (int) Math.round(cy + ray.sin * ring - size / 2.0), size, size);
+            for (Box box : keepClear) clear &= !box.overlaps(ray.label);
+        }
+        return clear;
     }
 
     private static List<Ray> rays(StarChart.Page page) {
@@ -167,6 +196,45 @@ public final class ChartLayout {
         double along = (mouseX - this.cx) * ray.cos + (mouseY - this.cy) * ray.sin;
         long level = Math.round((along - INNER) / (this.rim - INNER) * ray.star.max);
         return (int) Math.max(0, Math.min(ray.star.max, level));
+    }
+
+    /** The level at the mouse's distance from the item, whichever way round it is. */
+    public int levelOut(Star star, double mouseX, double mouseY) {
+        double out = Math.hypot(mouseX - this.cx, mouseY - this.cy);
+        long level = Math.round((out - INNER) / (this.rim - INNER) * star.max);
+        return (int) Math.max(0, Math.min(star.max, level));
+    }
+
+    /** The ray pointing closest to the mouse's direction. */
+    public Ray nearest(double mouseX, double mouseY) {
+        Ray best = null;
+        double most = Double.NEGATIVE_INFINITY;
+        for (Ray ray : this.rays) {
+            double along = (mouseX - this.cx) * ray.cos + (mouseY - this.cy) * ray.sin;
+            if (along > most) {
+                most = along;
+                best = ray;
+            }
+        }
+        return best;
+    }
+
+    /** The rays a mouse movement crossed, in order, each with the level where it was crossed. */
+    public List<Hit> crossed(double fromX, double fromY, double toX, double toY) {
+        record Crossing(double when, Hit hit) {}
+        List<Crossing> crossings = new ArrayList<>();
+        for (Ray ray : this.rays) {
+            double before = (fromX - this.cx) * ray.sin - (fromY - this.cy) * ray.cos;
+            double after = (toX - this.cx) * ray.sin - (toY - this.cy) * ray.cos;
+            // A movement that starts on a ray has already dealt with it.
+            if (before == 0 || before * after > 0) continue;
+            double when = before / (before - after);
+            double x = fromX + (toX - fromX) * when, y = fromY + (toY - fromY) * when;
+            if ((x - this.cx) * ray.cos + (y - this.cy) * ray.sin <= 0) continue; // The far side of the item.
+            crossings.add(new Crossing(when, new Hit(ray, this.levelOut(ray.star, x, y))));
+        }
+        crossings.sort(Comparator.comparingDouble(Crossing::when));
+        return crossings.stream().map(Crossing::hit).toList();
     }
 
     /** What the mouse is on, or null for empty sky. */
