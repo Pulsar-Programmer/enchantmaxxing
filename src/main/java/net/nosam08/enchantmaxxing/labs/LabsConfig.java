@@ -19,6 +19,9 @@ public final class LabsConfig {
     /** Bright colors for the merge groups in the Anvil Ordering Menu, in place of the muted ones. */
     public static boolean vivid = false;
 
+    /** Replaces the glint on selected enchantments with animated blue flames. */
+    public static boolean blue_fire = false;
+
     private LabsConfig() {}
 
     /** The "Labs" config category. */
@@ -35,6 +38,9 @@ public final class LabsConfig {
                 .build())
             .option(Options.ofBoolean("Vivid", () -> vivid, false, v -> vivid = v)
                 .description("Bright merge groups in the Anvil Ordering Menu.")
+                .build())
+            .option(Options.ofBoolean("Blue Fire", () -> blue_fire, false, v -> blue_fire = v)
+                .description("Blue flames on selected enchantments.")
                 .build())
             .build();
         return Category.builder("Labs").group(group).build();

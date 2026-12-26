@@ -8,6 +8,8 @@ import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 
+import net.minecraft.util.Util;
+import net.nosam08.enchantmaxxing.labs.LabsConfig;
 import net.nosam08.enchantmaxxing.ui.ButtonComponent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
@@ -45,35 +47,38 @@ public class EnchantmentButton extends ButtonComponent {
     public int bg_index;
 
     private float glintOffset = 0f;
+    private final int flameSeed;
+    private long selectedAt;
 
     public EnchantmentButton(net.minecraft.network.chat.Component message, Consumer<ButtonComponent> onPress, int b_index, int bg_index) {
         super(message, onPress);
+        this.flameSeed = message.getString().hashCode();
         this.b_index = b_index;
         this.bg_index = bg_index;
     }
 
-    // @Override
-    // public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
-        
-    //     // Auto-generated method stub
-    //     super.renderWidget(context, mouseX, mouseY, delta);
-    // }
+    public void select() {
+        enchanted = true;
+        selectedAt = Util.getMillis();
+    }
 
-    // @Override
-    // public ButtonComponent renderer(Renderer renderer) {
-    //     // Auto-generated method stub
-    //     return super.renderer(renderer);
-    // }
+    @Override
+    protected void drawBackground(GuiGraphicsExtractor context) {
+        super.drawBackground(context);
+        if (enchanted && LabsConfig.blue_fire) {
+            BlueFire.draw(context, x(), y(), width(), height(), Util.getMillis() - selectedAt, flameSeed);
+        }
+    }
 
     @Override
     public void draw(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks, float delta) {
         super.draw(context, mouseX, mouseY, partialTicks, delta);
 
-        ///Manually animate the glint for faster speeds.
+        if (LabsConfig.blue_fire) return;
         glintOffset += delta * 0.0025; // Speed multiplier
         if (glintOffset > 16.0f) glintOffset -= 16.0f;
 
-        if(enchanted){
+        if (enchanted) {
             drawEnchantmentGlint(context);
         }
     }

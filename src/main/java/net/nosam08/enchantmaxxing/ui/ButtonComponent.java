@@ -138,10 +138,7 @@ public class ButtonComponent extends UIComponent {
 
     @Override
     public void draw(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks, float delta) {
-        InputType input = Minecraft.getInstance().getLastInputType();
-        boolean highlighted = input.isMouse() ? this.hovered : (input.isKeyboard() && this.focused);
-        Identifier sprite = !this.active ? SPRITE_DISABLED : highlighted ? SPRITE_HIGHLIGHTED : SPRITE;
-        context.blitSprite(GuiPipeline.TEXTURED, sprite, this.x, this.y, this.width, this.height);
+        drawBackground(context);
 
         Font font = Minecraft.getInstance().font;
         int color = this.active ? 0xFFFFFFFF : 0xFFA0A0A0;
@@ -151,5 +148,12 @@ public class ButtonComponent extends UIComponent {
             context.text(font, line, textX, textY, color, true);
             textY += font.lineHeight;
         }
+    }
+
+    protected void drawBackground(GuiGraphicsExtractor context) {
+        InputType input = Minecraft.getInstance().getLastInputType();
+        boolean highlighted = input.isMouse() ? this.hovered : (input.isKeyboard() && this.focused);
+        Identifier sprite = !this.active ? SPRITE_DISABLED : highlighted ? SPRITE_HIGHLIGHTED : SPRITE;
+        context.blitSprite(GuiPipeline.TEXTURED, sprite, this.x, this.y, this.width, this.height);
     }
 }

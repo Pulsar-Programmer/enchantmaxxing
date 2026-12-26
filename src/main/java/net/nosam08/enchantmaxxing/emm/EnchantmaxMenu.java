@@ -419,7 +419,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
     /** Makes the button fancy. */
     public void animate_button(EnchantmentButton button){
         minecraft.player.playSound(SoundEvents.ENCHANTMENT_TABLE_USE, 1.0F, 1.0F);
-        button.enchanted = true;
+        button.select();
     }
 
     /** Makes the button unfancy. */
