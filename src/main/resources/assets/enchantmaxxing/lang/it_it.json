@@ -1,0 +1,60 @@
+{
+    "title.enchantify.config": "Configurazione di FTT",
+    "key.category.enchantify.main": "Configurazione di FTT",
+
+    "category.enchantify.general": "Generale",
+    "option.enchantify.defaultX": "Massimizza gli oggetti in automatico",
+    "option.enchantify.defaultX.tooltip": "Salta la pressione del pulsante `X` necessaria per iniziare a massimizzare un oggetto.",
+    "option.enchantify.hoverColor": "Colore degli incantesimi nel suggerimento",
+    "option.enchantify.hoverColor.tooltip": "Il colore degli incantesimi necessari mostrati sotto l'oggetto.",
+    "option.enchantify.is_static": "Note Enchantmax statiche",
+    "option.enchantify.is_static.tooltip": "Stabilisce se massimizzare anche gli incantesimi già applicati.",
+
+    "category.enchantify.menu": "Menu",
+    "option.enchantify.do_autofuse": "Afterfuse nel menu",
+    "option.enchantify.do_autofuse.tooltip": "Stabilisce se usare il miglioramento Afterfuse del menu di modifica degli incantesimi.",
+    "option.enchantify.anvil_apply_sound": "Suono dell'incudine all'applicazione",
+    "option.enchantify.anvil_apply_sound.tooltip": "Stabilisce se riprodurre il suono dell'incudine quando clicchi Applica.",
+    "option.enchantify.do_fancy_menu": "Menu elegante",
+    "option.enchantify.do_fancy_menu.tooltip": "Stabilisce se usare il menu elegante o quello normale.",
+    "option.enchantify.force_combinable": "Forza incantesimi combinabili",
+    "option.enchantify.force_combinable.tooltip": "Ignora ogni esclusività tra incantesimi, così qualsiasi incantesimo può essere cumulato (ad es. tutte le protezioni). Da usare con mod di compatibilità che sbloccano la combinazione all'incudine ma non il controllo canBeCombined del gioco. Le mod che modificano canBeCombined vengono rilevate in automatico e non ne hanno bisogno.",
+    "option.enchantify.curse_order": "Ordine delle maledizioni",
+    "option.enchantify.curse_order.tooltip": "Stabilisce l'ordine delle maledizioni nel menu.",
+    "option.enchantify.top": "IN ALTO",
+    "option.enchantify.bottom": "IN BASSO",
+    "option.enchantify.off": "NO",
+    "option.enchantify.random": "CASUALE",
+
+    "category.enchantify.anvil": "Priorità all'incudine",
+    "option.enchantify.do_anvil_notes": "Note di priorità all'incudine",
+    "option.enchantify.do_anvil_notes.tooltip": "Stabilisce se mostrare le note di priorità all'incudine.",
+    "option.enchantify.next_fuse_color": "Colore della prossima fusione",
+    "option.enchantify.next_fuse_color.tooltip": "Il colore delle note di priorità all'incudine.",
+
+    "key.enchantify.opengui": "Apri il menu di modifica di Enchantmaxxing",
+    "key.enchantify.ordering": "Apri il menu dell'ordine all'incudine",
+    "key.enchantify.graph": "Apri il grafico dell'ordine per l'oggetto sotto il cursore",
+    "key.enchantify.checklist": "Apri la lista di controllo degli incantesimi",
+
+    "option.enchantify.enchantmax.back": "Indietro",
+    "option.enchantify.enchantmax.apply": "Applica",
+    "enchantment.level.0": "Ø",
+
+    "gui.enchantify.profile.none": "Nessuno",
+    "gui.enchantify.profile.default": "Predefinito",
+    "gui.enchantify.profile.select": "Seleziona profilo",
+    "gui.enchantify.profile.add": "Aggiungi profilo",
+    "gui.enchantify.profile.save": "Salva profilo",
+    "gui.enchantify.profile.delete": "Elimina profilo",
+    "gui.enchantify.profile.create": "Crea profilo",
+
+    "gui.enchantify.calculating": "Calcolo in corso…",
+    "gui.enchantify.task.cancel": "Annulla attività",
+    "gui.enchantify.task.view_graph": "Mostra grafico dell'ordine",
+    "gui.enchantify.task.total_cost": "Costo totale in livelli",
+    "gui.enchantify.graph.cost": "Costo: %s",
+    "message.enchantify.calculating_order": "Calcolo dell'ordine…",
+
+    "modmenu.descriptionTranslation.enchantify": "Mod che aiuta a massimizzare gli incantesimi sugli oggetti."
+}

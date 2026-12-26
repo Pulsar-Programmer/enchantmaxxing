@@ -1,0 +1,60 @@
+{
+    "title.enchantify.config": "FTT 설정",
+    "key.category.enchantify.main": "FTT 설정",
+
+    "category.enchantify.general": "일반",
+    "option.enchantify.defaultX": "기본으로 아이템 최대 강화",
+    "option.enchantify.defaultX.tooltip": "아이템 최대 강화를 시작할 때 필요한 `X` 버튼 누르기를 건너뜁니다.",
+    "option.enchantify.hoverColor": "툴팁 마법 부여 색상",
+    "option.enchantify.hoverColor.tooltip": "아이템 아래에 표시되는 필요한 마법 부여의 색상입니다.",
+    "option.enchantify.is_static": "고정 Enchantmax 메모",
+    "option.enchantify.is_static.tooltip": "이미 적용된 마법 부여도 최대 강화할지 정합니다.",
+
+    "category.enchantify.menu": "메뉴",
+    "option.enchantify.do_autofuse": "메뉴에서 Afterfuse 사용",
+    "option.enchantify.do_autofuse.tooltip": "마법 부여 수정 메뉴의 Afterfuse 기능을 사용할지 정합니다.",
+    "option.enchantify.anvil_apply_sound": "적용 시 모루 소리",
+    "option.enchantify.anvil_apply_sound.tooltip": "아이템에 적용을 누를 때 모루 소리를 낼지 정합니다.",
+    "option.enchantify.do_fancy_menu": "화려한 메뉴",
+    "option.enchantify.do_fancy_menu.tooltip": "화려한 메뉴와 일반 메뉴 중 무엇을 쓸지 정합니다.",
+    "option.enchantify.force_combinable": "마법 부여 결합 강제",
+    "option.enchantify.force_combinable.tooltip": "마법 부여 간의 배타성을 모두 무시하여 어떤 마법 부여든 겹칠 수 있게 합니다(예: 모든 보호 계열). 모루에서 결합은 허용하지만 게임의 canBeCombined 검사는 통과하지 못하는 호환 모드와 함께 사용하세요. canBeCombined를 수정하는 모드는 자동으로 감지되므로 이 설정이 필요 없습니다.",
+    "option.enchantify.curse_order": "저주 순서",
+    "option.enchantify.curse_order.tooltip": "메뉴에서 저주가 놓이는 순서를 정합니다.",
+    "option.enchantify.top": "위",
+    "option.enchantify.bottom": "아래",
+    "option.enchantify.off": "끔",
+    "option.enchantify.random": "무작위",
+
+    "category.enchantify.anvil": "모루 우선순위",
+    "option.enchantify.do_anvil_notes": "모루 우선순위 메모",
+    "option.enchantify.do_anvil_notes.tooltip": "모루 우선순위 메모를 표시할지 정합니다.",
+    "option.enchantify.next_fuse_color": "다음 결합 색상",
+    "option.enchantify.next_fuse_color.tooltip": "모루 우선순위 메모의 색상입니다.",
+
+    "key.enchantify.opengui": "Enchantmaxxing 수정 메뉴 열기",
+    "key.enchantify.ordering": "모루 순서 메뉴 열기",
+    "key.enchantify.graph": "커서 아래 아이템의 순서 그래프 열기",
+    "key.enchantify.checklist": "마법 부여 체크리스트 열기",
+
+    "option.enchantify.enchantmax.back": "뒤로",
+    "option.enchantify.enchantmax.apply": "적용",
+    "enchantment.level.0": "Ø",
+
+    "gui.enchantify.profile.none": "없음",
+    "gui.enchantify.profile.default": "기본",
+    "gui.enchantify.profile.select": "프로필 선택",
+    "gui.enchantify.profile.add": "프로필 추가",
+    "gui.enchantify.profile.save": "프로필 저장",
+    "gui.enchantify.profile.delete": "프로필 삭제",
+    "gui.enchantify.profile.create": "프로필 만들기",
+
+    "gui.enchantify.calculating": "계산 중…",
+    "gui.enchantify.task.cancel": "작업 취소",
+    "gui.enchantify.task.view_graph": "순서 그래프 보기",
+    "gui.enchantify.task.total_cost": "총 레벨 비용",
+    "gui.enchantify.graph.cost": "비용: %s",
+    "message.enchantify.calculating_order": "순서 계산 중…",
+
+    "modmenu.descriptionTranslation.enchantify": "아이템의 마법 부여를 최대로 끌어올리도록 돕는 모드입니다."
+}

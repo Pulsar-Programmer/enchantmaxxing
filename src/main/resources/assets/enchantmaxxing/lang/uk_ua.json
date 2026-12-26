@@ -1,0 +1,60 @@
+{
+    "title.enchantify.config": "Налаштування FTT",
+    "key.category.enchantify.main": "Налаштування FTT",
+
+    "category.enchantify.general": "Загальні",
+    "option.enchantify.defaultX": "Прокачувати предмети типово",
+    "option.enchantify.defaultX.tooltip": "Не потрібно натискати кнопку `X`, щоб почати прокачувати предмет до максимуму.",
+    "option.enchantify.hoverColor": "Колір чарів у підказці",
+    "option.enchantify.hoverColor.tooltip": "Колір потрібних чарів, що показуються під предметом.",
+    "option.enchantify.is_static": "Статичні нотатки Enchantmax",
+    "option.enchantify.is_static.tooltip": "Визначає, чи прокачувати до максимуму вже накладені чари.",
+
+    "category.enchantify.menu": "Меню",
+    "option.enchantify.do_autofuse": "Afterfuse у меню",
+    "option.enchantify.do_autofuse.tooltip": "Визначає, чи використовувати покращення Afterfuse у меню зміни чарів.",
+    "option.enchantify.anvil_apply_sound": "Звук ковадла під час застосування",
+    "option.enchantify.anvil_apply_sound.tooltip": "Визначає, чи звучить ковадло, коли ви натискаєте «Застосувати».",
+    "option.enchantify.do_fancy_menu": "Гарне меню",
+    "option.enchantify.do_fancy_menu.tooltip": "Визначає, використовувати гарне меню чи звичайне.",
+    "option.enchantify.force_combinable": "Поєднувати будь-які чари",
+    "option.enchantify.force_combinable.tooltip": "Ігнорує несумісність чарів, щоб будь-які чари можна було поєднувати (наприклад, усі види захисту). Для модів сумісності, які дозволяють поєднання на ковадлі, але не перевірку гри canBeCombined. Моди, що змінюють canBeCombined, визначаються автоматично, і їм це не потрібно.",
+    "option.enchantify.curse_order": "Порядок прокльонів",
+    "option.enchantify.curse_order.tooltip": "Визначає порядок прокльонів у меню.",
+    "option.enchantify.top": "ЗГОРИ",
+    "option.enchantify.bottom": "ЗНИЗУ",
+    "option.enchantify.off": "ВИМК",
+    "option.enchantify.random": "ВИПАДКОВО",
+
+    "category.enchantify.anvil": "Пріоритет на ковадлі",
+    "option.enchantify.do_anvil_notes": "Нотатки про пріоритет на ковадлі",
+    "option.enchantify.do_anvil_notes.tooltip": "Визначає, чи показувати нотатки про пріоритет на ковадлі.",
+    "option.enchantify.next_fuse_color": "Колір наступного поєднання",
+    "option.enchantify.next_fuse_color.tooltip": "Колір нотаток про пріоритет на ковадлі.",
+
+    "key.enchantify.opengui": "Відкрити меню зміни Enchantmaxxing",
+    "key.enchantify.ordering": "Відкрити меню порядку на ковадлі",
+    "key.enchantify.graph": "Відкрити граф порядку для предмета під курсором",
+    "key.enchantify.checklist": "Відкрити список зачарувань",
+
+    "option.enchantify.enchantmax.back": "Назад",
+    "option.enchantify.enchantmax.apply": "Застосувати",
+    "enchantment.level.0": "Ø",
+
+    "gui.enchantify.profile.none": "Немає",
+    "gui.enchantify.profile.default": "Типовий",
+    "gui.enchantify.profile.select": "Вибрати профіль",
+    "gui.enchantify.profile.add": "Додати профіль",
+    "gui.enchantify.profile.save": "Зберегти профіль",
+    "gui.enchantify.profile.delete": "Видалити профіль",
+    "gui.enchantify.profile.create": "Створити профіль",
+
+    "gui.enchantify.calculating": "Обчислення…",
+    "gui.enchantify.task.cancel": "Скасувати завдання",
+    "gui.enchantify.task.view_graph": "Показати граф порядку",
+    "gui.enchantify.task.total_cost": "Загальна вартість у рівнях",
+    "gui.enchantify.graph.cost": "Вартість: %s",
+    "message.enchantify.calculating_order": "Обчислення порядку…",
+
+    "modmenu.descriptionTranslation.enchantify": "Мод, який допомагає прокачати чари на предметах до максимуму."
+}

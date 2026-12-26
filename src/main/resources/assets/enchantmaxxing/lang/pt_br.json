@@ -1,0 +1,60 @@
+{
+    "title.enchantify.config": "Configuração do FTT",
+    "key.category.enchantify.main": "Configuração do FTT",
+
+    "category.enchantify.general": "Geral",
+    "option.enchantify.defaultX": "Maximizar itens por padrão",
+    "option.enchantify.defaultX.tooltip": "Pula o clique no botão `X` necessário para começar a maximizar um item.",
+    "option.enchantify.hoverColor": "Cor dos encantamentos na dica",
+    "option.enchantify.hoverColor.tooltip": "A cor dos encantamentos necessários que aparecem abaixo do item.",
+    "option.enchantify.is_static": "Notas de Enchantmax estáticas",
+    "option.enchantify.is_static.tooltip": "Define se os encantamentos já aplicados também serão maximizados.",
+
+    "category.enchantify.menu": "Menu",
+    "option.enchantify.do_autofuse": "Afterfuse no menu",
+    "option.enchantify.do_autofuse.tooltip": "Define se a melhoria Afterfuse do menu de modificação de encantamentos será usada.",
+    "option.enchantify.anvil_apply_sound": "Som de bigorna ao aplicar",
+    "option.enchantify.anvil_apply_sound.tooltip": "Define se o som da bigorna toca ao clicar em Aplicar no seu item.",
+    "option.enchantify.do_fancy_menu": "Menu sofisticado",
+    "option.enchantify.do_fancy_menu.tooltip": "Define se será usado o menu sofisticado ou o normal.",
+    "option.enchantify.force_combinable": "Forçar encantamentos combináveis",
+    "option.enchantify.force_combinable.tooltip": "Ignora toda exclusividade entre encantamentos para que quaisquer encantamentos possam ser acumulados (ex.: todas as proteções). Use com mods de compatibilidade que liberam a combinação na bigorna, mas não a verificação canBeCombined do jogo. Mods que alteram canBeCombined são detectados automaticamente e não precisam disto.",
+    "option.enchantify.curse_order": "Ordem das maldições",
+    "option.enchantify.curse_order.tooltip": "Define a ordem das maldições no menu.",
+    "option.enchantify.top": "TOPO",
+    "option.enchantify.bottom": "FUNDO",
+    "option.enchantify.off": "DESLIGADO",
+    "option.enchantify.random": "ALEATÓRIO",
+
+    "category.enchantify.anvil": "Prioridade na bigorna",
+    "option.enchantify.do_anvil_notes": "Notas de prioridade na bigorna",
+    "option.enchantify.do_anvil_notes.tooltip": "Define se as notas de prioridade na bigorna serão mostradas.",
+    "option.enchantify.next_fuse_color": "Cor da próxima fusão",
+    "option.enchantify.next_fuse_color.tooltip": "A cor das notas de prioridade na bigorna.",
+
+    "key.enchantify.opengui": "Abrir menu de modificação do Enchantmaxxing",
+    "key.enchantify.ordering": "Abrir menu de ordem na bigorna",
+    "key.enchantify.graph": "Abrir gráfico de ordem do item sob o cursor",
+    "key.enchantify.checklist": "Abrir lista de encantamentos",
+
+    "option.enchantify.enchantmax.back": "Voltar",
+    "option.enchantify.enchantmax.apply": "Aplicar",
+    "enchantment.level.0": "Ø",
+
+    "gui.enchantify.profile.none": "Nenhum",
+    "gui.enchantify.profile.default": "Padrão",
+    "gui.enchantify.profile.select": "Selecionar perfil",
+    "gui.enchantify.profile.add": "Adicionar perfil",
+    "gui.enchantify.profile.save": "Salvar perfil",
+    "gui.enchantify.profile.delete": "Excluir perfil",
+    "gui.enchantify.profile.create": "Criar perfil",
+
+    "gui.enchantify.calculating": "Calculando…",
+    "gui.enchantify.task.cancel": "Cancelar tarefa",
+    "gui.enchantify.task.view_graph": "Ver gráfico de ordem",
+    "gui.enchantify.task.total_cost": "Custo total em níveis",
+    "gui.enchantify.graph.cost": "Custo: %s",
+    "message.enchantify.calculating_order": "Calculando a ordem…",
+
+    "modmenu.descriptionTranslation.enchantify": "Mod que ajuda a maximizar os encantamentos dos itens."
+}

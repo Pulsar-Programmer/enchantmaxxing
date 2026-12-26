@@ -1,0 +1,60 @@
+{
+    "title.enchantify.config": "Configuration de FTT",
+    "key.category.enchantify.main": "Configuration de FTT",
+
+    "category.enchantify.general": "Général",
+    "option.enchantify.defaultX": "Maximiser les objets par défaut",
+    "option.enchantify.defaultX.tooltip": "Évite d'appuyer sur le bouton `X` nécessaire pour commencer à maximiser un objet.",
+    "option.enchantify.hoverColor": "Couleur des enchantements dans l'infobulle",
+    "option.enchantify.hoverColor.tooltip": "La couleur des enchantements requis affichés sous l'objet.",
+    "option.enchantify.is_static": "Notes Enchantmax statiques",
+    "option.enchantify.is_static.tooltip": "Détermine s'il faut maximiser les enchantements déjà appliqués.",
+
+    "category.enchantify.menu": "Menu",
+    "option.enchantify.do_autofuse": "Afterfuse dans le menu",
+    "option.enchantify.do_autofuse.tooltip": "Détermine s'il faut appliquer l'amélioration Afterfuse du menu de modification des enchantements.",
+    "option.enchantify.anvil_apply_sound": "Son d'enclume à l'application",
+    "option.enchantify.anvil_apply_sound.tooltip": "Détermine s'il faut jouer le son de l'enclume quand vous cliquez sur Appliquer.",
+    "option.enchantify.do_fancy_menu": "Menu détaillé",
+    "option.enchantify.do_fancy_menu.tooltip": "Détermine s'il faut utiliser le menu détaillé ou le menu normal.",
+    "option.enchantify.force_combinable": "Forcer la combinaison des enchantements",
+    "option.enchantify.force_combinable.tooltip": "Ignore toute exclusivité entre enchantements pour que n'importe lesquels puissent être cumulés (par ex. toutes les protections). À utiliser avec les mods de compatibilité qui autorisent la combinaison à l'enclume mais pas la vérification canBeCombined du jeu. Les mods qui modifient canBeCombined sont détectés automatiquement et n'en ont pas besoin.",
+    "option.enchantify.curse_order": "Ordre des malédictions",
+    "option.enchantify.curse_order.tooltip": "Détermine l'ordre des malédictions dans le menu.",
+    "option.enchantify.top": "EN HAUT",
+    "option.enchantify.bottom": "EN BAS",
+    "option.enchantify.off": "NON",
+    "option.enchantify.random": "ALÉATOIRE",
+
+    "category.enchantify.anvil": "Priorité à l'enclume",
+    "option.enchantify.do_anvil_notes": "Notes de priorité à l'enclume",
+    "option.enchantify.do_anvil_notes.tooltip": "Détermine s'il faut afficher les notes de priorité à l'enclume.",
+    "option.enchantify.next_fuse_color": "Couleur de la prochaine fusion",
+    "option.enchantify.next_fuse_color.tooltip": "La couleur des notes de priorité à l'enclume.",
+
+    "key.enchantify.opengui": "Ouvrir le menu de modification Enchantmaxxing",
+    "key.enchantify.ordering": "Ouvrir le menu d'ordre à l'enclume",
+    "key.enchantify.graph": "Ouvrir le graphe d'ordre de l'objet survolé",
+    "key.enchantify.checklist": "Ouvrir la liste des enchantements",
+
+    "option.enchantify.enchantmax.back": "Retour",
+    "option.enchantify.enchantmax.apply": "Appliquer",
+    "enchantment.level.0": "Ø",
+
+    "gui.enchantify.profile.none": "Aucun",
+    "gui.enchantify.profile.default": "Par défaut",
+    "gui.enchantify.profile.select": "Choisir un profil",
+    "gui.enchantify.profile.add": "Ajouter un profil",
+    "gui.enchantify.profile.save": "Enregistrer le profil",
+    "gui.enchantify.profile.delete": "Supprimer le profil",
+    "gui.enchantify.profile.create": "Créer le profil",
+
+    "gui.enchantify.calculating": "Calcul en cours…",
+    "gui.enchantify.task.cancel": "Annuler la tâche",
+    "gui.enchantify.task.view_graph": "Voir le graphe d'ordre",
+    "gui.enchantify.task.total_cost": "Coût total en niveaux",
+    "gui.enchantify.graph.cost": "Coût : %s",
+    "message.enchantify.calculating_order": "Calcul de l'ordre…",
+
+    "modmenu.descriptionTranslation.enchantify": "Mod qui aide à maximiser les enchantements des objets."
+}

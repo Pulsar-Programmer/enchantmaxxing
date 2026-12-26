@@ -1,0 +1,60 @@
+{
+    "title.enchantify.config": "FTT の設定",
+    "key.category.enchantify.main": "FTT の設定",
+
+    "category.enchantify.general": "一般",
+    "option.enchantify.defaultX": "アイテムを既定で最大強化",
+    "option.enchantify.defaultX.tooltip": "アイテムの最大強化を始めるときに必要な `X` ボタンの操作を省略します。",
+    "option.enchantify.hoverColor": "ツールチップのエンチャントの色",
+    "option.enchantify.hoverColor.tooltip": "アイテムの下に表示される必要なエンチャントの色です。",
+    "option.enchantify.is_static": "固定の Enchantmax メモ",
+    "option.enchantify.is_static.tooltip": "すでに付いているエンチャントも最大強化の対象にするかどうかを決めます。",
+
+    "category.enchantify.menu": "メニュー",
+    "option.enchantify.do_autofuse": "メニューで Afterfuse を使う",
+    "option.enchantify.do_autofuse.tooltip": "エンチャント変更メニューの Afterfuse 機能を使うかどうかを決めます。",
+    "option.enchantify.anvil_apply_sound": "適用時に金床の音",
+    "option.enchantify.anvil_apply_sound.tooltip": "「適用」をクリックしたときに金床の音を鳴らすかどうかを決めます。",
+    "option.enchantify.do_fancy_menu": "装飾メニュー",
+    "option.enchantify.do_fancy_menu.tooltip": "装飾メニューと通常メニューのどちらを使うかを決めます。",
+    "option.enchantify.force_combinable": "エンチャントの組み合わせを強制",
+    "option.enchantify.force_combinable.tooltip": "エンチャント同士の排他をすべて無視し、どのエンチャントでも重ねられるようにします（例：すべての防護系）。金床での合成は許可するものの、ゲームの canBeCombined チェックには対応していない互換 Mod と一緒に使ってください。canBeCombined を変更する Mod は自動で検出されるため、この設定は不要です。",
+    "option.enchantify.curse_order": "呪いの並び順",
+    "option.enchantify.curse_order.tooltip": "メニュー内での呪いの並び順を決めます。",
+    "option.enchantify.top": "上",
+    "option.enchantify.bottom": "下",
+    "option.enchantify.off": "オフ",
+    "option.enchantify.random": "ランダム",
+
+    "category.enchantify.anvil": "金床の優先順位",
+    "option.enchantify.do_anvil_notes": "金床の優先順位メモ",
+    "option.enchantify.do_anvil_notes.tooltip": "金床の優先順位メモを表示するかどうかを決めます。",
+    "option.enchantify.next_fuse_color": "次の合成の色",
+    "option.enchantify.next_fuse_color.tooltip": "金床の優先順位メモの色です。",
+
+    "key.enchantify.opengui": "Enchantmaxxing 変更メニューを開く",
+    "key.enchantify.ordering": "金床の合成順メニューを開く",
+    "key.enchantify.graph": "カーソル下のアイテムの合成順グラフを開く",
+    "key.enchantify.checklist": "エンチャントのチェックリストを開く",
+
+    "option.enchantify.enchantmax.back": "戻る",
+    "option.enchantify.enchantmax.apply": "適用",
+    "enchantment.level.0": "Ø",
+
+    "gui.enchantify.profile.none": "なし",
+    "gui.enchantify.profile.default": "デフォルト",
+    "gui.enchantify.profile.select": "プロファイルを選択",
+    "gui.enchantify.profile.add": "プロファイルを追加",
+    "gui.enchantify.profile.save": "プロファイルを保存",
+    "gui.enchantify.profile.delete": "プロファイルを削除",
+    "gui.enchantify.profile.create": "プロファイルを作成",
+
+    "gui.enchantify.calculating": "計算中…",
+    "gui.enchantify.task.cancel": "タスクを取り消す",
+    "gui.enchantify.task.view_graph": "合成順グラフを見る",
+    "gui.enchantify.task.total_cost": "合計レベルコスト",
+    "gui.enchantify.graph.cost": "コスト：%s",
+    "message.enchantify.calculating_order": "合成順を計算中…",
+
+    "modmenu.descriptionTranslation.enchantify": "アイテムのエンチャントを最大まで強化するのを手伝う Mod です。"
+}

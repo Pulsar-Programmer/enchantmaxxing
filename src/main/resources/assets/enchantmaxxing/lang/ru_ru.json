@@ -1,0 +1,60 @@
+{
+    "title.enchantify.config": "Настройки FTT",
+    "key.category.enchantify.main": "Настройки FTT",
+
+    "category.enchantify.general": "Общие",
+    "option.enchantify.defaultX": "Прокачивать предметы по умолчанию",
+    "option.enchantify.defaultX.tooltip": "Не нужно нажимать кнопку `X`, чтобы начать прокачку предмета до максимума.",
+    "option.enchantify.hoverColor": "Цвет чар в подсказке",
+    "option.enchantify.hoverColor.tooltip": "Цвет нужных чар, которые показываются под предметом.",
+    "option.enchantify.is_static": "Статичные заметки Enchantmax",
+    "option.enchantify.is_static.tooltip": "Определяет, прокачивать ли до максимума уже наложенные чары.",
+
+    "category.enchantify.menu": "Меню",
+    "option.enchantify.do_autofuse": "Afterfuse в меню",
+    "option.enchantify.do_autofuse.tooltip": "Определяет, использовать ли улучшение Afterfuse в меню изменения чар.",
+    "option.enchantify.anvil_apply_sound": "Звук наковальни при применении",
+    "option.enchantify.anvil_apply_sound.tooltip": "Определяет, звучит ли наковальня при нажатии «Применить».",
+    "option.enchantify.do_fancy_menu": "Красивое меню",
+    "option.enchantify.do_fancy_menu.tooltip": "Определяет, использовать красивое меню или обычное.",
+    "option.enchantify.force_combinable": "Совмещать любые чары",
+    "option.enchantify.force_combinable.tooltip": "Игнорирует несовместимость чар, чтобы любые чары можно было совмещать (например, все виды защиты). Для модов совместимости, которые разрешают объединение на наковальне, но не проверку игры canBeCombined. Моды, изменяющие canBeCombined, определяются автоматически, и им это не нужно.",
+    "option.enchantify.curse_order": "Порядок проклятий",
+    "option.enchantify.curse_order.tooltip": "Определяет порядок проклятий в меню.",
+    "option.enchantify.top": "ВВЕРХУ",
+    "option.enchantify.bottom": "ВНИЗУ",
+    "option.enchantify.off": "ВЫКЛ",
+    "option.enchantify.random": "СЛУЧАЙНО",
+
+    "category.enchantify.anvil": "Приоритет на наковальне",
+    "option.enchantify.do_anvil_notes": "Заметки о приоритете на наковальне",
+    "option.enchantify.do_anvil_notes.tooltip": "Определяет, показывать ли заметки о приоритете на наковальне.",
+    "option.enchantify.next_fuse_color": "Цвет следующего объединения",
+    "option.enchantify.next_fuse_color.tooltip": "Цвет заметок о приоритете на наковальне.",
+
+    "key.enchantify.opengui": "Открыть меню изменения Enchantmaxxing",
+    "key.enchantify.ordering": "Открыть меню порядка на наковальне",
+    "key.enchantify.graph": "Открыть граф порядка для предмета под курсором",
+    "key.enchantify.checklist": "Открыть список зачарований",
+
+    "option.enchantify.enchantmax.back": "Назад",
+    "option.enchantify.enchantmax.apply": "Применить",
+    "enchantment.level.0": "Ø",
+
+    "gui.enchantify.profile.none": "Нет",
+    "gui.enchantify.profile.default": "По умолчанию",
+    "gui.enchantify.profile.select": "Выбрать профиль",
+    "gui.enchantify.profile.add": "Добавить профиль",
+    "gui.enchantify.profile.save": "Сохранить профиль",
+    "gui.enchantify.profile.delete": "Удалить профиль",
+    "gui.enchantify.profile.create": "Создать профиль",
+
+    "gui.enchantify.calculating": "Расчёт…",
+    "gui.enchantify.task.cancel": "Отменить задачу",
+    "gui.enchantify.task.view_graph": "Показать граф порядка",
+    "gui.enchantify.task.total_cost": "Общая стоимость в уровнях",
+    "gui.enchantify.graph.cost": "Стоимость: %s",
+    "message.enchantify.calculating_order": "Расчёт порядка…",
+
+    "modmenu.descriptionTranslation.enchantify": "Мод, который помогает прокачать чары на предметах до максимума."
+}

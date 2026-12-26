@@ -1,0 +1,60 @@
+{
+    "title.enchantify.config": "FTT-instellingen",
+    "key.category.enchantify.main": "FTT-instellingen",
+
+    "category.enchantify.general": "Algemeen",
+    "option.enchantify.defaultX": "Voorwerpen standaard maximaliseren",
+    "option.enchantify.defaultX.tooltip": "Slaat het drukken op de `X`-knop over dat nodig is om een voorwerp te gaan maximaliseren.",
+    "option.enchantify.hoverColor": "Kleur van betoveringen in de tooltip",
+    "option.enchantify.hoverColor.tooltip": "De kleur van de benodigde betoveringen onder het voorwerp.",
+    "option.enchantify.is_static": "Statische Enchantmax-notities",
+    "option.enchantify.is_static.tooltip": "Bepaalt of betoveringen die al zijn toegepast ook worden gemaximaliseerd.",
+
+    "category.enchantify.menu": "Menu",
+    "option.enchantify.do_autofuse": "Afterfuse in menu",
+    "option.enchantify.do_autofuse.tooltip": "Bepaalt of de Afterfuse-verbetering van het betoveringsmenu wordt gebruikt.",
+    "option.enchantify.anvil_apply_sound": "Aambeeldgeluid bij toepassen",
+    "option.enchantify.anvil_apply_sound.tooltip": "Bepaalt of het aambeeldgeluid klinkt als je op Toepassen klikt.",
+    "option.enchantify.do_fancy_menu": "Sierlijk menu",
+    "option.enchantify.do_fancy_menu.tooltip": "Bepaalt of het sierlijke of het gewone menu wordt gebruikt.",
+    "option.enchantify.force_combinable": "Betoveringen altijd combineerbaar",
+    "option.enchantify.force_combinable.tooltip": "Negeert alle uitsluitingen tussen betoveringen, zodat elke betovering gestapeld kan worden (bijv. alle beschermingen). Voor compatibiliteitsmods die combineren op het aambeeld toestaan maar niet de canBeCombined-controle van het spel. Mods die canBeCombined aanpassen worden automatisch herkend en hebben dit niet nodig.",
+    "option.enchantify.curse_order": "Volgorde van vloeken",
+    "option.enchantify.curse_order.tooltip": "Bepaalt de volgorde van de vloeken in het menu.",
+    "option.enchantify.top": "BOVEN",
+    "option.enchantify.bottom": "ONDER",
+    "option.enchantify.off": "UIT",
+    "option.enchantify.random": "WILLEKEURIG",
+
+    "category.enchantify.anvil": "Aambeeldprioriteit",
+    "option.enchantify.do_anvil_notes": "Aambeeldprioriteitsnotities",
+    "option.enchantify.do_anvil_notes.tooltip": "Bepaalt of aambeeldprioriteitsnotities worden getoond.",
+    "option.enchantify.next_fuse_color": "Kleur van volgende samenvoeging",
+    "option.enchantify.next_fuse_color.tooltip": "De kleur van aambeeldprioriteitsnotities.",
+
+    "key.enchantify.opengui": "Enchantmaxxing-aanpassingsmenu openen",
+    "key.enchantify.ordering": "Aambeeldvolgordemenu openen",
+    "key.enchantify.graph": "Volgordegrafiek van aangewezen voorwerp openen",
+    "key.enchantify.checklist": "Betoveringschecklist openen",
+
+    "option.enchantify.enchantmax.back": "Terug",
+    "option.enchantify.enchantmax.apply": "Toepassen",
+    "enchantment.level.0": "Ø",
+
+    "gui.enchantify.profile.none": "Geen",
+    "gui.enchantify.profile.default": "Standaard",
+    "gui.enchantify.profile.select": "Profiel kiezen",
+    "gui.enchantify.profile.add": "Profiel toevoegen",
+    "gui.enchantify.profile.save": "Profiel opslaan",
+    "gui.enchantify.profile.delete": "Profiel verwijderen",
+    "gui.enchantify.profile.create": "Profiel aanmaken",
+
+    "gui.enchantify.calculating": "Berekenen…",
+    "gui.enchantify.task.cancel": "Taak annuleren",
+    "gui.enchantify.task.view_graph": "Volgordegrafiek bekijken",
+    "gui.enchantify.task.total_cost": "Totale levelkosten",
+    "gui.enchantify.graph.cost": "Kosten: %s",
+    "message.enchantify.calculating_order": "Volgorde berekenen…",
+
+    "modmenu.descriptionTranslation.enchantify": "Mod die helpt om de betoveringen op voorwerpen te maximaliseren."
+}

@@ -1,0 +1,60 @@
+{
+    "title.enchantify.config": "Configuración de FTT",
+    "key.category.enchantify.main": "Configuración de FTT",
+
+    "category.enchantify.general": "General",
+    "option.enchantify.defaultX": "Maximizar objetos por defecto",
+    "option.enchantify.defaultX.tooltip": "Omite pulsar el botón `X` necesario para empezar a maximizar un objeto.",
+    "option.enchantify.hoverColor": "Color de los encantamientos en la descripción",
+    "option.enchantify.hoverColor.tooltip": "El color de los encantamientos necesarios que aparecen bajo el objeto.",
+    "option.enchantify.is_static": "Notas de Enchantmax estáticas",
+    "option.enchantify.is_static.tooltip": "Determina si se maximizan los encantamientos que ya están aplicados.",
+
+    "category.enchantify.menu": "Menú",
+    "option.enchantify.do_autofuse": "Afterfuse en el menú",
+    "option.enchantify.do_autofuse.tooltip": "Determina si se aplica la mejora Afterfuse del menú de modificación de encantamientos.",
+    "option.enchantify.anvil_apply_sound": "Sonido de yunque al aplicar",
+    "option.enchantify.anvil_apply_sound.tooltip": "Determina si se usa el sonido del yunque al pulsar Aplicar en tu objeto.",
+    "option.enchantify.do_fancy_menu": "Menú elegante",
+    "option.enchantify.do_fancy_menu.tooltip": "Determina si se usa el menú elegante o el normal.",
+    "option.enchantify.force_combinable": "Forzar encantamientos combinables",
+    "option.enchantify.force_combinable.tooltip": "Ignora toda exclusividad entre encantamientos para que cualquiera se pueda acumular (p. ej., todas las protecciones). Úsalo con mods de compatibilidad que permiten combinar en el yunque pero no pasan la comprobación canBeCombined del juego. Los mods que modifican canBeCombined se detectan automáticamente y no lo necesitan.",
+    "option.enchantify.curse_order": "Orden de las maldiciones",
+    "option.enchantify.curse_order.tooltip": "Determina el orden de las maldiciones en el menú.",
+    "option.enchantify.top": "ARRIBA",
+    "option.enchantify.bottom": "ABAJO",
+    "option.enchantify.off": "NO",
+    "option.enchantify.random": "ALEATORIO",
+
+    "category.enchantify.anvil": "Prioridad en el yunque",
+    "option.enchantify.do_anvil_notes": "Notas de prioridad en el yunque",
+    "option.enchantify.do_anvil_notes.tooltip": "Determina si se muestran las notas de prioridad en el yunque.",
+    "option.enchantify.next_fuse_color": "Color de la siguiente fusión",
+    "option.enchantify.next_fuse_color.tooltip": "El color de las notas de prioridad en el yunque.",
+
+    "key.enchantify.opengui": "Abrir menú de modificación de Enchantmaxxing",
+    "key.enchantify.ordering": "Abrir menú de orden en el yunque",
+    "key.enchantify.graph": "Abrir gráfico de orden del objeto señalado",
+    "key.enchantify.checklist": "Abrir lista de encantamientos",
+
+    "option.enchantify.enchantmax.back": "Atrás",
+    "option.enchantify.enchantmax.apply": "Aplicar",
+    "enchantment.level.0": "Ø",
+
+    "gui.enchantify.profile.none": "Ninguno",
+    "gui.enchantify.profile.default": "Predeterminado",
+    "gui.enchantify.profile.select": "Seleccionar perfil",
+    "gui.enchantify.profile.add": "Añadir perfil",
+    "gui.enchantify.profile.save": "Guardar perfil",
+    "gui.enchantify.profile.delete": "Borrar perfil",
+    "gui.enchantify.profile.create": "Crear perfil",
+
+    "gui.enchantify.calculating": "Calculando…",
+    "gui.enchantify.task.cancel": "Cancelar tarea",
+    "gui.enchantify.task.view_graph": "Ver gráfico de orden",
+    "gui.enchantify.task.total_cost": "Coste total en niveles",
+    "gui.enchantify.graph.cost": "Coste: %s",
+    "message.enchantify.calculating_order": "Calculando orden…",
+
+    "modmenu.descriptionTranslation.enchantify": "Mod que ayuda a maximizar los encantamientos de los objetos."
+}

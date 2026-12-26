@@ -123,7 +123,7 @@ public final class ChecklistPlan {
     }
 
     /** Decides one need's row from its hand mark, or failing that, from the best sighting. */
-    static Row resolve(Need need, Collection<Sighting> sightings, Mark mark) {
+    public static Row resolve(Need need, Collection<Sighting> sightings, Mark mark) {
         if (mark == Mark.NEED) {
             return new Row(need, Status.NEEDED, null, 0, true, false);
         }

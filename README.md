@@ -9,6 +9,77 @@ If you have default profiles on, what is regarded as the best build will be auto
 
 Hovering over an item that is configured will list in orange the enchantments that need to be applied to the item to max it out. You can choose which items to show this menu on, including modded ones.
 
+# Particularities
+
+To open the maxing menu, you can press X while:
+- Holding an Item in your Hand
+- Handling an Item in a GUI
+- Holding an Item in a GUI
+
+Autofusing is a special mechanism to make the UI of the Enchantment Modification Menu a lot better by fusing options together across different paths.
+Toggle UI is a different implementation of the selecting of Enchantments during the Enchantment Modification Menu.
+
+You can press Y to open a menu of current tasks that are assigned. You can click the circle next to a task to see the graph of which order it should combine in, or you can also see it inlay. You can also assign a button to open the enchantmax graph of something naturally.
+
+# Config
+
+This mod is compatible with ModMenu.
+The complete list of Config material is listed in `src/main/net/nosam08/enchantmaxxing/config/EnchantifyConfig.java`.
+It's formatted in `json5` if you want to edit the file in config directly.
+
+Everything this mod remembers lives under `config`, in plain readable files you can open, back up, or hand to a friend:
+
+- `config/enchantify.json5` is the config itself; every option from `EnchantifyConfig.java`.
+- `config/ftt/profiles/{profile_name}.json` is one file per green Profile you make. The name you type becomes the file name.
+- `config/ftt/sp/<world>/profiles.json` and `config/ftt/mp/<server>/profiles.json` hold the live maxxing jobs you have started, kept per world and per server so a singleplayer save and a multiplayer server never step on each other.
+- The White **Default** Profiles ride along inside the mod at `assets/enchantmaxxing/defaults.json`.
+
+# Version Nomenclature
+
+The nomenclature follows (MAJOR).(MINOR).(MINISCULE)
+
+In a standardized UPDATE model to be specified with CHANGELOG, it is presented as the following:
+
+| Type      | Repo Pattern | Description                    |
+| --------- | ------------ | ------------------------------ |
+| Major     | Milestone    | Large Update                   |
+| Minor     | Issue        | New Feature                    |
+| Miniscule | Commit       | Bug Fix, Dependency Bump, etc. |
+
+Releases typically follow the (MILESTONE).(ISSUE).(COMMIT) pattern. Version 1.0.0 is essentially an MVP.
+
+# Dependency Guide
+
+The following table represents a guide for the dependencies used in what versions.
+
+Starting with Minecraft 26.1, the game is **unobfuscated**: there are no Yarn mappings to download, the
+build uses the non-remapping `net.fabricmc.fabric-loom` plugin, and **Java 25+** is required to run and to build.
+
+| FTT               | Fabric Loader | Config Lib¹  | Owo Lib        | Mod Menu (optional) |
+| ----------------- | ------------- | ------------ | -------------- | ------------------- |
+| **2.1.0+26.4**    | 0.20.1        | 2.0.10+26.4  | —              | 22.0.0-rc.1         |
+| 2.1.0+26.3        | 0.19.5        | 2.0.2+26.3   | —              | 21.0.0              |
+| 2.1.0+26.2        | 0.19.5        | 1.0.12+26.2  | 0.13.1+26.2    | 20.0.3              |
+| 2.1.0+26.1.x      | 0.19.3        | 1.0.11+26.1  | 0.13.0+26.1    | 18.0.0-beta.1       |
+| 2.0.0+1.21.11     | 0.19.3        | 21.11.153    | 0.13.0+1.21.11 | 17.0.0              |
+| 2.0.0+1.21.10     | 0.19.3        | 20.0.149     | 0.12.24+1.21.9 | 16.0.1              |
+| 2.0.0+1.21.9      | 0.19.3        | 20.0.149     | 0.12.24+1.21.9 | 16.0.1              |
+| 2.0.0+1.21.8      | 0.19.3        | 19.0.147     | 0.12.23+1.21.8 | 15.0.2              |
+| 2.0.0+1.21.7      | 0.19.3        | 19.0.147     | 0.12.23+1.21.8 | 15.0.2              |
+| 2.0.0+1.21.6      | 0.19.3        | 19.0.147     | 0.12.21+1.21.6 | 15.0.2              |
+| 2.0.0+1.21.5      | 0.19.3        | 18.0.145     | 0.12.21+1.21.5 | 14.0.2              |
+| 2.0.0+1.21.4      | 0.19.3        | 17.0.144     | 0.12.20+1.21.4 | 13.0.3              |
+
+¹ **Config Lib**: from `2.1.0+26.1.x` onward FTT uses [WalksyLib](https://modrinth.com/mod/walksylib) for its
+config screen and persistence (the value shown is the WalksyLib version). Releases `2.0.0` and earlier used
+[Cloth Config](https://modrinth.com/mod/cloth-config) instead.
+
+---
+
+# The Slop Line
+
+Everything below this line is written by AI, not the maintainer. That is the point of the line: it lets you tell at a glance which words are the maintainer's and which are not.
+
 # Profiles
 
 A Profile is a remembered loadout; the exact set of enchantments and levels you want, saved once and ready to pour onto any item you press X over.
@@ -49,73 +120,20 @@ What is left is sorted for the enchanting table. The enchantments the table can 
 
 You stay in charge. Left-click a line to tick it yourself, right-click to say a villager sells it, and click again to undo. The arrow keys, Space, V and H do the same from the keyboard, and Hide done tidies away what is covered. Apply a book at the anvil and it is used up; finish a task and its lines drop off on their own. The hover guide marks a covered enchantment with a green check, and the Y menu has a link straight to the checklist.
 
-Your ticks and the books FTT has seen are saved per world, in `checklist.json` beside `profiles.json`.
+Your ticks and the books FTT has seen are saved per world, in `checklist.json` beside `profiles.json` (`config/ftt/sp/<world>/` or `config/ftt/mp/<server>/`).
 
-# Particularities
+# The /cftt Command
 
-To open the maxing menu, you can press X while:
-- Holding an Item in your Hand
-- Handling an Item in a GUI
-- Holding an Item in a GUI
+Building gear in creative mode? Skip the anvil. Hold the item and type `/cftt mending 1`, and it lands on the item in your main hand.
 
-Autofusing is a special mechanism to make the UI of the Enchantment Modification Menu a lot better by fusing options together across different paths.
-Toggle UI is a different implementation of the selecting of Enchantments during the Enchantment Modification Menu.
+- `/cftt <enchantment>` applies the enchantment's highest level, so `/cftt sharpness` gives Sharpness V.
+- `/cftt <enchantment> <level>` sets exactly that level, up to 255. It replaces the level already on the item, so it can lower one too.
+- `/cftt <enchantment> 0` takes the enchantment off.
+- Hold a plain book and it becomes an enchanted book.
 
-You can press Y to open a menu of current tasks that are assigned. You can click the circle next to a task to see the graph of which order it should combine in, or you can also see it inlay. You can also assign a button to open the enchantmax graph of something naturally.
+Names tab-complete, modded enchantments included, and `minecraft:` is optional. Like everything else in creative, `/cftt` does not stop you from stacking enchantments that normally clash. It only works while you are in creative mode, and since it runs on your side it works on any world or server where you are.
 
-# Config
-
-This mod is compatible with ModMenu.
-The complete list of Config material is listed in `src/main/net/nosam08/enchantmaxxing/config/EnchantifyConfig.java`.
-It's formatted in `json5` if you want to edit the file in config directly.
-
-Everything this mod remembers lives under `config`, in plain readable files you can open, back up, or hand to a friend:
-
-- `config/enchantify.json5` is the config itself; every option from `EnchantifyConfig.java`.
-- `config/ftt/profiles/{profile_name}.json` is one file per green Profile you make. The name you type becomes the file name.
-- `config/ftt/sp/<world>/profiles.json` and `config/ftt/mp/<server>/profiles.json` hold the live maxxing jobs you have started, kept per world and per server so a singleplayer save and a multiplayer server never step on each other.
-- `checklist.json` in the same folder holds the Checklist's ticks and the books it has seen there.
-- The White **Default** Profiles ride along inside the mod at `assets/enchantmaxxing/defaults.json`.
-
-# Version Nomenclature
-
-The nomenclature follows (MAJOR).(MINOR).(MINISCULE)
-
-In a standardized UPDATE model to be specified with CHANGELOG, it is presented as the following:
-
-| Type      | Repo Pattern | Description                    |
-| --------- | ------------ | ------------------------------ |
-| Major     | Milestone    | Large Update                   |
-| Minor     | Issue        | New Feature                    |
-| Miniscule | Commit       | Bug Fix, Dependency Bump, etc. |
-
-Releases typically follow the (MILESTONE).(ISSUE).(COMMIT) pattern. Version 1.0.0 is essentially an MVP.
-
-# Dependency Guide
-
-The following table represents a guide for the dependencies used in what versions.
-
-Starting with Minecraft 26.1, the game is **unobfuscated**: there are no Yarn mappings to download, the
-build uses the non-remapping `net.fabricmc.fabric-loom` plugin, and **Java 25+** is required to run and to build.
-
-| FTT               | Fabric Loader | Config Lib¹  | Owo Lib        | Mod Menu (optional) |
-| ----------------- | ------------- | ------------ | -------------- | ------------------- |
-| **2.1.0+26.4**    | 0.20.1        | 2.0.10+26.4  | —              | 22.0.0-rc.1         |
-| 2.1.0+26.3        | 0.19.5        | 2.0.2+26.3   | —              | 21.0.0              |
-| 2.1.0+26.2        | 0.19.5        | 1.0.12+26.2  | 0.13.1+26.2    | 20.0.3              |
-| 2.1.0+26.1.x      | 0.19.3        | 1.0.11+26.1  | 0.13.0+26.1    | 18.0.0-beta.1       |
-| 2.0.0+1.21.11     | 0.19.3        | 21.11.153    | 0.13.0+1.21.11 | 17.0.0              |
-| 2.0.0+1.21.10     | 0.19.3        | 20.0.149     | 0.12.24+1.21.9 | 16.0.1              |
-| 2.0.0+1.21.9      | 0.19.3        | 20.0.149     | 0.12.24+1.21.9 | 16.0.1              |
-| 2.0.0+1.21.8      | 0.19.3        | 19.0.147     | 0.12.23+1.21.8 | 15.0.2              |
-| 2.0.0+1.21.7      | 0.19.3        | 19.0.147     | 0.12.23+1.21.8 | 15.0.2              |
-| 2.0.0+1.21.6      | 0.19.3        | 19.0.147     | 0.12.21+1.21.6 | 15.0.2              |
-| 2.0.0+1.21.5      | 0.19.3        | 18.0.145     | 0.12.21+1.21.5 | 14.0.2              |
-| 2.0.0+1.21.4      | 0.19.3        | 17.0.144     | 0.12.20+1.21.4 | 13.0.3              |
+# Owo Lib
 
 Owo Lib is no longer needed from the release after `2.1.0+26.2`: FTT now draws its menus with its own
-built-in UI code, so newer rows show "—" in that column.
-
-¹ **Config Lib**: from `2.1.0+26.1.x` onward FTT uses [WalksyLib](https://modrinth.com/mod/walksylib) for its
-config screen and persistence (the value shown is the WalksyLib version). Releases `2.0.0` and earlier used
-[Cloth Config](https://modrinth.com/mod/cloth-config) instead.
+built-in UI code, so newer rows show "—" in the Owo Lib column of the Dependency Guide.
