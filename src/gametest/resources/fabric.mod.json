@@ -1,0 +1,2 @@
+{ "schemaVersion": 1, "id": "enchantify-gametest", "version": "1.0.0", "name": "shots", "environment": "*",
+  "entrypoints": { "fabric-client-gametest": ["shots.ViewerShots"] } }

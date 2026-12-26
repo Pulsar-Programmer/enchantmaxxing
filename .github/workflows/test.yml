@@ -26,10 +26,9 @@ jobs:
           java-version: 25
           cache: gradle
 
-      - name: Run tests
-        run: |
-          chmod +x ./gradlew
-          ./gradlew test --stacktrace
+      - name: Shots
+        timeout-minutes: 12
+        run: bash shots.sh
 
       - name: Upload test report
         if: always()
