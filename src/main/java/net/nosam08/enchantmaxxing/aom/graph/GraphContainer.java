@@ -9,20 +9,26 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.nosam08.enchantmaxxing.labs.GraphChecklist;
+import net.nosam08.enchantmaxxing.ui.CursorStyle;
 import net.nosam08.enchantmaxxing.ui.Sizing;
+import net.nosam08.enchantmaxxing.ui.Surface;
 import net.nosam08.enchantmaxxing.ui.UIComponent;
 
 /**
  * The combine graph, read left to right like a crafting recipe: every ingredient sits in the first
  * column, each round of combines gets its own column, and the finished item sits on the right in a
- * big result slot. Each combine shows its step number above it and its level cost below it, in the
- * anvil's own green (red when Survival would say "Too Expensive!").
+ * big result slot. Each combine shows its step number above it.
+ *
+ * <p>Labs "Technical AOM Graph" adds the column names, each combine's level cost below it, in the
+ * anvil's own green (red when Survival would say "Too Expensive!"), and which slot each input goes in.
  *
  * <p>Connectors are bracket-shaped, built only from 2-pixel, axis-aligned fills on whole pixels, so
  * they stay crisp at every GUI scale (the old diagonal lines were rotated quads, which is what made
- * them look jagged). The upper arm of a bracket comes from the left (target) input and is drawn
- * light; the lower arm comes from the right (sacrifice) input and is drawn enchanting purple.
+ * them look jagged). The upper arm of a bracket comes from the left (target) input, the lower arm
+ * from the right (sacrifice) input, which the technical graph draws in enchanting purple.
  *
  * <p>Everything is drawn here rather than as child components, so the lines, slots, items and text
  * always stack in that order. Hovering a combine highlights it here and in the steps table.
@@ -35,13 +41,19 @@ public class GraphContainer extends UIComponent {
     static final int ROW = 24;
     static final int PAD_X = 10;
     static final int HEADER = 14;
-    static final int PAD_TOP = HEADER + 12;
-    static final int PAD_BOTTOM = 18;
+    /** Room above the first row: the step number, and the column names in the technical graph. */
+    static final int PAD_TOP = 14;
+    static final int PAD_BOTTOM = 8;
+    /** Room for the last row's cost in the technical graph. */
+    static final int COST = 10;
     static final int THICK = 2;
 
     private final AnvilPlan plan;
     private final PlanItems items;
     private final StepFocus focus;
+    private final boolean technical;
+    /** The Labs "Inline" boxes, or null when it is off. */
+    @Nullable private final GraphChecklist checklist;
     private final List<AnvilPlan.Node> nodes = new ArrayList<>();
 
     /** The graph's full size, before any scroller crops it. */
@@ -49,22 +61,24 @@ public class GraphContainer extends UIComponent {
 
     @Nullable private AnvilPlan.Node under_mouse;
 
-    private GraphContainer(PlanItems items, StepFocus focus, int width, int height) {
+    private GraphContainer(PlanItems items, StepFocus focus, @Nullable GraphChecklist checklist, boolean technical, int width, int height) {
         super(Sizing.fixed(width), Sizing.fixed(height));
         this.full_width = width;
         this.full_height = height;
         this.items = items;
         this.plan = items.plan;
         this.focus = focus;
+        this.checklist = checklist;
+        this.technical = technical;
         collect(this.plan.root, this.nodes);
     }
 
     /** A graph sized to hold the whole plan. */
-    public static GraphContainer of(PlanItems items, StepFocus focus) {
+    public static GraphContainer of(PlanItems items, StepFocus focus, @Nullable GraphChecklist checklist, boolean technical) {
         var plan = items.plan;
         int width = PAD_X * 2 + plan.columns() * COL + (plan.steps.isEmpty() ? SLOT : RESULT);
-        int height = PAD_TOP + Math.max(0, plan.leaves.size() - 1) * ROW + SLOT + PAD_BOTTOM;
-        return new GraphContainer(items, focus, width, height);
+        int height = PAD_TOP + Math.max(0, plan.leaves.size() - 1) * ROW + SLOT + PAD_BOTTOM + (technical ? HEADER + COST : 0);
+        return new GraphContainer(items, focus, checklist, technical, width, height);
     }
 
     private static void collect(AnvilPlan.Node node, List<AnvilPlan.Node> out) {
@@ -85,7 +99,7 @@ public class GraphContainer extends UIComponent {
     }
 
     private int center_y(AnvilPlan.Node node) {
-        return this.y + PAD_TOP + (int) Math.round(node.row * ROW) + SLOT / 2;
+        return this.y + PAD_TOP + (this.technical ? HEADER : 0) + (int) Math.round(node.row * ROW) + SLOT / 2;
     }
 
     private int left(AnvilPlan.Node node) {
@@ -125,9 +139,9 @@ public class GraphContainer extends UIComponent {
         this.focus.graph_step = this.under_mouse != null && !this.under_mouse.is_leaf() ? this.under_mouse.step : 0;
         int lit = this.focus.step();
 
-        // Background well, with a faint band behind every other column so the rounds read like table columns.
+        // Background well. The technical graph names the rounds and puts a faint band behind every other one.
         GraphStyle.well(context, this.x, this.y, this.width, this.height);
-        for (int c = 0; c <= this.plan.columns(); c++) {
+        for (int c = 0; this.technical && c <= this.plan.columns(); c++) {
             int cx = this.x + PAD_X + c * COL;
             boolean last = c == this.plan.columns() && !this.plan.steps.isEmpty();
             int slot = last ? RESULT : SLOT;
@@ -142,10 +156,13 @@ public class GraphContainer extends UIComponent {
         for (AnvilPlan.Node node : this.nodes) {
             if (node.is_leaf()) continue;
             boolean hot = node.step == lit;
-            this.bracket(context, node, node.target, hot ? GraphStyle.GOLD : GraphStyle.TARGET_LINE);
-            this.bracket(context, node, node.sacrifice, hot ? GraphStyle.GOLD : GraphStyle.SACRIFICE_LINE);
+            boolean finished = this.finished(node);
+            int target = hot ? GraphStyle.GOLD : finished ? Surface.GRAY : GraphStyle.TARGET_LINE;
+            int sacrifice = hot ? GraphStyle.GOLD : finished ? Surface.GRAY : this.technical ? GraphStyle.SACRIFICE_LINE : GraphStyle.TARGET_LINE;
+            this.bracket(context, node, node.target, target);
+            this.bracket(context, node, node.sacrifice, sacrifice);
             int cy = this.center_y(node);
-            this.line(context, this.bar_x(node), cy - 1, this.left(node), cy + 1, hot ? GraphStyle.GOLD : GraphStyle.TARGET_LINE);
+            this.line(context, this.bar_x(node), cy - 1, this.left(node), cy + 1, target);
         }
 
         // Slots and items.
@@ -153,6 +170,7 @@ public class GraphContainer extends UIComponent {
             int l = this.left(node), t = this.top(node), s = this.size(node);
             int frame;
             if (!node.is_leaf() && node.step == lit) frame = GraphStyle.GOLD;
+            else if (this.finished(node)) frame = 0;
             else if (node.too_expensive()) frame = GraphStyle.RED;
             else if (this.is_result(node)) frame = GraphStyle.RESULT_FRAME;
             else if (node.is_leaf() && node.holds_object) frame = GraphStyle.OBJECT_FRAME;
@@ -160,14 +178,16 @@ public class GraphContainer extends UIComponent {
             GraphStyle.slot(context, l, t, s, frame);
             if (this.under_mouse == node) context.fill(l + 1, t + 1, l + s - 1, t + s - 1, GraphStyle.SLOT_HOVER);
             context.item(this.items.stack(node), l + (s - 16) / 2, t + (s - 16) / 2);
+            if (this.checklist != null) this.checklist.draw(context, node, l, t, s);
         }
 
-        // Step numbers above, and level costs below, each combine.
+        // Step numbers above each combine, and in the technical graph its level cost below.
         for (AnvilPlan.Node node : this.nodes) {
             if (node.is_leaf()) continue;
             int l = this.left(node), t = this.top(node), s = this.size(node);
             boolean hot = node.step == lit;
-            context.text(font, Component.literal(String.valueOf(node.step)), l, t - 9, hot ? GraphStyle.GOLD : GraphStyle.STEP, true);
+            context.text(font, Component.literal(String.valueOf(node.step)), l, t - 9, hot ? GraphStyle.GOLD : this.finished(node) ? GraphStyle.MUTED : GraphStyle.STEP, true);
+            if (!this.technical) continue;
             String cost = String.valueOf(node.cost);
             int color = node.too_expensive() ? GraphStyle.RED : GraphStyle.ANVIL_GREEN;
             context.text(font, Component.literal(cost), l + s / 2 - font.width(cost) / 2, t + s + 2, color, true);
@@ -190,6 +210,28 @@ public class GraphContainer extends UIComponent {
         context.fill(x1, y1, x2, y2, color);
     }
 
+    private boolean finished(AnvilPlan.Node node) {
+        return this.checklist != null && this.checklist.finished(node);
+    }
+
+    // ------------------------------------------------------------------ checklist
+
+    @Override
+    public CursorStyle cursorStyle() {
+        return this.checklist != null && this.under_mouse != null && this.checklist.has_box(this.under_mouse)
+            ? CursorStyle.HAND : super.cursorStyle();
+    }
+
+    @Override
+    public boolean onMouseDown(MouseButtonEvent click, boolean doubled) {
+        if (super.onMouseDown(click, doubled)) return true;
+        if (this.checklist == null) return false;
+        for (AnvilPlan.Node leaf : this.plan.leaves) {
+            if (this.over(leaf, click.x(), click.y())) return this.checklist.click(leaf, click);
+        }
+        return false;
+    }
+
     // ------------------------------------------------------------------ tooltips
 
     @Override
@@ -197,11 +239,8 @@ public class GraphContainer extends UIComponent {
     public List<Component> tooltip() {
         AnvilPlan.Node node = this.under_mouse;
         if (node == null) return null;
-        if (node.is_leaf()) {
-            var lines = new ArrayList<Component>(Screen.getTooltipFromItem(Minecraft.getInstance(), this.items.stack(node)));
-            lines.add(GraphStyle.tr(node.holds_object ? "leaf.object" : "leaf.ingredient")
-                .withColor(GraphStyle.rgb(GraphStyle.MUTED)));
-            return lines;
+        if (node.is_leaf() || !this.technical) {
+            return Screen.getTooltipFromItem(Minecraft.getInstance(), this.items.stack(node));
         }
         return step_tooltip(this.items, node);
     }
@@ -214,11 +253,11 @@ public class GraphContainer extends UIComponent {
         lines.add(GraphStyle.tr("step.right", items.name(node.sacrifice)));
         lines.add(GraphStyle.tr("step.enchantments", node.enchant_cost));
         lines.add(GraphStyle.tr("step.penalty", node.target_pwp, node.sacrifice_pwp));
-        lines.add(GraphStyle.tr("step.cost", node.cost)
+        lines.add(Component.translatable("gui.enchantify.graph.cost", node.cost)
             .withColor(GraphStyle.rgb(node.too_expensive() ? GraphStyle.RED : GraphStyle.ANVIL_GREEN)));
         lines.add(GraphStyle.tr("step.after", node.pwp).withColor(GraphStyle.rgb(GraphStyle.WP)));
         if (node.too_expensive()) {
-            lines.add(GraphStyle.tr("too_expensive").withColor(GraphStyle.rgb(GraphStyle.RED)));
+            lines.add(Component.translatable("container.repair.expensive").withColor(GraphStyle.rgb(GraphStyle.RED)));
         }
         return lines;
     }

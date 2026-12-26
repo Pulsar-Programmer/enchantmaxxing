@@ -80,6 +80,14 @@ public final class AnvilPlan {
             return this.target == null;
         }
 
+        /** The ingredients that go into this node, or just itself for a leaf. */
+        public List<Node> leaves() {
+            if (this.is_leaf()) return List.of(this);
+            var out = new ArrayList<>(this.target.leaves());
+            out.addAll(this.sacrifice.leaves());
+            return out;
+        }
+
         public boolean too_expensive() {
             return !this.is_leaf() && this.cost >= TOO_EXPENSIVE;
         }

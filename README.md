@@ -108,7 +108,7 @@ Anvils keep score. Every combine raises the prior work penalty, and a clumsy ord
 
 FTT runs the math so you do not have to. Press Y and it hands you the cheapest order to fuse your books and gear together, plus exactly what that order will cost. Bind a key in Controls and you can pull the same plan up as a graph for whatever item you are hovering, a little tree of what marries what and when.
 
-The plan screen shows the whole job at once, laid out like the Minecraft Wiki's anvil guides. Up top: the total levels, the number of steps and rounds, the biggest single step, and the work penalty the item ends on, with the 0, 1, 3, 7, 15, 31, 63 ladder so you can see how many anvil uses it has burned. Below that, a left-to-right graph in vanilla slots shows what goes in which anvil slot each round, with each step's level cost under it in anvil green, or red if Survival would call it Too Expensive. Next to it, a step table lists every anvil use: what goes in the left and right slots, the enchantment cost, both work penalties, the levels and the penalty after. Point at a step in either one and it lights up in both.
+Read the graph left to right. Your item and books start on the left, each number is a merge, and you do them in that order until you reach the finished item on the right. The upper item of each pair goes in the anvil's left slot, the lower one in the right. A red frame means Survival would call that merge Too Expensive.
 
 The solver thinks on its own thread, so even a monster build never stalls your game. You will see a quiet "Calculating..." while it works, then the answer drops in the moment it is ready. It remembers what it solved, so you only pay for the thinking once.
 
@@ -137,7 +137,8 @@ Everything is saved per world in `config/ftt/sp/<world>/` or `config/ftt/mp/<ser
 
 Experiments live in the config's **Labs** category. They are off until you turn them on, and they may change or disappear.
 
-- **Inline** puts each checklist box right on its book in the Y menu, in place of the ☑ button. Click the book to tick it. A finished book turns gray, and a whole group turns gray once every book in it is finished, so whatever is still light is what you have left to do.
+- **Technical AOM Graph** turns the order graph into the full plan, for when you want to know how it works and not just what to merge. It adds the total levels, steps, rounds, biggest step and final work penalty, the 0, 1, 3, 7, 15, 31, 63 penalty ladder, each merge's level cost, and a table of every anvil use. Purple lines mark what goes in the right slot. Steps in the same round can be done in any order. Point at a step in the graph or the table and it lights up in both.
+- **Inline** puts each checklist box right on its book in the Y menu, in place of the ☑ button. Click the book to tick it. A finished book turns gray, and a whole group turns gray once every book in it is finished, so whatever is still light is what you have left to do. The order graph gets the same boxes, and ticking a book in either place ticks it in both.
 - **Autocheck** puts the partial bar on a book by itself once FTT finds one in your inventory, a container you opened or a villager's trades. The green check stays yours to give.
 
 # The /cftt Command
