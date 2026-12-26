@@ -70,6 +70,7 @@ public class EnchantifyClient implements ClientModInitializer {
     public static KeyMapping MAXXING;
     public static KeyMapping ORDERING;
     public static KeyMapping GRAPH;
+    public static KeyMapping VIEWER;
 
     private static void registerKeyMappings() {
         MAXXING = KeyMappingHelper.registerKeyMapping(new KeyMapping(
@@ -92,14 +93,15 @@ public class EnchantifyClient implements ClientModInitializer {
             InputConstants.UNKNOWN.getValue(), // unbound by default — assign it in Controls
             KEY_CATEGORY
         ));
+
+        VIEWER = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+            "key.enchantify.viewer",
+            InputConstants.Type.KEYBOARD,
+            InputConstants.UNKNOWN.getValue(), // unbound by default — assign it in Controls
+            KEY_CATEGORY
+        ));
     }
 
-    public static KeyMapping VIEWER = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-        "key.enchantify.viewer",
-        InputConstants.Type.KEYBOARD,
-        InputConstants.UNKNOWN.getValue(), // unbound by default — assign it in Controls
-        KEY_CATEGORY
-    ));
 
     public static ArchetypesInsert GLOBAL_ARCHETYPES;
 
