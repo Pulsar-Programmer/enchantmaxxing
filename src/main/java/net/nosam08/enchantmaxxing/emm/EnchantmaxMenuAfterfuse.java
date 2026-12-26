@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -12,22 +13,25 @@ import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.Tuple;
 import net.nosam08.enchantmaxxing.emm.afterfuse.AfterfuseCell;
 import net.nosam08.enchantmaxxing.emm.afterfuse.AfterfuseGroup;
 import net.nosam08.enchantmaxxing.emm.afterfuse.AfterfuseSelection;
+import net.nosam08.enchantmaxxing.emm.component_data.AfterfuseButton;
 import net.nosam08.enchantmaxxing.emm.component_data.BucketGroupScroller;
 import net.nosam08.enchantmaxxing.emm.component_data.EnchantmentButton;
+import net.nosam08.enchantmaxxing.labs.LabsConfig;
 import net.nosam08.enchantmaxxing.ui.BoxComponent;
 import net.nosam08.enchantmaxxing.ui.ButtonComponent;
 import net.nosam08.enchantmaxxing.ui.Color;
 import net.nosam08.enchantmaxxing.ui.HorizontalAlignment;
 import net.nosam08.enchantmaxxing.ui.Insets;
 import net.nosam08.enchantmaxxing.ui.ParentUIComponent;
+import net.nosam08.enchantmaxxing.ui.ScrollContainer;
 import net.nosam08.enchantmaxxing.ui.Sizing;
 import net.nosam08.enchantmaxxing.ui.Surface;
 import net.nosam08.enchantmaxxing.ui.UIComponent;
-import net.nosam08.enchantmaxxing.ui.UIComponents;
 import net.nosam08.enchantmaxxing.ui.UIContainers;
 import net.nosam08.enchantmaxxing.ui.VerticalAlignment;
 
@@ -37,9 +41,10 @@ import net.nosam08.enchantmaxxing.ui.VerticalAlignment;
  * <p>Each group of linked enchantments is a grid: one column per bucket, and one button per enchantment that
  * stretches across every bucket it belongs to, so it is shown and picked once. Picks are tracked per
  * enchantment, so moving to another bucket keeps whatever the two buckets share. Enchantments that would
- * replace a current pick are shown greyed, and clicking one swaps it in. The strip above each grid lights the
- * buckets the current picks still fit. See {@link net.nosam08.enchantmaxxing.emm.afterfuse.Afterfuse} for the
- * layout, including the rare groups where a button has to be drawn in two linked pieces.
+ * replace a current pick are dimmed, and clicking one swaps it in. The strip above each grid lights the
+ * buckets the current picks still fit. Everything in one group sits together in a well; the enchantments
+ * below the wells conflict with nothing. See {@link net.nosam08.enchantmaxxing.emm.afterfuse.Afterfuse} for
+ * the layout, including the rare groups where a button has to be drawn in several linked pieces.
  *
  * <p>Everything else (level picking, Apply, profiles) is inherited from {@link EnchantmaxMenu}.
  */
@@ -48,49 +53,56 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
     /** Space between two columns; a thin line is drawn in the middle of it. */
     private static final int GAP = 5;
     /** Narrowest a column may be. */
-    private static final int MIN_COLUMN = 40;
+    private static final int MIN_COLUMN = 26;
     /** Button margins on each side, as {@link EnchantmaxMenu#enchant_level_select} sets them. */
     private static final int BUTTON_MARGIN = 3;
     private static final int ROW_HEIGHT = 20;
 
-    private static final int GREYED = 0x6E6E6E;
+    /** Pixels the wheel moves per notch, a little over one row. */
+    private static final int SCROLL_STEP = 30;
+    private static final int SCROLLBAR = 4;
+
     private static final int LINKED_OUTLINE = 0xFFB088FF;
     private static final int COLUMN_LIT = 0xFF55FF55;
-    private static final int COLUMN_FREE = 0xFF707070;
-    private static final int COLUMN_OUT = 0xFF3A3A3A;
+    private static final int COLUMN_FREE = 0xFF8A8A8A;
+    private static final int COLUMN_OUT = 0xFF202020;
     private static final int GRID_LINE = 0x40FFFFFF;
 
     private final EnchantmaxBuilder.AfterfusePlan plan;
     private final AfterfuseSelection<Enchantment> selection;
 
-    /** One per enchantment: its real button, kept so picks, greying and dropping work by enchantment. */
+    /** One per enchantment, holding every button that stands for it. */
     private final Map<Enchantment, Slot> slots = new HashMap<>();
-    /** Extra pieces of a split enchantment's button; each mirrors the real one. */
-    private final List<Mirror> mirrors = new ArrayList<>();
     /** The column strips above each grid, per group. */
     private final List<List<BoxComponent>> strips = new ArrayList<>();
-    /** The button whose level row is open, collapsed to give the levels its cell's width. */
-    private EnchantmentButton open_button;
+    /** The enchantment whose level rows are open. */
+    private Slot open;
 
+    /** An enchantment and its buttons: one, or several when it is split. The first one holds the pick. */
     private static final class Slot {
         final Holder<Enchantment> holder;
-        final EnchantmentButton button;
-        final ParentUIComponent level_row;
         final int base_level;
-        final int width;
-        final List<Component> tooltip;
+        final List<Piece> pieces = new ArrayList<>();
 
-        Slot(Holder<Enchantment> holder, EnchantmentButton button, ParentUIComponent level_row, int base_level, int width) {
+        Slot(Holder<Enchantment> holder, int base_level) {
             this.holder = holder;
-            this.button = button;
-            this.level_row = level_row;
             this.base_level = base_level;
-            this.width = width;
-            this.tooltip = button.tooltip();
+        }
+
+        AfterfuseButton button() {
+            return pieces.get(0).button;
         }
     }
 
-    private record Mirror(ButtonComponent button, Slot of) {}
+    /** One button and its level row, which take turns filling {@code width}. */
+    private record Piece(AfterfuseButton button, ParentUIComponent level_row, int width) {
+        void show_levels(boolean show) {
+            button.active(!show);
+            button.horizontalSizing(Sizing.fixed(show ? 0 : width));
+            button.margins(show ? Insets.none() : Insets.horizontal(BUTTON_MARGIN));
+            level_row.horizontalSizing(show ? Sizing.content() : Sizing.fixed(0));
+        }
+    }
 
     public EnchantmaxMenuAfterfuse(ItemStack item, EnchantmaxBuilder.AfterfusePlan plan) {
         super(item, new ArrayList<>());
@@ -103,8 +115,8 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
     @Override
     public ArrayList<UIComponent> buttons() {
         slots.clear();
-        mirrors.clear();
         strips.clear();
+        open = null;
 
         var reg = EnchantmaxBuilder.all_enchantments();
         var levels = EnchantmaxBuilder.levels_map(item);
@@ -126,7 +138,7 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
         return out;
     }
 
-    /** The narrowest column that fits every cell's name (at any level) and its row of level buttons. */
+    /** The narrowest column that fits every cell's button (at any level) and, when levels are picked by hand, its level row. */
     private int column_width(AfterfuseGroup<Enchantment> group, Registry<Enchantment> reg, Map<?, Integer> levels) {
         Font font = Minecraft.getInstance().font;
         int width = MIN_COLUMN;
@@ -136,9 +148,12 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
             int need = 0;
             int row = 0;
             for (int lvl = base; lvl <= holder.value().getMaxLevel(); lvl++) {
-                need = Math.max(need, font.width(enchantment_text(holder, lvl)) + 8);
+                need = Math.max(need, LabsConfig.icon_buttons
+                    ? EnchantmentButton.iconWidth(lvl)
+                    : font.width(enchantment_text(holder, lvl)) + 8);
                 row += font.width(Component.translatable("enchantment.level." + lvl)) + 8;
             }
+            if (EnchantifyClient.CONFIG.toggle_max_level) row = 0;
             need = Math.max(need, row) + 2 * BUTTON_MARGIN;
             int per_column = (need - GAP * (cell.span() - 1) + cell.span() - 1) / cell.span();
             width = Math.max(width, per_column);
@@ -155,7 +170,7 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
         return span * column_width + (span - 1) * GAP;
     }
 
-    /** One group's grid, in the same horizontal scroller the direct menu uses. */
+    /** One group's grid, in the same horizontal scroller the direct menu uses; linked groups sit in a well. */
     private UIComponent group_component(AfterfuseGroup<Enchantment> group, int bg_index, int width, Registry<Enchantment> reg, Map<?, Integer> levels) {
         int k = group.columnCount();
         var grid = UIContainers.verticalFlow(Sizing.content(), Sizing.content());
@@ -177,13 +192,9 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
         }
         strips.add(strip);
 
-        ///Build every real button before any linked copy: a copy can sit on a higher row than its original.
         Map<AfterfuseCell<Enchantment>, UIComponent> built = new HashMap<>();
         for (var cell : group.cells()) {
-            if (cell.primary()) built.put(cell, cell_component(cell, bg_index, width, reg, levels));
-        }
-        for (var cell : group.cells()) {
-            if (!cell.primary()) built.put(cell, cell_component(cell, bg_index, width, reg, levels));
+            built.put(cell, cell_component(cell, bg_index, width, reg, levels));
         }
 
         for (int r = 0; r < group.rowCount(); r++) {
@@ -213,11 +224,21 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
         var h_scroll = BucketGroupScroller.<UIComponent>bucket_group_scroller(grid);
         horizontal_scrollers.add(h_scroll);
 
-        return h_scroll
-            .scrollbarThiccness(0)
+        h_scroll
             .verticalAlignment(VerticalAlignment.CENTER)
-            .horizontalAlignment(HorizontalAlignment.CENTER)
-            .margins(Insets.bottom(group.single() ? 2 : 8));
+            .horizontalAlignment(HorizontalAlignment.CENTER);
+        if (group.single()) {
+            return h_scroll.scrollbarThiccness(0).margins(Insets.bottom(2));
+        }
+
+        ///Leave the scrollbar its own strip below the last row.
+        grid.margins(Insets.bottom(SCROLLBAR));
+        h_scroll.scrollbar(ScrollContainer.Scrollbar.vanilla()).scrollbarThiccness(SCROLLBAR);
+        return UIContainers.verticalFlow(Sizing.content(), Sizing.content())
+            .child(h_scroll)
+            .surface(Surface.PANEL_INSET_GRAY)
+            .padding(Insets.of(4))
+            .margins(Insets.of(0, 6, 2, 2));
     }
 
     private static UIComponent grid_line() {
@@ -227,7 +248,7 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
             .margins(Insets.of(0, 0, left, GAP - 1 - left));
     }
 
-    /** A cell: the enchantment's real button (first piece) or a linked copy of it (later pieces). */
+    /** A cell: a button for the enchantment with its level row, outlined when the enchantment is split. */
     private UIComponent cell_component(AfterfuseCell<Enchantment> cell, int bg_index, int column_width, Registry<Enchantment> reg, Map<?, Integer> levels) {
         int width = cell_width(column_width, cell.span());
         var box = UIContainers.horizontalFlow(Sizing.fixed(width), Sizing.fixed(ROW_HEIGHT));
@@ -238,49 +259,83 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
         }
 
         var e = cell.item();
-        if (cell.primary()) {
-            var holder = reg.wrapAsHolder(e);
-            int base = base_level(reg, levels, e);
-            var head = (ParentUIComponent) enchant_level_select(base, holder, cell.start(), bg_index);
-            var button = (EnchantmentButton) head.children().get(0);
-            var level_row = (ParentUIComponent) head.children().get(1);
-            int button_width = width - 2 * BUTTON_MARGIN;
-            button.horizontalSizing(Sizing.fixed(button_width));
-            if (cell.split()) {
-                button.tooltip(Component.translatable("option.enchantify.afterfuse.linked"));
-            }
-            slots.put(e, new Slot(holder, button, level_row, base, button_width));
-            box.child(head);
-        } else {
-            var slot = slots.get(e);
-            var mirror = UIComponents.button(slot.button.getMessage(), b -> on_enchant_click(slot.button, slot.level_row));
-            mirror.horizontalSizing(Sizing.fixed(width - 2 * BUTTON_MARGIN));
-            mirror.margins(Insets.horizontal(BUTTON_MARGIN));
-            mirror.tooltip(Component.translatable("option.enchantify.afterfuse.linked"));
-            mirrors.add(new Mirror(mirror, slot));
-            box.child(mirror);
-        }
+        int base = base_level(reg, levels, e);
+        var slot = slots.computeIfAbsent(e, x -> new Slot(reg.wrapAsHolder(x), base));
+        var head = (ParentUIComponent) enchant_level_select(base, slot.holder, cell.start(), bg_index);
+        var piece = new Piece((AfterfuseButton) head.children().get(0), (ParentUIComponent) head.children().get(1), width - 2 * BUTTON_MARGIN);
+        piece.show_levels(false);
+        slot.pieces.add(piece);
+        box.child(head);
         return box;
+    }
+
+    @Override
+    protected EnchantmentButton enchant_button(Component name, Holder<Enchantment> enchantment, int level, Consumer<ButtonComponent> on_press, int b_index, int bg_index) {
+        return new AfterfuseButton(name, enchantment, level, on_press, b_index, bg_index);
+    }
+
+    @Override
+    public Holder<Enchantment> hovered_enchantment() {
+        for (var slot : slots.values()) {
+            for (var piece : slot.pieces) if (piece.button.hovered()) return slot.holder;
+        }
+        return null;
+    }
+
+    // ------------------------------------------------------------------ scrolling
+
+    /**
+     * The wheel moves the page from anywhere on the screen. Sideways swipes, Shift and the wheel, or the
+     * wheel alone when the whole page already fits, move the group level with the mouse.
+     */
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        var page = page_scroller();
+        if (page == null) return false;
+        boolean swipe = Math.abs(horizontalAmount) > Math.abs(verticalAmount);
+        double pixels = -(swipe ? horizontalAmount : verticalAmount) * SCROLL_STEP;
+
+        if (!swipe && !EnchantifyClient.hasShiftDown() && page.canScroll()) {
+            page.scrollBy(pixels);
+            return true;
+        }
+        if (mouseY < page.y() || mouseY >= page.y() + page.height()) return true;
+        for (var group : horizontal_scrollers) {
+            if (mouseY >= group.y() && mouseY < group.y() + group.height()) group.scrollBy(pixels);
+        }
+        return true;
+    }
+
+    /** The scroller holding every group. */
+    private ScrollContainer<?> page_scroller() {
+        if (horizontal_scrollers.isEmpty()) return null;
+        for (var p = horizontal_scrollers.get(0).parent(); p != null; p = p.parent()) {
+            if (p instanceof ScrollContainer<?> scroller) return scroller;
+        }
+        return null;
     }
 
     // ------------------------------------------------------------------ picking
 
     @Override
     public void on_enchant_click(ButtonComponent b, UIComponent horizontal) {
-        restore_open_button();
+        close_levels();
         super.on_enchant_click(b, horizontal);
-        ///If the level row opened, hand the whole cell to it until a level is chosen.
-        if (horizontal.horizontalSizing().isContent() && b instanceof EnchantmentButton button) {
-            open_button = button;
-            button.horizontalSizing(Sizing.fixed(0));
-            button.margins(Insets.none());
-        }
+        if (EnchantifyClient.CONFIG.toggle_max_level) return;
+        ///Every piece hands its cell to the level row until a level is chosen on any of them.
+        open = slots.get(((EnchantmentButton) b).enchantment.value());
+        for (var piece : open.pieces) piece.show_levels(true);
     }
 
     @Override
     public void on_level_select(ButtonComponent lvl_btn, int level, int reg_level, Holder<Enchantment> ench) {
-        restore_open_button();
+        close_levels();
+        var slot = slots.get(ench.value());
+        selected_level_button = slot.button();
         super.on_level_select(lvl_btn, level, reg_level, ench);
+        for (var piece : slot.pieces) {
+            if (piece.button != slot.button()) piece.button.copyState(slot.button());
+        }
         refresh();
     }
 
@@ -295,8 +350,8 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
             var slot = slots.get(conflict);
             if (slot == null) continue;
             ///Press its base-level button, exactly as choosing that level by hand would.
-            selected_level_button = slot.button;
-            ((ButtonComponent) slot.level_row.children().get(0)).onPress();
+            selected_level_button = slot.button();
+            ((ButtonComponent) slot.pieces.get(0).level_row.children().get(0)).onPress();
         }
         selected_level_button = button;
     }
@@ -325,42 +380,23 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
         group.getB().put(ench, new Tuple<>(level, button));
     }
 
-    private void restore_open_button() {
-        if (open_button == null) return;
-        for (var slot : slots.values()) {
-            if (slot.button == open_button) {
-                open_button.horizontalSizing(Sizing.fixed(slot.width));
-                open_button.margins(Insets.horizontal(BUTTON_MARGIN));
-            }
-        }
-        open_button = null;
+    private void close_levels() {
+        if (open == null) return;
+        for (var piece : open.pieces) piece.show_levels(false);
+        open = null;
     }
 
     // ------------------------------------------------------------------ showing state
 
-    /** Greys what a pick would replace, syncs linked pieces, and lights the buckets the picks fit. */
+    /** Dims what a pick would replace, and lights the buckets the picks fit. */
     private void refresh() {
         for (var entry : slots.entrySet()) {
-            var e = entry.getKey();
-            var slot = entry.getValue();
-            if (selection.isPicked(e) || slot.button == open_button) continue;
-            if (selection.blocked(e)) {
-                slot.button.setMessage(enchantment_text(slot.holder, slot.base_level).copy().withColor(GREYED));
-                List<Component> tip = new ArrayList<>();
-                tip.add(Component.translatable("option.enchantify.afterfuse.replaces"));
-                for (var conflict : selection.conflictsWith(e)) {
-                    var other = slots.get(conflict);
-                    if (other != null) tip.add(enchantment_text(other.holder, selection.picks().get(conflict)));
-                }
-                slot.button.tooltip(tip);
-            } else {
-                slot.button.setMessage(enchantment_text(slot.holder, slot.base_level));
-                slot.button.tooltip(slot.tooltip);
+            List<Component> replaces = new ArrayList<>();
+            for (var conflict : selection.conflictsWith(entry.getKey())) {
+                var other = slots.get(conflict);
+                if (other != null) replaces.add(enchantment_text(other.holder, selection.picks().get(conflict)));
             }
-        }
-
-        for (var mirror : mirrors) {
-            mirror.button().setMessage(mirror.of().button.getMessage());
+            for (var piece : entry.getValue().pieces) piece.button.replaces(replaces);
         }
 
         var picked = selection.picks().keySet();

@@ -105,10 +105,13 @@ public class EnchantmentButton extends ButtonComponent {
 
     @Override
     protected int determineHorizontalContentSize() {
-        if (!iconMode()) return super.determineHorizontalContentSize();
-        Component levelText = this.levelText();
+        return iconMode() ? iconWidth(this.level) : super.determineHorizontalContentSize();
+    }
+
+    /** Width of an icon button showing {@code level}. */
+    public static int iconWidth(int level) {
         int width = ICON_PADDING + TooltipIcon.SIZE + ICON_PADDING;
-        if (levelText != null) width += ICON_LEVEL_GAP + Minecraft.getInstance().font.width(levelText);
+        if (level > 0) width += ICON_LEVEL_GAP + Minecraft.getInstance().font.width(Component.translatable("enchantment.level." + level));
         return width;
     }
 

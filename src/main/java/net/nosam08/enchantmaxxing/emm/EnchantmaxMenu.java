@@ -303,6 +303,11 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         return text;
     }
 
+    /** Makes one enchantment's button. */
+    protected EnchantmentButton enchant_button(Component name, Holder<Enchantment> enchantment, int level, Consumer<ButtonComponent> on_press, int b_index, int bg_index){
+        return new EnchantmentButton(name, enchantment, level, on_press, b_index, bg_index);
+    }
+
     public UIComponent enchant_level_select(int level, Holder<Enchantment> enchantment, int b_index, int bg_index){
 
         var name = enchantment_text(enchantment, level);
@@ -313,7 +318,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         .verticalAlignment(VerticalAlignment.CENTER)
         .horizontalAlignment(HorizontalAlignment.CENTER);
         
-        EnchantmentButton btn = new EnchantmentButton(name, enchantment, level, b -> {
+        EnchantmentButton btn = enchant_button(name, enchantment, level, b -> {
             on_enchant_click(b, horizontal);
         }, b_index, bg_index);
         btn.margins(Insets.horizontal(3));
