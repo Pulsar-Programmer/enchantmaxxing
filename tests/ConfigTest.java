@@ -32,6 +32,7 @@ class ConfigTest {
         assertFalse(c.do_afterfuse);
         assertFalse(c.anvil_apply_sound);
         assertFalse(c.do_fancy_menu);
+        assertFalse(net.nosam08.enchantmaxxing.labs.LabsConfig.technical_graph);
         assertFalse(net.nosam08.enchantmaxxing.labs.LabsConfig.inline);
         assertFalse(net.nosam08.enchantmaxxing.labs.LabsConfig.autocheck);
         assertFalse(net.nosam08.enchantmaxxing.labs.LabsConfig.vivid);

@@ -33,7 +33,7 @@ public final class InlineChecklist extends FlowLayout {
     private static final Identifier BOOK = Identifier.withDefaultNamespace("textures/item/enchanted_book.png");
     private static final int BOOK_TINT = 0xD0404040;
     /** Laid over the items of a finished group. The same gray as the group, so only the items fade. */
-    private static final int FADE = Surface.GRAY & 0xFFFFFF | 0xB0000000;
+    static final int FADE = Surface.GRAY & 0xFFFFFF | 0xB0000000;
 
     private final EnchantmaxProfile profile;
     private final UIComponent row;
@@ -100,8 +100,12 @@ public final class InlineChecklist extends FlowLayout {
             context.fill(component.x(), component.y(), component.x() + component.width(), component.y() + component.height(), FADE);
         } else if (this.done(component)) {
             // The book's own shape, so what is behind it stays light.
-            context.blit(GuiPipeline.TEXTURED, BOOK, component.x(), component.y(), 0, 0, 16, 16, 16, 16, BOOK_TINT);
+            tint_book(context, component.x(), component.y());
         }
+    }
+
+    static void tint_book(GuiGraphicsExtractor context, int x, int y) {
+        context.blit(GuiPipeline.TEXTURED, BOOK, x, y, 0, 0, 16, 16, 16, 16, BOOK_TINT);
     }
 
     /** A book is done once checked off; a group once all its books are, if it has at least two. */

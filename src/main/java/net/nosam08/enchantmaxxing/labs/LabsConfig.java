@@ -10,6 +10,9 @@ public final class LabsConfig {
     /** Shows the checklist (#106) as boxes on the books in the Anvil Ordering Menu, in place of its own screen. */
     public static boolean inline = false;
 
+    /** Shows costs, work penalties and the steps table on the order graph, not just the order. */
+    public static boolean technical_graph = false;
+
     /** Marks a book's box partial by itself once the book is found (inventory, containers, villagers). */
     public static boolean autocheck = false;
 
@@ -21,6 +24,9 @@ public final class LabsConfig {
     /** The "Labs" config category. */
     public static Category category() {
         OptionGroup group = OptionGroup.builder("Labs")
+            .option(Options.ofBoolean("Technical AOM Graph", () -> technical_graph, false, v -> technical_graph = v)
+                .description("Costs and work penalties in the order graph.")
+                .build())
             .option(Options.ofBoolean("Inline", () -> inline, false, v -> inline = v)
                 .description("Checkboxes on the books in the Anvil Ordering Menu.")
                 .build())

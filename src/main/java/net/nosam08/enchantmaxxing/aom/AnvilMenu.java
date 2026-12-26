@@ -159,9 +159,10 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
 
         var x_button = x_button(k, minecraft);
 
-        var graph_button = graph_button(order, minecraft);
+        var graph_button = graph_button(order, profile, minecraft);
 
-        var cost = cost_label(order.cost).margins(Insets.horizontal(2));
+        // The real level total of this order under vanilla's rules, the same figure the graph shows.
+        var cost = cost_label(net.nosam08.enchantmaxxing.aom.graph.PlanItems.total(order)).margins(Insets.horizontal(2));
 
         // The checklist (#106): its own screen, or boxes on the books with Labs "Inline".
         var order_row = AnvilMenu.order(order);
@@ -219,7 +220,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
     }
 
     ///Creates the button that opens the task's combine-order graph.
-    public static UIComponent graph_button(OrderString order, Minecraft minecraft){
+    public static UIComponent graph_button(OrderString order, EnchantmaxProfile profile, Minecraft minecraft){
         LabelComponent label = UIComponents.label(Component.literal("●"));
         label.color(Color.ofArgb(0xFFFFFFFF)); // White
         label.shadow(true);
@@ -237,7 +238,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
 
         label.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
             if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) { // Left click
-                minecraft.gui.setScreen(new net.nosam08.enchantmaxxing.aom.graph.TaskGraphMenu(order.object, order));
+                minecraft.gui.setScreen(new net.nosam08.enchantmaxxing.aom.graph.TaskGraphMenu(order, profile));
                 minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 1.0F);
                 return true;
             }
