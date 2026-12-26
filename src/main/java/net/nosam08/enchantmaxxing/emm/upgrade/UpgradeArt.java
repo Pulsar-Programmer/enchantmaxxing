@@ -48,8 +48,6 @@ final class UpgradeArt {
     private static final Identifier SHADE = sprite("diamond_shade");
     private static final Identifier LINE = sprite("diamond_line");
     private static final Identifier RING = sprite("diamond_ring");
-    private static final Identifier PIP = sprite("pip");
-    private static final Identifier PIP_LINE = sprite("pip_line");
 
     /** How far the ring sprite reaches past the diamond on each side. */
     private static final int RING_OUT = 3;
@@ -96,10 +94,6 @@ final class UpgradeArt {
             context.fill(cx - dx, cy + half - row - 2, cx - dx + 3, cy + half - row, color);
             context.fill(cx + dx - 3, cy + half - row - 2, cx + dx, cy + half - row, color);
         }
-    }
-
-    static void pip(GuiGraphicsExtractor context, int x, int y, boolean lit, int color) {
-        blit(context, lit ? PIP : PIP_LINE, x, y, BoardLayout.PIP, BoardLayout.PIP, color);
     }
 
     static void blit(GuiGraphicsExtractor context, Identifier sprite, int x, int y, int w, int h, int color) {

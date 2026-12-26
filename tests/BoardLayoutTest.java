@@ -19,27 +19,33 @@ import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeBoard.Tier;
 /** Where the diamonds go, and which one a click lands on. */
 class BoardLayoutTest {
 
-    private static UpgradeBoard<String> board(int... maxes) {
+    /** One tier of rivals, then one enchantment on its own. */
+    private static UpgradeBoard<String> board(int rivals) {
         var options = new ArrayList<Option<String>>();
-        for (int max : maxes) options.add(new Option<>("e" + options.size(), 0, max));
-        return new UpgradeBoard<>(List.of(new Tier<>(options), new Tier<>(List.of(new Option<>("track", 0, 5)))), (a, b) -> true);
+        for (int i = 0; i < rivals; i++) options.add(new Option<>("e" + i, 0, 5));
+        return new UpgradeBoard<>(List.of(new Tier<>(options), new Tier<>(List.of(new Option<>("alone", 0, 5)))), (a, b) -> true);
     }
 
     private static final int W = BoardLayout.DIAMOND_W, H = BoardLayout.DIAMOND_H;
 
     @Test
-    void fiveDiamondsFitTheNarrowestPanel() {
-        var layout = BoardLayout.of(board(5, 5, 5), 278);
-        var track = layout.rows.get(1).cells();
-        assertEquals(List.of(1, 2, 3, 4, 5), track.stream().map(BoardLayout.Cell::level).toList());
-        assertEquals(1, track.stream().map(BoardLayout.Cell::y).distinct().count(), "all on one line");
-        assertTrue(track.get(4).x() + W <= 278);
+    void levelsNeverGetDiamondsOfTheirOwn() {
+        var layout = BoardLayout.of(board(3), 278);
+        assertEquals(List.of(3, 1), layout.rows.stream().map(row -> row.cells().size()).toList());
+    }
+
+    @Test
+    void fiveRivalsFitTheNarrowestPanel() {
+        var rivals = BoardLayout.of(board(5), 278).rows.get(0).cells();
+        assertEquals(1, rivals.stream().map(BoardLayout.Cell::y).distinct().count(), "all on one line");
+        assertEquals(List.of(false, true, true, true, true), rivals.stream().map(BoardLayout.Cell::linked).toList());
+        assertTrue(rivals.get(4).x() + W <= 278);
     }
 
     @Test
     void longRowsWrapInsteadOfRunningOff() {
         for (int width = 90; width < 500; width += 7) {
-            var layout = BoardLayout.of(board(5, 5, 5, 5, 5, 5, 4), width);
+            var layout = BoardLayout.of(board(7), width);
             int bottom = 0;
             for (var row : layout.rows) {
                 assertTrue(row.y() >= bottom, "rows don't overlap");
@@ -54,28 +60,16 @@ class BoardLayoutTest {
     }
 
     @Test
-    void clicksFindDiamondsAndPips() {
-        var board = board(5, 5, 1);
-        var layout = BoardLayout.of(board, 300);
+    void clicksFindTheDiamondUnderThem() {
+        var layout = BoardLayout.of(board(3), 300);
         for (var row : layout.rows) {
             for (var cell : row.cells()) {
-                var hit = layout.at(board, cell.x() + W / 2.0, cell.y() + H / 2.0);
-                assertEquals(cell, hit.cell());
-                assertEquals(0, hit.pip());
-                assertNull(layout.at(board, cell.x() + 1, cell.y() + 1), "the cut corner isn't part of the diamond");
+                assertEquals(cell, layout.at(cell.x() + W / 2.0, cell.y() + H / 2.0));
+                assertNull(layout.at(cell.x() + 1, cell.y() + 1), "the cut corner isn't part of the diamond");
+                assertNull(layout.at(cell.x() + W / 2.0, cell.y() - 1));
             }
         }
-
-        var first = layout.rows.get(0).cells().get(0);
-        var pips = new TreeSet<Integer>();
-        for (int x = first.x(); x < first.x() + W; x++) {
-            var hit = layout.at(board, x + 0.5, first.y() + H + 5);
-            if (hit != null) pips.add(hit.pip());
-        }
-        assertEquals(new TreeSet<>(List.of(1, 2, 3, 4, 5)), pips);
-
-        var single = layout.rows.get(0).cells().get(2);
-        assertNull(layout.at(board, single.x() + W / 2.0, single.y() + H + 5), "one level has no pips");
+        assertNull(layout.at(1, 1));
     }
 
     /** Every enchantment the bundled defaults can pick has a glyph of its own. */

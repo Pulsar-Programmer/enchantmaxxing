@@ -3,6 +3,8 @@ package net.nosam08.enchantmaxxing.emm.upgrade;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jetbrains.annotations.Nullable;
+
 /**
  * Where everything on an {@link UpgradeBoard} sits, in pixels from the board's top left corner. Rows
  * whose diamonds don't fit the width wrap onto another line instead of running off the panel.
@@ -14,20 +16,14 @@ public final class BoardLayout {
     static final int MIN_GAP = 9, MAX_GAP = 20;
     static final int LINE_H = DIAMOND_H + 4;
     static final int LABEL_H = 11;
-    static final int PIP = 5, PIP_STEP = 7, PIP_ROW_H = 8;
     static final int TIER_GAP = 6;
     static final int PAD = 6;
     /** Room on the right for the scrollbar. */
     static final int RIGHT_PAD = 10;
     /** Left edge of the choices: past the white tier diamond and the space after it. */
     static final int CHOICES_X = PAD + DIAMOND_W + 14;
-    /** Most pips under one diamond; higher maximums show the level as text. */
-    static final int MAX_PIPS = 5;
-    /** Most diamonds in one level track. */
-    static final int MAX_TRACK = 10;
-
-    /** A diamond. {@code level} is the level it stands for in a track, or 0 for a whole enchantment. */
-    public record Cell(int tier, int option, int level, int x, int y, boolean linked) {
+    /** The diamond of one enchantment. {@code linked} when another one sits just before it on the same line. */
+    public record Cell(int tier, int option, int x, int y, boolean linked) {
         boolean contains(double mx, double my) {
             double dx = Math.abs(mx - (this.x + DIAMOND_W / 2.0));
             double dy = Math.abs(my - (this.y + DIAMOND_H / 2.0));
@@ -35,11 +31,17 @@ public final class BoardLayout {
         }
     }
 
-    /** One tier's strip: the label line on top, then its diamonds. */
-    public record Row(int tier, int y, int height, List<Cell> cells) {}
+    /** One tier's strip: the label line on top, then its diamonds. A lone diamond has its label beside it instead. */
+    public record Row(int tier, int y, int height, List<Cell> cells) {
+        boolean lone() {
+            return this.cells.size() == 1;
+        }
 
-    /** What the mouse is on: a diamond, and the level under the cursor (0 when it's the diamond itself). */
-    public record Hit(Cell cell, int pip) {}
+        /** Top of the first line of diamonds. */
+        int cells_y() {
+            return this.cells.get(0).y;
+        }
+    }
 
     public final List<Row> rows;
     public final int height;
@@ -57,44 +59,28 @@ public final class BoardLayout {
         int y = PAD;
         for (int t = 0; t < board.tiers().size(); t++) {
             var tier = board.tiers().get(t);
-            var levels = tier.is_track() ? UpgradeBoard.track_levels(tier.options.get(0).max, MAX_TRACK) : null;
-            int count = levels != null ? levels.size() : tier.options.size();
-            boolean pips = levels == null && tier.options.stream().anyMatch(o -> o.max > 1);
-            int line_h = LINE_H + (pips ? PIP_ROW_H : 0);
+            int count = tier.options.size();
+            int cells_y = y + (count > 1 ? LABEL_H : 2);
 
             var cells = new ArrayList<Cell>();
             for (int i = 0; i < count; i++) {
                 int column = i % per_line, line = i / per_line;
-                cells.add(new Cell(t, levels != null ? 0 : i, levels != null ? levels.get(i) : 0,
-                    CHOICES_X + column * (DIAMOND_W + gap), y + LABEL_H + line * line_h, column > 0));
+                cells.add(new Cell(t, i, CHOICES_X + column * (DIAMOND_W + gap), cells_y + line * LINE_H, column > 0));
             }
             int lines = Math.max(1, (count + per_line - 1) / per_line);
-            int row_h = LABEL_H + lines * line_h;
+            int row_h = cells_y - y + lines * LINE_H;
             rows.add(new Row(t, y, row_h, List.copyOf(cells)));
             y += row_h + TIER_GAP;
         }
         return new BoardLayout(List.copyOf(rows), Math.max(0, y - TIER_GAP + PAD));
     }
 
-    /** Left edge of the first pip under a diamond, so {@code count} pips end up centred. */
-    static int pips_x(Cell cell, int count) {
-        return cell.x + (DIAMOND_W - (count * PIP_STEP - (PIP_STEP - PIP))) / 2;
-    }
-
-    static int pips_y(Cell cell) {
-        return cell.y + DIAMOND_H + 3;
-    }
-
-    /** The diamond or level pip at a point, or null. */
-    public Hit at(UpgradeBoard<?> board, double mx, double my) {
+    /** The diamond at a point, or null. */
+    @Nullable
+    public Cell at(double mx, double my) {
         for (Row row : this.rows) {
-            if (my < row.y || my >= row.y + row.height) continue;
             for (Cell cell : row.cells) {
-                if (cell.contains(mx, my)) return new Hit(cell, 0);
-                int max = board.tiers().get(cell.tier).options.get(cell.option).max;
-                if (cell.level != 0 || max < 2 || max > MAX_PIPS) continue;
-                double px = mx - (pips_x(cell, max) - 1), py = my - (pips_y(cell) - 1);
-                if (px >= 0 && py >= 0 && px < max * PIP_STEP && py < PIP + 2) return new Hit(cell, (int) (px / PIP_STEP) + 1);
+                if (cell.contains(mx, my)) return cell;
             }
         }
         return null;

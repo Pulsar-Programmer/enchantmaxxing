@@ -10,6 +10,7 @@ import org.jetbrains.annotations.Nullable;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
@@ -65,6 +66,8 @@ public class UpgradeMenu extends BaseUIScreen<FlowLayout> {
     /** The open name entry, or null. */
     @Nullable private FlowLayout naming_row;
     @Nullable private TextBoxComponent naming_box;
+    /** The open level pop-up, or null. */
+    @Nullable private LevelPopup levels;
 
     public UpgradeMenu(ItemStack item, List<BucketGroup> groups) {
         this.item = item;
@@ -76,7 +79,7 @@ public class UpgradeMenu extends BaseUIScreen<FlowLayout> {
         }
     }
 
-    /** One tier per bucket group. Rows with a real choice come first, then the level tracks; curses follow the config. */
+    /** One tier per bucket group. Rows with a real choice come first, then the enchantments on their own; curses follow the config. */
     static UpgradeBoard<Holder<Enchantment>> build_board(ItemStack item, List<BucketGroup> groups) {
         Registry<Enchantment> registry = EnchantmaxBuilder.all_enchantments();
         var levels = EnchantmaxBuilder.levels_map(item);
@@ -125,6 +128,7 @@ public class UpgradeMenu extends BaseUIScreen<FlowLayout> {
 
     @Override
     protected void init() {
+        this.close_levels();
         super.init();
         this.fit_panels();
     }
@@ -146,8 +150,8 @@ public class UpgradeMenu extends BaseUIScreen<FlowLayout> {
         this.loadouts = new LoadoutBar();
         root.child(this.loadouts.margins(Insets.bottom(4)));
 
-        this.rows = new UpgradeBoardComponent(this.board, this::on_change);
-        this.showcase = new ShowcaseComponent(this.item, this.board, this.rows::details);
+        this.rows = new UpgradeBoardComponent(this.board, this::on_click);
+        this.showcase = new ShowcaseComponent(this.item, this.board, this::details);
         var stage = UIContainers.verticalFlow(Sizing.expand(), Sizing.fill());
         stage.child(this.showcase);
 
@@ -199,6 +203,84 @@ public class UpgradeMenu extends BaseUIScreen<FlowLayout> {
         this.minecraft.player.playSound(EnchantifyClient.CONFIG.anvil_apply_sound ? SoundEvents.ANVIL_USE : SoundEvents.ENCHANTMENT_TABLE_USE, 1.0F, 1.0F);
         this.minecraft.gui.setScreen(null);
         Enchantips.start_tooltips(this.item, this.to_profile());
+    }
+
+    /**
+     * A left click on a diamond pops up its levels. With Toggle Max Level on it is picked at its
+     * highest level right away, so the pop-up is only needed for a lower one. Enchantments with a
+     * single level just switch on and off, and a right click always takes a pick off.
+     */
+    private void on_click(Option<Holder<Enchantment>> option, BoardLayout.Cell cell, boolean right) {
+        if (right) {
+            if (option.picked()) this.set_level(option, option.base);
+            return;
+        }
+        if (option.max == 1) {
+            this.set_level(option, option.picked() ? option.base : option.max);
+            return;
+        }
+        if (!option.picked() && EnchantifyClient.CONFIG.toggle_max_level) this.set_level(option, option.max);
+        else this.play_click();
+        this.levels = new LevelPopup(option, this.anchor(cell), level -> {
+            this.set_level(option, level);
+            this.close_levels();
+        }, level -> this.set_level(option, level));
+        this.uiRoot.child(this.levels);
+        this.rows.cover(this.levels);
+    }
+
+    /** Picks an option at a level, or takes it off when that is the level the item already has. */
+    private void set_level(Option<Holder<Enchantment>> option, int level) {
+        if (level > option.base) {
+            this.board.pick(option, level);
+            this.rows.burst(option);
+        } else {
+            this.board.clear(option);
+        }
+        this.on_change(option);
+    }
+
+    /** Follows the diamond, since the rows can still be gliding after a scroll. */
+    private LevelPopup.Anchor anchor(BoardLayout.Cell cell) {
+        var rows = this.rows;
+        return new LevelPopup.Anchor() {
+            @Override public int center_x() { return rows.x() + cell.x() + BoardLayout.DIAMOND_W / 2; }
+            @Override public int top() { return rows.y() + cell.y(); }
+            @Override public int bottom() { return rows.y() + cell.y() + BoardLayout.DIAMOND_H; }
+            @Override public int screen_width() { return UpgradeMenu.this.width; }
+            @Override public int screen_height() { return UpgradeMenu.this.height; }
+        };
+    }
+
+    private void close_levels() {
+        if (this.levels == null) return;
+        this.uiRoot.removeChild(this.levels);
+        this.rows.cover(null);
+        this.levels = null;
+    }
+
+    /** The note beside the item: about the pop-up while the mouse is on it, about the rows otherwise. */
+    private List<UpgradeBoardComponent.Detail> details() {
+        var popup = this.levels == null ? null : this.levels.details();
+        return popup != null ? popup : this.rows.details();
+    }
+
+    /** A click anywhere else closes the pop-up; a second click on its own diamond does only that. */
+    @Override
+    public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
+        if (this.levels != null && !this.levels.isInBoundingBox(click.x(), click.y())) {
+            boolean same = this.rows.is_over(this.levels.option, click.x(), click.y());
+            this.close_levels();
+            if (same && click.button() == InputConstants.MOUSE_BUTTON_LEFT) return true;
+        }
+        return super.mouseClicked(click, doubled);
+    }
+
+    /** Scrolling the rows closes the pop-up; scrolling on the pop-up steps the level. */
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (this.levels != null && !this.levels.isInBoundingBox(mouseX, mouseY)) this.close_levels();
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     /** A pick rings like an amethyst, higher for higher levels; taking one off is a plain click. */
@@ -329,6 +411,10 @@ public class UpgradeMenu extends BaseUIScreen<FlowLayout> {
         int key = event.key();
         if (this.naming_row != null && (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER)) {
             this.finish_naming();
+            return true;
+        }
+        if (this.levels != null && key == InputConstants.KEY_ESCAPE) {
+            this.close_levels();
             return true;
         }
         return super.keyPressed(event);

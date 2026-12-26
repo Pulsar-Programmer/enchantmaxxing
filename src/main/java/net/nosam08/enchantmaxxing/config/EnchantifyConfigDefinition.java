@@ -55,7 +55,7 @@ public class EnchantifyConfigDefinition implements WalksyLibConfig {
                 "Pick enchantments from rows of diamonds, like an upgrade screen. Turn off for the classic menu."))
             .option(bool("Toggle Max Level",
                 () -> cfg.toggle_max_level, def.toggle_max_level, v -> cfg.toggle_max_level = v,
-                "Clicking an enchantment picks its highest level, and clicking again deselects it. Turn off to choose levels with buttons."))
+                "Clicking an enchantment picks its highest level, and clicking again deselects it. Turn off to choose levels with buttons. The Diamond Upgrade Menu always pops up the levels too."))
             .option(bool("Force Combinable Enchantments",
                 () -> cfg.force_combinable, def.force_combinable, v -> cfg.force_combinable = v,
                 "Ignores enchantment exclusivity so any enchantments can be combined (e.g. all protections)."))

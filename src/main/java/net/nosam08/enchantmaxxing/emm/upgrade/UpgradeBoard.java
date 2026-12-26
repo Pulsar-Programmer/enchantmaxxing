@@ -50,11 +50,6 @@ public final class UpgradeBoard<K> {
             this.options = List.copyOf(options);
         }
 
-        /** A lone enchantment with several levels shows one diamond per level instead of one in all. */
-        public boolean is_track() {
-            return this.options.size() == 1 && this.options.get(0).max > 1;
-        }
-
         public List<Option<K>> picked() {
             return this.options.stream().filter(Option::picked).toList();
         }
@@ -96,20 +91,6 @@ public final class UpgradeBoard<K> {
 
     public void clear_all() {
         this.all().forEach(this::clear);
-    }
-
-    /** One level down; the lowest pick steps down to nothing. */
-    public void lower(Option<K> option) {
-        if (option.picked()) option.level--;
-    }
-
-    /** Picked at the given level: unpick it. Anything else: pick it there. Returns true if it ends up picked. */
-    public boolean toggle(Option<K> option, int level) {
-        if (option.picked() && option.level == level) {
-            this.clear(option);
-            return false;
-        }
-        return this.pick(option, level);
     }
 
     /** True while a picked option elsewhere rules this one out. Picking it anyway swaps them. */
@@ -165,10 +146,10 @@ public final class UpgradeBoard<K> {
     }
 
     /**
-     * The levels a track shows as diamonds: every level up to {@code limit} of them. Modded
+     * The levels to offer as buttons: every level up to {@code limit} of them. Modded
      * enchantments can go to 100 and beyond; those get evenly spaced stops that always end on the max.
      */
-    public static List<Integer> track_levels(int max, int limit) {
+    public static List<Integer> level_stops(int max, int limit) {
         var out = new ArrayList<Integer>();
         int stops = Math.min(max, Math.max(1, limit));
         for (int i = 1; i <= stops; i++) out.add((int) Math.ceil(i * (double) max / stops));

@@ -11,7 +11,7 @@ import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeBoard;
 import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeBoard.Option;
 import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeBoard.Tier;
 
-/** Picking, swapping and stepping levels on the diamond upgrade screen. */
+/** Picking, swapping and levels on the diamond upgrade screen. */
 class UpgradeBoardTest {
 
     /** Given one way round only: the board has to ask in both directions. */
@@ -86,36 +86,11 @@ class UpgradeBoardTest {
     }
 
     @Test
-    void toggleTurnsTheSameLevelOffAndMovesToAnother() {
-        assertTrue(board.toggle(sharp, 5));
-        assertTrue(board.toggle(sharp, 3));
-        assertEquals("sharp3", picks());
-        assertFalse(board.toggle(sharp, 3));
-        assertEquals("", picks());
-    }
-
-    @Test
-    void lowerStepsDownToWhatTheItemHas() {
-        board.pick(unbreaking, 3);
-        board.lower(unbreaking);
-        assertEquals("unbreaking2", picks());
-        board.lower(unbreaking);
-        board.lower(unbreaking);
-        assertEquals("", picks());
-        assertEquals(1, unbreaking.level());
-    }
-
-    @Test
     void clearAllGoesBackToTheItem() {
         board.pick(sharp, 5);
         board.pick(unbreaking, 3);
         board.clear_all();
         assertEquals("", picks());
-    }
-
-    @Test
-    void loneEnchantmentsWithLevelsAreTracks() {
-        assertEquals(List.of(false, false, true, false), board.tiers().stream().map(Tier::is_track).toList());
     }
 
     @Test
@@ -127,11 +102,22 @@ class UpgradeBoardTest {
     }
 
     @Test
-    void trackLevelsAlwaysEndOnTheMax() {
-        assertEquals(List.of(1, 2, 3, 4, 5), UpgradeBoard.track_levels(5, 10));
-        assertEquals(List.of(10, 20, 30, 40, 50, 60, 70, 80, 90, 100), UpgradeBoard.track_levels(100, 10));
+    void pickingAgainChangesTheLevelWithoutLosingTheRest() {
+        board.pick(sharp, 5);
+        board.pick(unbreaking, 3);
+        board.pick(sharp, 2);
+        assertEquals("sharp2 unbreaking3", picks());
+        board.clear(sharp);
+        assertEquals("unbreaking3", picks());
+        assertFalse(board.blocked(smite));
+    }
+
+    @Test
+    void levelStopsAlwaysEndOnTheMax() {
+        assertEquals(List.of(1, 2, 3, 4, 5), UpgradeBoard.level_stops(5, 10));
+        assertEquals(List.of(10, 20, 30, 40, 50, 60, 70, 80, 90, 100), UpgradeBoard.level_stops(100, 10));
         for (int max = 1; max <= 255; max++) {
-            var levels = UpgradeBoard.track_levels(max, 10);
+            var levels = UpgradeBoard.level_stops(max, 10);
             assertEquals(max, levels.get(levels.size() - 1));
             assertEquals(levels.size(), Set.copyOf(levels).size(), "no repeats at max " + max);
         }

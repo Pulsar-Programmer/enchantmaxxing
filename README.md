@@ -13,9 +13,10 @@ Hovering over an item that is configured will list in orange the enchantments th
 
 The menu is laid out like an upgrade bench. Your item floats on the left with a readout of the build so far; the right side is rows of diamonds.
 
-- Enchantments that can't share an item sit in one row, joined by a bar. Click a diamond to pick it at its highest level, click it again to drop it, and picking a rival swaps them. A `+` between two diamonds means they go together.
-- The small pips under a diamond set a lower level. Right-click goes down one level at a time.
-- Enchantments with no rivals get one diamond per level. Levels already on the item are gray.
+- Every enchantment is one diamond. Diamonds joined by a bar exclude each other, so picking one drops the others. A `+` between two diamonds means they go together.
+- Click a diamond to pop up its levels, then click the one you want. The red `✕` there takes the enchantment off again, and so does a right-click on the diamond.
+- With **Toggle Max Level** on, the click also picks the highest level right away, so you only need the pop-up to go lower. Enchantments with a single level just switch on and off.
+- Gray means it's already on the item.
 - The squares along the top are your Profiles: None, Default (the star), then one per saved Profile. `+` saves the current picks as a new one; the blue `✔` and red `✕` save over or delete the active one.
 
 Opening an item you already configured starts from its current build. Modded enchantments show their initials; a resource pack can add a 16x16 white icon at `assets/enchantmaxxing/textures/gui/sprites/upgrade/glyph/<namespace>/<enchantment>.png`.
