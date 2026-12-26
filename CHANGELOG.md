@@ -1,3 +1,19 @@
+3.0.0+26.4
+
+### Enchantments and gear
+
+- Added three optional enchantment menus under **Labs → Menu Style**. DRG lays out upgrades in a board, Star Chart puts enchantments in an interactive chart, and Diamond uses purple diamonds and level ribbons. All three support Afterfuse. Applying a Diamond build plays the eye-of-ender portal-frame sound unless **Anvil Apply Sound** is on.
+- Reworked Afterfuse to line up enchantments shared between compatible builds. Clicks can pick the maximum level immediately with **Toggle Max Level**.
+- Added enchantment tooltips, optional icon-only buttons, and the Enchantment Viewer on **I**, including shortcuts from supported recipe viewers.
+- Added Trim Maxxing on **J** with armor-stand previews, trim tasks, and a checklist for gear, templates, and materials.
+
+### Planning and controls
+
+- Reworked the anvil order solver and graph. The enchantment checklist tracks books per task, and Labs adds optional inline checkboxes, autocheck, repair guidance, custom anvil rules, and separate builds for identical gear.
+- Added keyboard navigation, a **Controls** tab, cancellable build calculations, and translations for 19 more languages.
+- Added the creative-mode `/cftt` command and optional item notes via `/citemnote`.
+- Clarified the code's distinction between active tasks and reusable Profiles. Existing saves and presets still load.
+
 2.1.0+26.4
 - Updated to Minecraft 26.4 (fabric.mod.json now declares `minecraft ">=26.4 <26.5"`), by way of the 26.3 work on the
   `experimental` branch (SDL input: `InputConstants` key codes, `Minecraft#hasShiftDown`, renderpearl pipeline classes)
