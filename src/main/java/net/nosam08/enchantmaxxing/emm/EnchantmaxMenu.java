@@ -34,7 +34,6 @@ import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeMenu;
 import net.nosam08.enchantmaxxing.Tuple;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.emm.component_data.BucketGroupScroller;
@@ -93,12 +92,9 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         this.original = original;
     }
 
-    /** Where all the UI happens based on the direct build. Opens whichever menu the config asks for. */
+    /** Where all the UI happens based on the direct build. */
     public static Screen direct(ItemStack item, ArrayList<BucketGroup> instructions){
-        return switch(EnchantifyClient.CONFIG.menu_style){
-            case CLASSIC -> new EnchantmaxMenu(item, instructions);
-            case DIAMOND -> new UpgradeMenu(item, instructions);
-        };
+        return new EnchantmaxMenu(item, instructions);
     }
 
     @Override
