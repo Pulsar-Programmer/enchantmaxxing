@@ -13,7 +13,6 @@ import net.nosam08.enchantmaxxing.emm.stars.StarChart.Curses;
 import net.nosam08.enchantmaxxing.emm.stars.StarChart.Page;
 import net.nosam08.enchantmaxxing.emm.stars.StarChart.Seed;
 import net.nosam08.enchantmaxxing.emm.stars.StarChart.Star;
-import net.nosam08.enchantmaxxing.emm.upgrade.BoardLayout;
 import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeBoard;
 import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeBoard.Option;
 import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeBoard.Tier;
@@ -130,18 +129,13 @@ class AfterfuseMenusTest {
     }
 
     @Test
-    void joinedRowsTouchAndLossesAreSeenAcrossRows() {
+    void lossesAreSeenAcrossRows() {
         var a = new Option<>("a", 0, 1);
         var b = new Option<>("b", 0, 1);
         var c = new Option<>("c", 0, 1);
         var d = new Option<>("d", 1, 1);
         var board = new UpgradeBoard<>(List.of(new Tier<>(List.of(a, b)), new Tier<>(List.of(c), true), new Tier<>(List.of(d))),
             (x, y) -> (x + y).equals("ab") || (x + y).equals("bc") || (x + y).equals("ad"));
-        var rows = BoardLayout.of(board, 300).rows;
-        int joined = rows.get(1).y() - rows.get(0).y() - rows.get(0).height();
-        assertEquals(2, joined, "the strip starts two pixels above its row");
-        assertTrue(rows.get(2).y() - rows.get(1).y() - rows.get(1).height() > joined);
-
         assertFalse(board.drops(c, b), "nothing picked yet");
         board.pick(b, 1);
         assertTrue(board.drops(c, b));

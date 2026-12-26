@@ -27,6 +27,7 @@ import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
 import net.nosam08.enchantmaxxing.emm.component_data.EnchantmentTooltips;
 import net.nosam08.enchantmaxxing.emm.slots.RivalNames;
+import net.nosam08.enchantmaxxing.emm.slots.ShortNames;
 import net.nosam08.enchantmaxxing.emm.stars.ChartLayout.Box;
 import net.nosam08.enchantmaxxing.emm.stars.ChartLayout.Hit;
 import net.nosam08.enchantmaxxing.emm.stars.ChartLayout.Ray;
@@ -46,12 +47,16 @@ public class StarChartComponent extends UIComponent {
     private static final int ON_ITEM = 0xFF7FE9FF;
     static final int IDLE = 0xFFB9ACE0;
     static final int DIM = 0xFF6D6688;
+    /** Names among icons are the only thing to go by, so ruled out ones stay easier to read. */
+    private static final int DIM_NAME = 0xFF857DA6;
     private static final int CURSE = 0xFFFA655D;
     static final int RIVAL = 0xFFFF6B6B;
 
     /** The enchanting table's own letters. */
     private static final Style RUNES = Style.EMPTY.withFont(new FontDescription.Resource(Identifier.withDefaultNamespace("alt")));
     private static final int RUNES_PER_STAR = 9;
+    /** The most that fits beside the circle. */
+    private static final int NOTE_WIDTH = 116;
 
     /** A letter on its way from a newly lit star to the item. */
     private static final class Rune {
@@ -84,6 +89,10 @@ public class StarChartComponent extends UIComponent {
     private final ChartDrag drag;
     private final boolean icons = LabsConfig.icon_buttons;
     private final Map<Star, EnchantmentIcon> iconOf = new IdentityHashMap<>();
+    /** Whether this page has names among its icons. */
+    private boolean mixed;
+    /** Shorter names for the stars whose own doesn't fit this page. */
+    private final Map<Star, String> shortNames = new IdentityHashMap<>();
     /** Where each star is drawn along its ray, in levels; glides to the chosen level. */
     private final Map<Star, Double> shown = new IdentityHashMap<>();
     private final List<Rune> runes = new ArrayList<>();
@@ -136,15 +145,38 @@ public class StarChartComponent extends UIComponent {
             this.layoutPage = this.page;
             this.layoutKeepClear = List.copyOf(this.keepClear);
             var stars = this.chart.pages().get(this.page);
-            this.layout = this.icons ? ChartLayout.ofIcons(stars, this.width, this.height, this.layoutKeepClear)
-                : ChartLayout.of(stars, this.width, this.height, this::widestName, this.layoutKeepClear);
+            this.shortNames.clear();
+            this.mixed = this.icons && !stars.stars().stream().allMatch(this::hasIcon);
+            if (!this.icons) this.layout = ChartLayout.of(stars, this.width, this.height, this::widestName, this.layoutKeepClear);
+            else if (!this.mixed) this.layout = ChartLayout.ofIcons(stars, this.width, this.height, this.layoutKeepClear);
+            else this.layout = this.mixedLayout(stars);
         }
         return this.layout;
+    }
+
+    /** Icons where there are any, and names for the rest, since they would all be the same book. */
+    private ChartLayout mixedLayout(StarChart.Page stars) {
+        ChartLayout at = MixedRing.of(stars, this.width, this.height, this::hasIcon, this::widestName, this.layoutKeepClear);
+        var trimmed = ShortNames.trimmed(stars.stars().stream().map(star -> this.name(star, 0).getString()).toList());
+        for (Ray ray : at.rays) {
+            if (this.hasIcon(ray.star) || ray.label.width() >= this.widestName(ray.star)) continue;
+            this.shortNames.put(ray.star, trimmed.get(this.name(ray.star, 0).getString()));
+        }
+        return at;
+    }
+
+    private EnchantmentIcon icon(Star star) {
+        return this.iconOf.computeIfAbsent(star, s -> new EnchantmentIcon(this.holders.get(s.id)));
+    }
+
+    private boolean hasIcon(Star star) {
+        return this.icon(star).found();
     }
 
     /** Room for a name at any level (III is wider than V), so choosing one never moves anything. */
     private int widestName(Star star) {
         int widest = this.font.width(this.name(star, star.max));
+        if (star.maxOnly) return Math.max(widest, this.font.width(this.name(star, star.base)));
         for (int level = 1; level < Math.min(star.max, 10); level++) {
             widest = Math.max(widest, this.font.width(this.name(star, level)));
         }
@@ -273,11 +305,14 @@ public class StarChartComponent extends UIComponent {
         for (Ray ray : at.rays) this.drawStar(context, at, ray, hit, grow);
         this.drawItem(context, at);
         this.drawRunes(context, at, step);
+        Note note = hit != null && this.mixed ? this.note(hit) : null;
         for (Ray ray : at.rays) {
-            if (this.icons) this.drawIcon(context, ray, hit, grow);
+            if (note != null && ray != hit.ray() && note.box.overlaps(ray.label)) continue;
+            if (this.icons && this.hasIcon(ray.star)) this.drawIcon(context, ray, hit, grow);
             else this.drawName(context, at, ray, hit, grow);
         }
-        this.drawCaption(context, at, hit, complete);
+        if (note != null) this.drawNote(context, note);
+        else this.drawCaption(context, at, hit, complete);
     }
 
     /** False while something else, such as the open profile list, is over the sky at the mouse. */
@@ -420,7 +455,7 @@ public class StarChartComponent extends UIComponent {
         if (color != IDLE && color != DIM) {
             SkyPainter.disc(context, box.x() + box.width() / 2, box.y() + box.height() / 2, size / 2 + 3, SkyPainter.fade(color, 0.3));
         }
-        this.iconOf.computeIfAbsent(star, s -> new EnchantmentIcon(this.holders.get(s.id))).draw(context, x, y, size);
+        this.icon(star).draw(context, x, y, size);
         // An item model can't be drawn see-through, so night is drawn over the ruled out ones.
         if (color == DIM) context.fill(x, y, x + size, y + size, 0xA0140D29);
     }
@@ -431,8 +466,11 @@ public class StarChartComponent extends UIComponent {
         int level = hovered ? (hit.onName() ? (star.chosen() ? star.goal() : star.max) : Math.max(hit.level(), star.base)) : star.level();
 
         int color = labelColor(star, hit, hovered);
+        if (color == DIM && this.icons) color = DIM_NAME;
         Box box = ray.label;
         Component name = this.name(star, level);
+        String shorter = this.shortNames.get(star);
+        if (shorter != null) name = Component.literal(shorter + name.getString().substring(this.name(star, 0).getString().length()));
         if (this.font.width(name) > box.width()) name = this.cut(name, box.width());
         int x = ray.rightSide() ? box.x() : box.x() + box.width() - this.font.width(name);
         context.text(this.font, name, x, box.y() + 1, SkyPainter.fade(color, 0.05 + 0.95 * grow), true);
@@ -446,20 +484,8 @@ public class StarChartComponent extends UIComponent {
     private void drawCaption(GuiGraphicsExtractor context, ChartLayout at, @Nullable Hit hit, boolean complete) {
         List<Component> lines = new ArrayList<>();
         int title = 0xFFFFFFFF;
-        if (hit != null) {
-            Star star = hit.ray().star;
-            int level = hit.onName() ? star.max : Math.max(hit.level(), star.base);
-            lines.add(this.name(star, level));
-            Component description = EnchantmentTooltips.description(EnchantifyClient.CONFIG, this.holders.get(star.id));
-            if (description != null) lines.add(description);
-            Component maxLevel = EnchantmentTooltips.maxLevel(EnchantifyClient.CONFIG, this.holders.get(star.id));
-            if (maxLevel != null) lines.add(maxLevel);
-            if (star.base > 0) lines.add(Component.translatable("gui.enchantify.stars.on_item", star.base > 10 ? Component.literal(Integer.toString(star.base)) : Component.translatable("enchantment.level." + star.base)));
-            if (!star.rivals().isEmpty()) {
-                lines.add(Component.translatable("gui.enchantify.stars.rivals", RivalNames.of(star.rivals(), Star::chosen,
-                    rival -> StarChart.sameFamily(star, rival), rival -> this.name(rival, 0).getString())));
-            }
-        } else {
+        if (hit != null) lines.addAll(this.about(hit));
+        else {
             lines.add(this.item.getHoverName());
             if (complete) title = GOLD;
         }
@@ -473,6 +499,54 @@ public class StarChartComponent extends UIComponent {
         int titleRows = this.font.split(lines.getFirst(), room).size();
         for (int i = 0; i < rows.size(); i++) {
             context.text(this.font, rows.get(i), 6, 6 + i * 10, i < titleRows ? title : 0xFFA79FC4, true);
+        }
+    }
+
+    /** What to say about the star under the mouse, its name first. */
+    private List<Component> about(Hit hit) {
+        List<Component> lines = new ArrayList<>();
+        Star star = hit.ray().star;
+        int level = hit.onName() ? star.max : Math.max(hit.level(), star.base);
+        lines.add(this.name(star, level));
+        Component description = EnchantmentTooltips.description(EnchantifyClient.CONFIG, this.holders.get(star.id));
+        if (description != null) lines.add(description);
+        Component maxLevel = EnchantmentTooltips.maxLevel(EnchantifyClient.CONFIG, this.holders.get(star.id));
+        if (maxLevel != null) lines.add(maxLevel);
+        if (star.base > 0) lines.add(Component.translatable("gui.enchantify.stars.on_item", star.base > 10 ? Component.literal(Integer.toString(star.base)) : Component.translatable("enchantment.level." + star.base)));
+        if (!star.rivals().isEmpty()) {
+            lines.add(Component.translatable("gui.enchantify.stars.rivals", RivalNames.of(star.rivals(), Star::chosen,
+                rival -> StarChart.sameFamily(star, rival), rival -> this.name(rival, 0).getString())));
+        }
+        return lines;
+    }
+
+    private record Note(Box box, List<FormattedCharSequence> rows, int titleRows) {}
+
+    /**
+     * Names leave no free corner, so what is said about one goes on a panel, away from the star it
+     * is about. The names under it are left out while it is there.
+     */
+    private Note note(Hit hit) {
+        List<Component> lines = this.about(hit);
+        List<FormattedCharSequence> rows = this.wrap(lines, NOTE_WIDTH);
+        int width = 0;
+        for (FormattedCharSequence row : rows) width = Math.max(width, this.font.width(row));
+        Box box = new Box(3, 3, width + 6, rows.size() * 10 + 4);
+        if (box.overlaps(hit.ray().label)) {
+            int bottom = this.height - 3;
+            for (Box control : this.layoutKeepClear) {
+                if (control.x() < box.width() && control.y() > this.height / 2) bottom = Math.min(bottom, control.y() - 3);
+            }
+            box = new Box(3, bottom - box.height(), box.width(), box.height());
+        }
+        return new Note(box, rows, this.font.split(lines.getFirst(), NOTE_WIDTH).size());
+    }
+
+    private void drawNote(GuiGraphicsExtractor context, Note note) {
+        Box box = note.box;
+        context.fill(box.x(), box.y(), box.x() + box.width(), box.y() + box.height(), 0xF0120C24);
+        for (int i = 0; i < note.rows.size(); i++) {
+            context.text(this.font, note.rows.get(i), box.x() + 3, box.y() + 3 + i * 10, i < note.titleRows ? 0xFFFFFFFF : 0xFFA79FC4, true);
         }
     }
 

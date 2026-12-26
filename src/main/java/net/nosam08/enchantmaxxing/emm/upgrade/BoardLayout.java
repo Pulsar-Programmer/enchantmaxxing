@@ -17,11 +17,12 @@ public final class BoardLayout {
     static final int LINE_H = DIAMOND_H + 4;
     static final int LABEL_H = 11;
     static final int TIER_GAP = 6;
-    /** Between rows of one group, whose strips touch. */
-    static final int JOINED_GAP = 2;
     static final int PAD = 6;
     /** Room on the right for the scrollbar. */
     static final int RIGHT_PAD = 10;
+    /** Where the strips behind the rows begin. They end just before the scrollbar. */
+    static final int STRIP_X = 2;
+
     /** The diamond of one enchantment. {@code linked} when another one sits just before it on the same line. */
     public record Cell(int tier, int option, int x, int y, boolean linked) {
         boolean contains(double mx, double my) {
@@ -32,7 +33,7 @@ public final class BoardLayout {
     }
 
     /** One tier's strip: the label line on top, then its diamonds. A lone diamond has its label beside it instead. */
-    public record Row(int tier, int y, int height, List<Cell> cells) {
+    public record Row(int tier, int x, int y, int width, int height, List<Cell> cells) {
         boolean lone() {
             return this.cells.size() == 1;
         }
@@ -45,13 +46,21 @@ public final class BoardLayout {
 
     public final List<Row> rows;
     public final int height;
+    /** Laid out by {@link PackedBoard}, which leaves out the label line. */
+    final boolean packed;
 
-    private BoardLayout(List<Row> rows, int height) {
+    BoardLayout(List<Row> rows, int height, boolean packed) {
         this.rows = rows;
         this.height = height;
+        this.packed = packed;
+    }
+
+    static int strip_width(int width) {
+        return width - STRIP_X - 7;
     }
 
     public static BoardLayout of(UpgradeBoard<?> board, int width) {
+        if (PackedBoard.crowded(board)) return PackedBoard.of(board, width);
         int room = width - PAD - RIGHT_PAD;
         int gap = Math.max(MIN_GAP, Math.min(MAX_GAP, (room - 5 * DIAMOND_W) / 4));
         int per_line = Math.max(1, (room + gap) / (DIAMOND_W + gap));
@@ -60,7 +69,6 @@ public final class BoardLayout {
         for (int t = 0; t < board.tiers().size(); t++) {
             var tier = board.tiers().get(t);
             int count = tier.options.size();
-            if (tier.joined) y -= TIER_GAP - JOINED_GAP;
             int cells_y = y + (count > 1 ? LABEL_H : 2);
 
             var cells = new ArrayList<Cell>();
@@ -70,10 +78,10 @@ public final class BoardLayout {
             }
             int lines = Math.max(1, (count + per_line - 1) / per_line);
             int row_h = cells_y - y + lines * LINE_H;
-            rows.add(new Row(t, y, row_h, List.copyOf(cells)));
+            rows.add(new Row(t, STRIP_X, y, strip_width(width), row_h, List.copyOf(cells)));
             y += row_h + TIER_GAP;
         }
-        return new BoardLayout(List.copyOf(rows), Math.max(0, y - TIER_GAP + PAD));
+        return new BoardLayout(List.copyOf(rows), Math.max(0, y - TIER_GAP + PAD), false);
     }
 
     /** The diamond at a point, or null. */

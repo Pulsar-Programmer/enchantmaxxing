@@ -45,7 +45,7 @@ public final class UpgradeBoard<K> {
     /** One row of the screen. */
     public static final class Tier<K> {
         public final List<Option<K>> options;
-        /** Belongs to the same group of conflicts as the row above it. */
+        /** Belongs to the same group of conflicts as the tier before it. */
         public final boolean joined;
 
         public Tier(List<Option<K>> options) {

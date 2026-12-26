@@ -118,6 +118,12 @@ class ShowcaseComponent extends UIComponent {
         int bottom = this.stage_bottom() - 3, top = Math.max(this.y + 3, bottom - height);
         // In a small window a long note covers the readout rather than running into its text.
         bottom = Math.max(bottom, top + height);
+        int readout = this.stage_bottom() + PAD - 2;
+        if (bottom > readout) {
+            // Never through the middle of a line.
+            int covered = (bottom - readout + LINE - 1) / LINE;
+            bottom = Math.min(readout + covered * LINE, this.y + this.height - 4);
+        }
         context.fill(this.x + 4, top, this.x + this.width - 4, bottom, 0xF0120E08);
         context.fill(this.x + 4, top, this.x + this.width - 4, top + 1, UpgradeArt.GOLD);
         int y = top + 5;

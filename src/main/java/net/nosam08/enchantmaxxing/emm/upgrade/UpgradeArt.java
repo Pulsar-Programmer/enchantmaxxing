@@ -94,9 +94,11 @@ final class UpgradeArt {
      * An enchantment's diamond with its icon; a picked one glows and a ruled out one is dimmed. The
      * Labs glint plays inside a picked one too.
      *
+     * @param code what to write when there is no icon
+     * @param dim how much a ruled out one is dimmed
      * @param age milliseconds since it was picked
      */
-    static void diamond(GuiGraphicsExtractor context, Holder<Enchantment> enchantment, int x, int y, Look look, long age) {
+    static void diamond(GuiGraphicsExtractor context, Holder<Enchantment> enchantment, String code, int x, int y, Look look, float dim, long age) {
         int w = BoardLayout.DIAMOND_W, h = BoardLayout.DIAMOND_H;
         if (look.picked()) {
             blit(context, FILL, x - 1, y - 1, w + 2, h + 2, alpha(look.edge, 0.3f));
@@ -107,10 +109,10 @@ final class UpgradeArt {
             inside(context, x, y, () -> BlueFire.draw(context, x, y, w, h, age, enchantment.getRegisteredName().hashCode()));
         }
         blit(context, LINE, x, y, w, h, look.edge);
-        glyph(context, enchantment, x, y, look.picked() ? WHITE : TEXT);
+        glyph(context, enchantment, code, x, y, look.picked() ? WHITE : TEXT);
         if (look.picked() && LabsConfig.glint == GlintStyle.PURPLE) inside(context, x, y, () -> PurpleGlint.draw(context, x, y, w, h));
         // Item icons can't be tinted, so the dimming goes over them.
-        if (look == Look.BLOCKED) blit(context, FILL, x, y, w, h, alpha(LOCKED, 0.6f));
+        if (look == Look.BLOCKED) blit(context, FILL, x, y, w, h, alpha(LOCKED, dim));
     }
 
     /** Draws something rectangular cut to the diamond's shape, one row of pixels at a time. */
@@ -150,28 +152,14 @@ final class UpgradeArt {
         context.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, w, h, color);
     }
 
-    /** The enchantment's glyph centred on a diamond, or its initials when it has none (modded ones). */
-    static void glyph(GuiGraphicsExtractor context, Holder<Enchantment> enchantment, int x, int y, int fallbackColor) {
+    /** The enchantment's glyph centred on a diamond, or a few letters when it has none (modded ones). */
+    static void glyph(GuiGraphicsExtractor context, Holder<Enchantment> enchantment, String code, int x, int y, int fallbackColor) {
         EnchantmentIcon glyph = GLYPHS.computeIfAbsent(enchantment.getRegisteredName(), id -> new EnchantmentIcon(enchantment));
         if (glyph.found()) {
             glyph.draw(context, x + (BoardLayout.DIAMOND_W - GLYPH) / 2, y + (BoardLayout.DIAMOND_H - GLYPH) / 2, GLYPH);
         } else {
-            centered(context, Component.literal(initials(enchantment.value().description().getString())), x, y, fallbackColor);
+            centered(context, Component.literal(code), x, y, fallbackColor);
         }
-    }
-
-    /** "Vein Miner" is "VM", "Telekinesis" is "Te". */
-    static String initials(String name) {
-        String[] words = name.trim().split("\\s+");
-        if (words.length > 1 && !words[1].isEmpty()) {
-            return (first(words[0]) + first(words[1])).toUpperCase(java.util.Locale.ROOT);
-        }
-        int end = Math.min(words[0].length(), words[0].isEmpty() ? 0 : words[0].offsetByCodePoints(0, Math.min(2, words[0].codePointCount(0, words[0].length()))));
-        return words[0].substring(0, end);
-    }
-
-    private static String first(String word) {
-        return word.isEmpty() ? "" : new String(Character.toChars(word.codePointAt(0)));
     }
 
     /** A level as a roman numeral, through the game's own translation keys. */

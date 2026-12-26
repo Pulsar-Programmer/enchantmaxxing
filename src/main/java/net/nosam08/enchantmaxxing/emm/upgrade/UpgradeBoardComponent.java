@@ -21,10 +21,12 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.emm.component_data.EnchantmentTooltips;
 import net.nosam08.enchantmaxxing.emm.slots.RivalNames;
+import net.nosam08.enchantmaxxing.emm.slots.ShortNames;
 import net.nosam08.enchantmaxxing.emm.upgrade.BoardLayout.Cell;
 import net.nosam08.enchantmaxxing.emm.upgrade.BoardLayout.Row;
 import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeBoard.Option;
 import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeBoard.Tier;
+import net.nosam08.enchantmaxxing.info.EnchantmentIcon;
 import net.nosam08.enchantmaxxing.ui.CursorStyle;
 import net.nosam08.enchantmaxxing.ui.Sizing;
 import net.nosam08.enchantmaxxing.ui.UIComponent;
@@ -45,6 +47,8 @@ class UpgradeBoardComponent extends UIComponent {
 
     private final UpgradeBoard<Holder<Enchantment>> board;
     private final Listener listener;
+    /** What stands in for the icons that are missing. */
+    private final Map<Option<Holder<Enchantment>>, String> codes = new HashMap<>();
     private BoardLayout layout;
 
     @Nullable private Cell hit;
@@ -59,6 +63,11 @@ class UpgradeBoardComponent extends UIComponent {
         super(Sizing.fill(), Sizing.content());
         this.board = board;
         this.listener = listener;
+        for (var tier : board.tiers()) {
+            var plain = tier.options.stream().filter(o -> !EnchantmentIcon.exists(o.key)).toList();
+            var codes = ShortNames.codes(plain.stream().map(o -> name(o).getString()).toList());
+            for (var option : plain) this.codes.put(option, codes.get(name(option).getString()));
+        }
         this.layout = BoardLayout.of(board, 0);
     }
 
@@ -178,9 +187,10 @@ class UpgradeBoardComponent extends UIComponent {
         int top = this.y + row.y();
 
         boolean hot = this.hit != null && this.hit.tier() == row.tier();
-        context.fill(this.x + 2, top - 2, this.x + this.width - 7, top + row.height(), hot ? 0x26E8912D : UpgradeArt.STRIPE);
+        int left = this.x + row.x();
+        context.fill(left, top - 2, left + row.width(), top + row.height(), hot ? 0x26E8912D : UpgradeArt.STRIPE);
 
-        this.draw_label(context, row, tier, picked);
+        if (row.lone() || !this.layout.packed) this.draw_label(context, row, tier, picked);
 
         Cell previous = null;
         for (Cell cell : row.cells()) {
@@ -194,10 +204,10 @@ class UpgradeBoardComponent extends UIComponent {
         var font = Minecraft.getInstance().font;
         int left = this.x + BoardLayout.PAD, top = this.y + row.y();
         if (row.lone()) {
-            left = this.x + row.cells().get(0).x() + BoardLayout.DIAMOND_W + 9;
+            left = this.x + row.cells().get(0).x() + BoardLayout.DIAMOND_W + (this.layout.packed ? 6 : 9);
             top = this.y + row.cells_y() + (BoardLayout.DIAMOND_H - 7) / 2;
         }
-        int room = this.x + this.width - BoardLayout.RIGHT_PAD - left;
+        int room = this.x + row.x() + row.width() - 3 - left;
         Component text;
         int color;
         if (!picked.isEmpty()) {
@@ -211,7 +221,13 @@ class UpgradeBoardComponent extends UIComponent {
                 names.append(full_name(tier.options.get(i), tier.options.get(i).base));
             }
             text = Component.literal(names.toString());
-            color = UpgradeArt.TEXT;
+            color = this.layout.packed && this.board.blocked(tier.options.getFirst()) ? UpgradeArt.TEXT_DIM : UpgradeArt.TEXT;
+        }
+        if (this.layout.packed && font.width(text) > room) {
+            // Beside a diamond there is height for two lines.
+            var lines = font.split(text, room);
+            for (int i = 0; i < Math.min(2, lines.size()); i++) context.text(font, lines.get(i), left, top - 5 + i * 10, color, true);
+            return;
         }
         context.text(font, UpgradeArt.fit(text, room), left, top, color, true);
     }
@@ -238,7 +254,7 @@ class UpgradeBoardComponent extends UIComponent {
         else if (hot) look = curse ? UpgradeArt.Look.CURSE_HOVER : UpgradeArt.Look.HOVER;
         else if (this.board.blocked(option)) look = UpgradeArt.Look.BLOCKED;
         else look = curse ? UpgradeArt.Look.CURSE : UpgradeArt.Look.IDLE;
-        UpgradeArt.diamond(context, option.key, cx, cy, look, Util.getMillis() - this.pickedAt.getOrDefault(option, 0L));
+        UpgradeArt.diamond(context, option.key, this.codes.getOrDefault(option, ""), cx, cy, look, this.layout.packed ? 0.4f : 0.6f, Util.getMillis() - this.pickedAt.getOrDefault(option, 0L));
 
         Float burst = this.bursts.get(option);
         if (chosen && burst != null) {

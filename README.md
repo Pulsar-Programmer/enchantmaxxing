@@ -100,7 +100,7 @@ Scroll from anywhere on the screen. Swipe sideways, hold Shift, or drag the bar 
 
 That is the Classic menu. The other two [Menu Styles](#enchantmaxxing-menu) split a big tangle into choices instead, sets where everything excludes everything else, so five enchantment mods at once stay readable:
 
-- **DRG** gives each choice its own row, and the rows of one tangle form a single block. The enchantments left over share the last row, joined by gray lines because they all go together.
+- **DRG** gives each choice its own tile. The enchantments left over share a tile too, joined by gray lines because they all go together.
 - **Star Chart** puts each choice under its own bracket. A tangle that doesn't fit one page gets pages of its own.
 - Two choices can still clash here and there. Point at an enchantment and the picks it would replace turn red, wherever they are.
 - Dragging round the star chart swaps within a choice, but passes over anything that would undo a pick from another one. Click to swap those.
@@ -283,7 +283,9 @@ Set **Menu Style** in Labs to **DRG** and X opens an upgrade bench, after the ge
 - Gray means it's already on the item.
 - The squares along the top are your Profiles: None, Default (the star), then one per saved Profile. `+` saves the current picks as a new one; the blue `✔` and red `✕` save over or delete the active one.
 
-Diamonds show the **Enchantment Icons** set picked in Labs, or initials for an enchantment without an icon.
+Diamonds show the **Enchantment Icons** set picked in Labs, or a few letters for an enchantment without an icon. Point at one for its full name.
+
+When mods fill the board up, each choice becomes a tile with its diamonds close together, and small tiles share a line.
 
 # Star Chart Menu
 
@@ -298,4 +300,4 @@ Set **Menu Style** in Labs to **Star Chart** and X opens a star chart. Each ench
 - Blue points are levels the item already has.
 - Books and heavily modded items take several pages, one dot each. Scroll over empty space, click a dot or use the arrows. A dot is gold when its page has picks, and red when the enchantment under the mouse would replace one of them.
 
-Turn **Icon Buttons** off in Labs to see names around the circle instead of icons, as in the picture.
+Enchantments without an icon, as in most mods, show their name instead. Turn **Icon Buttons** off in Labs to see names for all of them, as in the picture.

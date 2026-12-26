@@ -16,14 +16,14 @@ public final class ChartLayout {
 
     /** Radius where rays begin, just clear of the item. */
     public static final int INNER = 25;
-    private static final int MIN_RIM = 56;
+    static final int MIN_RIM = 56;
     private static final int MAX_RIM = 130;
     /** Gap between the rim and the names. */
-    private static final int LABEL_GAP = 13;
+    static final int LABEL_GAP = 13;
     public static final int LABEL_HEIGHT = 9;
     private static final int LABEL_STEP = 11;
-    private static final int EDGE = 4;
-    private static final int ICON = 16;
+    static final int EDGE = 4;
+    static final int ICON = 16;
     /** From the rim to the middle of the icons, clear of the brackets around rivals. */
     private static final int ICON_GAP = 20;
     /** Space between two families, as a share of the space between two rays. */
@@ -73,7 +73,7 @@ public final class ChartLayout {
     public final int cx, cy, rim;
     public final List<Ray> rays;
 
-    private ChartLayout(int cx, int cy, int rim, List<Ray> rays) {
+    ChartLayout(int cx, int cy, int rim, List<Ray> rays) {
         this.cx = cx;
         this.cy = cy;
         this.rim = rim;
@@ -115,7 +115,7 @@ public final class ChartLayout {
         return clear;
     }
 
-    private static List<Ray> rays(StarChart.Page page) {
+    static List<Ray> rays(StarChart.Page page) {
         List<Star> stars = page.stars();
         int n = stars.size();
         double[] at = new double[n];

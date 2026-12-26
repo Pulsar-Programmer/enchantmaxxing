@@ -91,7 +91,7 @@ class SlotsTest {
     @Test
     void rivalNamesPutLossesFirstAndStayShort() {
         var rivals = List.of("a", "b", "c", "d", "e", "f", "g");
-        assertEquals("f, e, g, a, b +2", RivalNames.of(rivals, r -> r.equals("f"), r -> r.compareTo("e") < 0, r -> r));
+        assertEquals("f, e, g +4", RivalNames.of(rivals, r -> r.equals("f"), r -> r.compareTo("e") < 0, r -> r));
         assertEquals("a, b", RivalNames.of(List.of("a", "b"), r -> false, r -> true, r -> r));
     }
 }
