@@ -31,13 +31,15 @@ class SmallStructuresTest extends Buckets {
     }
 
     @Test
-    void prepareResetsAnExistingSet() {
+    void prepareKeepsAnExistingSet() {
         // build_from_start/global_archetypes call prepare() for every enchantment in turn, so a
-        // reverse entry inserted earlier for a later enchantment is wiped when that one is reached.
+        // reverse entry inserted earlier for a later enchantment must survive when that one is reached.
         var ai = new ArchetypesInsert();
         ai.oa_insert(e("A"), e("B"));
         ai.prepare(e("A"));
-        assertTrue(ai.exclusive_set(e("A")).isEmpty());
+        assertEquals("B", letters(ai.exclusive_set(e("A"))));
+        ai.prepare(e("C"));
+        assertTrue(ai.exclusive_set(e("C")).isEmpty());
     }
 
     @Test
