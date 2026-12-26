@@ -36,6 +36,7 @@
     "key.enchantify.ordering": "Open Anvil Ordering Menu",
     "key.enchantify.graph": "Open Order Graph for Hovered Item",
     "key.enchantify.viewer": "Open Enchantment Viewer",
+    "key.enchantify.trims": "Trim Maxxing",
 
     "command.enchantify.itemnote.set": "Added a note to %s.",
     "command.enchantify.itemnote.cleared": "Removed the note from %s.",
@@ -144,5 +145,9 @@
     "gui.enchantify.graph.repair.row.material": "Material: %s + %s = %s",
     "gui.enchantify.graph.repair.row.copy": "Plain Copy: %s + %s = %s",
     "gui.enchantify.graph.repair.row.after": "WP -> %s",
-    "gui.enchantify.graph.repair.refused": "Too Exp."
+    "gui.enchantify.graph.repair.refused": "Too Exp.",
+
+    "enchantify.trims.new": "New Task",
+    "enchantify.trims.preview": "Preview",
+    "enchantify.trims.found": "Found"
 }

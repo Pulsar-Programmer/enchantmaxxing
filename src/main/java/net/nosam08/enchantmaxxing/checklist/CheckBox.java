@@ -62,13 +62,16 @@ public final class CheckBox extends UIComponent {
 
     @Override
     public void draw(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks, float delta) {
-        Status status = this.entry.row().status();
+        draw(context, this.x, this.y, this.entry.row().status(), this.entry.constraint());
+    }
+
+    /** Draws a box on its own, for other lists that check things off. */
+    public static void draw(GuiGraphicsExtractor context, int x, int y, Status status, boolean constraint) {
         int color = switch (status) {
-            case NEEDED -> this.entry.constraint() ? RED : WHITE;
-            case PARTIAL -> this.entry.constraint() ? RED : YELLOW;
+            case NEEDED -> constraint ? RED : WHITE;
+            case PARTIAL -> constraint ? RED : YELLOW;
             case READY -> GREEN;
         };
-        int x = this.x, y = this.y;
         context.fill(x, y, x + SIZE, y + SIZE, color);
         context.fill(x + 1, y + 1, x + SIZE - 1, y + SIZE - 1, 0xFF202020);
         if (status == Status.PARTIAL) {

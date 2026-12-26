@@ -128,6 +128,7 @@ Every FTT key lives on one page: open FTT's config and pick **Controls**. Click 
 | Open Anvil Ordering Menu | Y |
 | Open Order Graph | Unbound |
 | Open Enchantment Viewer | I |
+| Trim Maxxing | J |
 
 # Enchantment Viewer
 
@@ -225,6 +226,26 @@ Turn on **Item Notes** in its own section under **Labs**. Hold an item in your m
 - `/citemnote clear` removes it.
 
 Pick the note's color with **Item Note Color** in the same section. Notes stay on your side only: nothing about the item changes, and other players never see them. They are saved per world and per server in `config/ftt/itemnotes/sp/<world>.json` and `config/ftt/itemnotes/mp/<server>.json`. A note follows its item through the anvil, the enchanting table and the grindstone, and wear doesn't affect it. Two items that are exactly alike (same enchantments, name and work penalty) share one note.
+
+# Trim Maxxing
+
+Final Tinted Touch is meant to be the ultimate gear planner, and gear is not finished until it looks the part. X and Y plan its enchantments; J plans its trims, the same way.
+
+Press J for your trim tasks. **New Task** makes one: pick a piece of gear, a trim and a material, then Done. The armor stand wears it with the rest of your armor; point at a trim or a material to see it before you pick it. Press J while pointing at a piece of gear, or with armor in your hand, to start with that piece.
+
+A task looks like one in the Anvil Ordering Menu: the gear and its template in one box, the material around it. Click the ☑ beside it for its checklist. With **Inline** on in Labs, the same setting the enchantment checklist uses, the checkboxes are above the items instead: click a box or its item. Left-click marks it ready and right-click marks it partial, with the same yellow bar the enchantment checklist has. What is ready turns gray, and so does the box around it once it has all it needs.
+
+FTT spots gear, templates and materials in your inventory and remembers the ones in containers you open. The checklist says where each one is, **Inventory** or **Chest**, and with **Autocheck** on in Labs they get the yellow bar by themselves. The green check stays yours to give, except that a task finishes on its own once you have the trimmed piece. If several tasks need the same thing, they are supplied from the top of the list.
+
+Point at a template to see where to find it and how likely it is. The circle next to a task opens its page, with everything else found there and what copying it takes. J over a template in your inventory opens the same page.
+
+The page shows the task on an armor stand too. Drag the stand to turn and tilt it or scroll to zoom. Click the ✕ to cancel a task.
+
+**Preview** opens an armor stand to dress up in your tasks. Click a piece to put it on or take it off. It wears one piece in each place and holds a tool in each hand, and it is remembered for next time.
+
+With the [Tool Trims](https://modrinth.com/mod/tool-trims-mod) mod installed, swords, tools, spears, bows, crossbows, tridents and maces can have tasks as well. Trims from data packs and other mods show up too. To say where one is found, add `assets/<namespace>/trims/trim_sources.json` to a resource pack, laid out like [the one FTT ships](src/main/resources/assets/enchantmaxxing/trims/trim_sources.json). Entries with the same id replace FTT's.
+
+Tasks are saved per world in `trims.json`, next to `profiles.json`.
 
 # Owo Lib
 

@@ -19,7 +19,7 @@ public final class LabsConfig {
     /** Shows repair costs after maxing in the order graph. */
     public static boolean repair_guidance = false;
 
-    /** Marks a book's box partial by itself once the book is found (inventory, containers, villagers). */
+    /** Marks a box partial by itself once its book or trim item is found (inventory, containers, villagers). */
     public static boolean autocheck = false;
 
     /** Bright colors for the merge groups in the Anvil Ordering Menu, in place of the muted ones. */
@@ -70,10 +70,10 @@ public final class LabsConfig {
             .group(AnvilRulesConfig.group())
             .group(OptionGroup.builder("Checklist")
                 .option(Options.ofBoolean("Inline", () -> inline, false, v -> inline = v)
-                    .description("Checkboxes on the books in the Anvil Ordering Menu.")
+                    .description("Checkboxes on the tasks themselves.")
                     .build())
                 .option(Options.ofBoolean("Autocheck", () -> autocheck, false, v -> autocheck = v)
-                    .description("Marks books you already have.")
+                    .description("Marks what you already have.")
                     .build())
                 .build())
             .group(OptionGroup.builder("Enchantment Viewer")

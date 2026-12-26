@@ -33,6 +33,7 @@ import net.nosam08.enchantmaxxing.mixins.HandledScreenAccessor;
 import net.nosam08.enchantmaxxing.profiles.ProfileStore;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
+import net.nosam08.enchantmaxxing.trims.TrimMaxxing;
 
 public class EnchantifyClient implements ClientModInitializer {
 
@@ -129,6 +130,8 @@ public class EnchantifyClient implements ClientModInitializer {
         // Load this world's saved profiles once joined; flush them on disconnect.
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> ProfileStore.on_join(client));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ProfileStore.on_disconnect());
+
+        TrimMaxxing.register();
     }
 
     /** This is called when the Anvil Menu Key is pressed. */
