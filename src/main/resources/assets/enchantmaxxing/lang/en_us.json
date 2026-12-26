@@ -35,7 +35,6 @@
     "key.enchantify.opengui": "Open Enchantmaxxing Modification Menu",
     "key.enchantify.ordering": "Open Anvil Ordering Menu",
     "key.enchantify.graph": "Open Order Graph for Hovered Item",
-    "key.enchantify.checklist": "Open Enchantment Checklist",
 
     "command.enchantify.itemnote.set": "Added a note to %s.",
     "command.enchantify.itemnote.cleared": "Removed the note from %s.",

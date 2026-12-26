@@ -25,7 +25,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.resources.Identifier;
 import net.nosam08.enchantmaxxing.aom.AnvilMenu;
 import net.nosam08.enchantmaxxing.checklist.ChecklistDetector;
-import net.nosam08.enchantmaxxing.checklist.ChecklistMenu;
 import net.nosam08.enchantmaxxing.commands.CfttCommand;
 import net.nosam08.enchantmaxxing.config.EnchantifyConfig;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
@@ -69,8 +68,6 @@ public class EnchantifyClient implements ClientModInitializer {
     public static KeyMapping MAXXING;
     public static KeyMapping ORDERING;
     public static KeyMapping GRAPH;
-    /** Opens the Enchantment Checklist (issue #106). P, as the issue asks. */
-    public static KeyMapping CHECKLIST;
 
     private static void registerKeyMappings() {
         MAXXING = KeyMappingHelper.registerKeyMapping(new KeyMapping(
@@ -93,13 +90,6 @@ public class EnchantifyClient implements ClientModInitializer {
             InputConstants.UNKNOWN.getValue(), // unbound by default — assign it in Controls
             KEY_CATEGORY
         ));
-
-        CHECKLIST = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-            "key.enchantify.checklist",
-            InputConstants.Type.KEYBOARD,
-            InputConstants.KEY_P,
-            KEY_CATEGORY
-        ));
     }
 
     public static ArchetypesInsert GLOBAL_ARCHETYPES;
@@ -120,9 +110,6 @@ public class EnchantifyClient implements ClientModInitializer {
                 if (GRAPH.matches(keyInput)) {
                     on_graph_open(client);
                 }
-                if (CHECKLIST.matches(keyInput) && checklist_key_opens_from(screen)) {
-                    on_checklist_open(client);
-                }
             });
         });
 
@@ -137,9 +124,6 @@ public class EnchantifyClient implements ClientModInitializer {
             }
             while (GRAPH.consumeClick()){
                 on_graph_open(client);
-            }
-            while (CHECKLIST.consumeClick()){
-                on_checklist_open(client);
             }
         });
 
@@ -163,7 +147,7 @@ public class EnchantifyClient implements ClientModInitializer {
         // /cftt <enchantment> [level]: creative-mode shortcut that enchants the held item.
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, _buildContext) -> CfttCommand.register(dispatcher));
 
-        // Ticks the Enchantment Checklist off from chests and villager trades as they are opened.
+        // Ticks the item checklists off from chests and villager trades as they are opened.
         ChecklistDetector.register();
 
         // Load this world's saved profiles once joined; flush them on disconnect.
@@ -174,24 +158,6 @@ public class EnchantifyClient implements ClientModInitializer {
     /** This is called when the Anvil Menu Key is pressed. */
     public static void on_amenu_open(Minecraft client){
         client.gui.setScreen(AnvilMenu.start());
-    }
-
-    /**
-     * Whether pressing the checklist key on this screen should open the checklist: from container
-     * screens (unless a text field such as the anvil's rename box is being typed in) and from the
-     * Anvil Ordering menu and its graph. Not from the checklist itself, which closes on the key.
-     */
-    private static boolean checklist_key_opens_from(net.minecraft.client.gui.screens.Screen screen){
-        if (screen instanceof AnvilMenu || screen instanceof net.nosam08.enchantmaxxing.aom.graph.TaskGraphMenu) {
-            return true;
-        }
-        return screen instanceof AbstractContainerScreen<?>
-            && !(screen.getFocused() instanceof net.minecraft.client.gui.components.EditBox);
-    }
-
-    /** Opens the Enchantment Checklist (issue #106). */
-    public static void on_checklist_open(Minecraft client){
-        client.gui.setScreen(ChecklistMenu.open());
     }
 
     /** Opens the order graph for the hovered item, if it has an active task. */

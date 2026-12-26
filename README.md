@@ -112,15 +112,13 @@ The solver thinks on its own thread, so even a monster build never stalls your g
 
 # The Checklist
 
-Every build you plan is a shopping list of books. Press P and FTT lays out that list for all your active tasks at once: one line per enchantment, with the gear that is waiting on it.
+Press Y and every item you are building has its own checklist right beside its anvil order: one line per enchantment it still needs.
 
-It ticks itself off. Books in your inventory count straight away. Open a chest, barrel, shulker box or anvil and any books inside are remembered. Open a villager's trades and whatever they sell is remembered too. A book at a lower level than you need shows as half done, so you know what is still worth combining.
+It ticks itself off. Books in your inventory count straight away. Open a chest, barrel, shulker box or anvil and any books inside are remembered. Open a villager's trades and whatever they sell is remembered too. A book at a lower level than you need gets a yellow box, so you know what is still worth combining. Hover a line to see where the book is, or where to get one.
 
-What is left is sorted for the enchanting table. The enchantments the table can roll come first, the ones most of your gear is waiting on lead, and the very top one wears a gold star: that is the one to go for next. Treasure enchantments like Mending sit below, marked for villagers or loot.
+You stay in charge. Left-click a line to tick it yourself, right-click to say a villager sells it, and click again to undo. Your ticks belong to that one item, so ticking Mending for your sword leaves your pickaxe alone. A book FTT finds for you counts for every item that wants it until you use it. Apply it at the anvil and its line drops off. The hover guide marks a covered enchantment with a green check.
 
-You stay in charge. Left-click a line to tick it yourself, right-click to say a villager sells it, and click again to undo. The arrow keys, Space, V and H do the same from the keyboard, and Hide done tidies away what is covered. Apply a book at the anvil and it is used up; finish a task and its lines drop off on their own. The hover guide marks a covered enchantment with a green check, and the Y menu has a link straight to the checklist.
-
-Your ticks and the books FTT has seen are saved per world, in `checklist.json` beside `profiles.json` (`config/ftt/sp/<world>/` or `config/ftt/mp/<server>/`).
+Everything is saved per world in `config/ftt/sp/<world>/` or `config/ftt/mp/<server>/`: your ticks with their item in `profiles.json`, the books FTT has seen in `checklist.json`.
 
 # The /cftt Command
 

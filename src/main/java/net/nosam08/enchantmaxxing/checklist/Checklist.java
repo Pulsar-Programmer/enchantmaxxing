@@ -3,10 +3,10 @@ package net.nosam08.enchantmaxxing.checklist;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import net.minecraft.client.Minecraft;
@@ -22,66 +22,31 @@ import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Need;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Row;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Sighting;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Source;
+import net.nosam08.enchantmaxxing.profiles.ProfileStore;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 
 /**
- * The Enchantment Checklist (issue #106): every enchantment the active tasks still need, ticked off
- * as matching books turn up in the player's inventory, in a container they open, or in a villager's
- * trades, and ordered so the next thing to get from the enchanting table is on top.
+ * The item checklists (issue #106): for each active task, the enchantments its item still needs,
+ * ticked off as matching books turn up in the player's inventory, in a container they open, or in a
+ * villager's trades. {@link ChecklistPanel} draws them beside the tasks in the Anvil Ordering Menu.
  *
- * The needs are never stored: they are read fresh from {@link Enchantips#ACTIVE_TASKS} each time,
- * so applying an enchantment at the anvil or table makes it drop off by itself. What is stored, per
- * world, is where books were seen and what the player ticked by hand (see {@link ChecklistStore}).
+ * The needs are read straight from the task's profile, so applying an enchantment makes its line drop
+ * off by itself. Hand ticks belong to one item and live on its profile ({@link EnchantmaxProfile#marks}).
+ * Where books were seen is shared by all items and stored per world (see {@link ChecklistStore}).
  */
 public final class Checklist {
 
     private Checklist() {}
 
-    /** One checklist line, with what the screen needs to draw it. */
-    public record Entry(Row row, Holder<Enchantment> enchantment, List<ItemStack> items) {
-        public String id() {
-            return row.need().id();
-        }
-    }
+    /** One checklist line, with the enchantment the panel needs to draw it. */
+    public record Entry(Row row, Holder<Enchantment> enchantment) {}
 
-    /** Hand marks, by enchantment id. */
-    static final Map<String, Mark> MARKS = new HashMap<>();
     /** Highest book level seen in a container, by enchantment id. */
     static final Map<String, Integer> STORAGE = new HashMap<>();
     /** Highest book level seen in a villager's trades, by enchantment id. */
     static final Map<String, Integer> VILLAGER = new HashMap<>();
-
-    /** Whether the screen hides rows that are already covered. Remembered per world. */
-    public static boolean hide_done = false;
-
-    /** What the active tasks need, keyed by enchantment id, in task order. */
-    private record Requirement(Holder<Enchantment> holder, int level, int demand, List<ItemStack> items) {}
-
-    private static Map<String, Requirement> requirements() {
-        Map<String, Requirement> out = new LinkedHashMap<>();
-        Enchantips.ACTIVE_TASKS.forEach((key, profile) -> {
-            for (EnchantmentInstance inst : profile.profile) {
-                String id = inst.enchantment().getRegisteredName();
-                Requirement prev = out.get(id);
-                if (prev == null) {
-                    List<ItemStack> items = new ArrayList<>();
-                    items.add(key.inner());
-                    out.put(id, new Requirement(inst.enchantment(), inst.level(), 1, items));
-                } else {
-                    prev.items().add(key.inner());
-                    out.put(id, new Requirement(prev.holder(), Math.max(prev.level(), inst.level()), prev.demand() + 1, prev.items()));
-                }
-            }
-        });
-        return out;
-    }
-
-    private static List<Need> needs(Map<String, Requirement> reqs) {
-        List<Need> needs = new ArrayList<>(reqs.size());
-        reqs.forEach((id, r) -> needs.add(new Need(id, r.level(), r.demand(), r.holder().is(EnchantmentTags.IN_ENCHANTING_TABLE))));
-        return needs;
-    }
 
     /** Every place a book was seen: the live inventory plus the remembered containers and villagers. */
     private static List<Sighting> sightings() {
@@ -118,54 +83,40 @@ public final class Checklist {
         }
     }
 
-    /** The checklist, highest priority first, then the covered rows. Empty when there are no active tasks. */
-    public static List<Entry> entries() {
-        var reqs = requirements();
-        var rows = ChecklistPlan.plan(needs(reqs), sightings(), MARKS);
-        List<Entry> out = new ArrayList<>(rows.size());
-        for (Row row : rows) {
-            Requirement r = reqs.get(row.need().id());
-            out.add(new Entry(row, r.holder(), r.items()));
+    /** One item's checklist, in the order its profile lists the enchantments. */
+    public static List<Entry> entries(EnchantmaxProfile profile) {
+        var seen = sightings();
+        List<Entry> out = new ArrayList<>(profile.profile.size());
+        for (EnchantmentInstance inst : profile.profile) {
+            Need need = new Need(inst.enchantment().getRegisteredName(), inst.level(),
+                inst.enchantment().is(EnchantmentTags.IN_ENCHANTING_TABLE));
+            out.add(new Entry(ChecklistPlan.resolve(need, seen, profile.marks.get(need.id())), inst.enchantment()));
         }
         return out;
     }
 
-    /** Toggles "I have it" for the enchantment with this id. */
-    public static void toggle_have(String id) {
-        toggle(id, false);
-    }
-
-    /** Toggles "a villager sells it" for the enchantment with this id. */
-    public static void toggle_villager(String id) {
-        toggle(id, true);
-    }
-
-    private static void toggle(String id, boolean villager) {
-        var reqs = requirements();
-        Requirement r = reqs.get(id);
-        if (r == null) return;
-        Need need = new Need(id, r.level(), r.demand(), r.holder().is(EnchantmentTags.IN_ENCHANTING_TABLE));
+    /** Toggles "I have it" (or "a villager sells it") for one line of one item's checklist. */
+    public static void toggle(EnchantmaxProfile profile, Need need, boolean villager) {
         var seen = sightings();
-        Row current = ChecklistPlan.resolve(need, seen, MARKS.get(id));
+        Row current = ChecklistPlan.resolve(need, seen, profile.marks.get(need.id()));
         Row automatic = ChecklistPlan.resolve(need, seen, null);
         Mark next = villager ? ChecklistPlan.toggleVillager(current, automatic) : ChecklistPlan.toggleHave(current, automatic);
-        if (next == null) MARKS.remove(id);
-        else MARKS.put(id, next);
-        ChecklistStore.save();
+        if (next == null) profile.marks.remove(need.id());
+        else profile.marks.put(need.id(), next);
+        ProfileStore.save();
     }
 
-    /** Clears every hand mark and every remembered sighting. */
-    public static void reset() {
-        MARKS.clear();
-        STORAGE.clear();
-        VILLAGER.clear();
-        ChecklistStore.save();
-    }
-
-    /** Flips whether covered rows are hidden. */
-    public static void toggle_hide_done() {
-        hide_done = !hide_done;
-        ChecklistStore.save();
+    /** Keeps an item's hand ticks when its build is planned again, for the enchantments that did not change. */
+    public static void carry_over(EnchantmaxProfile from, EnchantmaxProfile to) {
+        if (from == null || from == to) return;
+        for (EnchantmentInstance old : from.profile) {
+            String id = old.enchantment().getRegisteredName();
+            Mark mark = from.marks.get(id);
+            if (mark == null) continue;
+            for (EnchantmentInstance now : to.profile) {
+                if (now.level() == old.level() && now.enchantment().getRegisteredName().equals(id)) to.marks.put(id, mark);
+            }
+        }
     }
 
     /**
@@ -176,66 +127,80 @@ public final class Checklist {
     public static void saw(Collection<ItemStack> stacks, Source source) {
         Map<String, Integer> into = source == Source.VILLAGER ? VILLAGER : STORAGE;
         boolean[] changed = {false};
+        boolean[] unticked = {false};
         for (ItemStack stack : stacks) {
             books(stack, (id, level) -> {
                 Integer prev = into.get(id);
                 if (prev == null || prev < level) {
                     into.put(id, level);
                     // Fresh evidence beats an old "I still need it" untick.
-                    if (MARKS.get(id) == Mark.NEED) MARKS.remove(id);
+                    for (EnchantmaxProfile profile : Enchantips.ACTIVE_TASKS.values()) {
+                        unticked[0] |= profile.marks.remove(id, Mark.NEED);
+                    }
                     changed[0] = true;
                 }
             });
         }
         if (changed[0]) ChecklistStore.save();
+        if (unticked[0]) ProfileStore.save();
     }
 
     /**
-     * Called when enchantments are applied to a task's item: the book that covered them has been
-     * used up, so drop its "have it" mark and its container sighting. Villager sightings stay, since
-     * the villager still sells it.
+     * Called after enchantments are applied to an item, giving {@code result}: the book that covered
+     * them has been used up, so drop that item's "have it" ticks and the container sighting. Villager
+     * sightings stay, since the villager still sells it.
      */
-    public static void consumed(Collection<EnchantmentInstance> applied) {
-        boolean changed = false;
+    public static void consumed(Collection<EnchantmentInstance> applied, ItemStack result) {
+        EnchantmaxProfile profile = Enchantips.ACTIVE_TASKS.get(new ItemStackKey(result));
+        boolean unticked = false;
+        boolean forgotten = false;
         for (EnchantmentInstance inst : applied) {
             String id = inst.enchantment().getRegisteredName();
-            if (MARKS.get(id) == Mark.HAVE) {
-                MARKS.remove(id);
-                changed = true;
-            }
+            if (profile != null) unticked |= profile.marks.remove(id, Mark.HAVE);
             Integer stored = STORAGE.get(id);
             if (stored != null && stored <= inst.level()) {
                 STORAGE.remove(id);
-                changed = true;
+                forgotten = true;
             }
         }
-        if (changed) ChecklistStore.save();
+        if (unticked) ProfileStore.save();
+        if (forgotten) ChecklistStore.save();
     }
 
-    /** Whether this enchantment, at this level, is covered on the checklist. Used by the hover guide. */
-    public static boolean covered(Holder<Enchantment> enchantment, int level) {
-        String id = enchantment.getRegisteredName();
-        Need need = new Need(id, level, 1, false);
-        return ChecklistPlan.resolve(need, sightings(), MARKS.get(id)).done();
+    /** Whether this enchantment is covered on this item's checklist. Used by the hover guide. */
+    public static boolean covered(EnchantmaxProfile profile, EnchantmentInstance inst) {
+        String id = inst.enchantment().getRegisteredName();
+        return ChecklistPlan.resolve(new Need(id, inst.level(), false), sightings(), profile.marks.get(id)).done();
     }
 
-    /** Forgets everything (on disconnect, after the store has flushed). */
+    /** Forgets the remembered books (on disconnect, after the store has flushed). */
     public static void clear() {
-        MARKS.clear();
         STORAGE.clear();
         VILLAGER.clear();
-        hide_done = false;
     }
 
-    /** Serializes the remembered state for {@link ChecklistStore}. */
+    /** Serializes one item's hand ticks, saved with its task in {@code profiles.json}. */
+    public static JsonObject marks_to_json(EnchantmaxProfile profile) {
+        JsonObject marks = new JsonObject();
+        profile.marks.forEach((id, mark) -> marks.addProperty(id, mark.name()));
+        return marks;
+    }
+
+    /** Restores what {@link #marks_to_json} wrote. Missing or unknown values are skipped. */
+    public static void marks_from_json(JsonElement marks, EnchantmaxProfile profile) {
+        if (marks == null || !marks.isJsonObject()) return;
+        for (var e : marks.getAsJsonObject().entrySet()) {
+            try {
+                profile.marks.put(e.getKey(), Mark.valueOf(e.getValue().getAsString()));
+            } catch (RuntimeException ignored) {}
+        }
+    }
+
+    /** Serializes the remembered books for {@link ChecklistStore}. */
     public static JsonObject to_json() {
         JsonObject root = new JsonObject();
-        JsonObject marks = new JsonObject();
-        MARKS.forEach((id, mark) -> marks.addProperty(id, mark.name()));
-        root.add("marks", marks);
         root.add("storage", levels(STORAGE));
         root.add("villager", levels(VILLAGER));
-        root.addProperty("hide_done", hide_done);
         return root;
     }
 
@@ -245,22 +210,12 @@ public final class Checklist {
         return o;
     }
 
-    /** Replaces the remembered state with what {@link #to_json()} wrote. Unknown values are skipped. */
+    /** Replaces the remembered books with what {@link #to_json()} wrote. Unknown values are skipped. */
     public static void from_json(JsonObject root) {
         clear();
         if (root == null) return;
-        if (root.has("marks") && root.get("marks").isJsonObject()) {
-            for (var e : root.getAsJsonObject("marks").entrySet()) {
-                try {
-                    MARKS.put(e.getKey(), Mark.valueOf(e.getValue().getAsString()));
-                } catch (RuntimeException ignored) {}
-            }
-        }
         read_levels(root, "storage", STORAGE);
         read_levels(root, "villager", VILLAGER);
-        if (root.has("hide_done")) {
-            try { hide_done = root.get("hide_done").getAsBoolean(); } catch (RuntimeException ignored) {}
-        }
     }
 
     private static void read_levels(JsonObject root, String key, Map<String, Integer> into) {
@@ -270,13 +225,5 @@ public final class Checklist {
                 into.put(e.getKey(), e.getValue().getAsInt());
             } catch (RuntimeException ignored) {}
         }
-    }
-
-    /** True when at least one task is active, so the checklist has something to show. */
-    public static boolean has_tasks() {
-        for (EnchantmaxProfile p : Enchantips.ACTIVE_TASKS.values()) {
-            if (!p.profile.isEmpty()) return true;
-        }
-        return false;
     }
 }

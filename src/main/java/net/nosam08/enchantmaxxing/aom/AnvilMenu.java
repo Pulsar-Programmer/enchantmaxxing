@@ -29,6 +29,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.nosam08.enchantmaxxing.aom.actors.AnvilOrdering;
 import net.nosam08.enchantmaxxing.aom.ds.OrderString;
+import net.nosam08.enchantmaxxing.checklist.ChecklistPanel;
 import net.nosam08.enchantmaxxing.emm.component_data.BucketGroupScroller;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
@@ -37,6 +38,9 @@ import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
 
     ArrayList<BucketGroupScroller<UIComponent>> horizontal_scrollers = new ArrayList<>();
+
+    /** The checklist beside each task (#106). */
+    private final ArrayList<ChecklistPanel> checklists = new ArrayList<>();
 
     /** Number of task rows still showing "Calculating…" — used to refresh once a background solve lands. */
     private int loading_count = 0;
@@ -60,7 +64,10 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
     @Override
     public void tick() {
         super.tick();
-        horizontal_scrollers.forEach(x->x.tick(width));
+        checklists.forEach(ChecklistPanel::tick);
+        // The orders share the row with the checklists, so they get the width those leave over.
+        int order_width = width - ChecklistPanel.reserved_width(checklists);
+        horizontal_scrollers.forEach(x->x.tick(order_width));
 
         // If a background solve finished, fewer tasks are still loading — rebuild so the freshly
         // computed order replaces its "Calculating…" row.
@@ -99,8 +106,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
             .margins(Insets.horizontal(3)
         );
 
-        // expand, not fill: the scroller takes the height left under the checklist header row.
-        var scroller = UIContainers.verticalScroll(Sizing.content(), Sizing.expand(), 
+        var scroller = UIContainers.verticalScroll(Sizing.content(), Sizing.fill(), 
             flow
         )
         .scrollbarThiccness(4)
@@ -108,29 +114,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         .verticalAlignment(VerticalAlignment.CENTER)
         .horizontalAlignment(HorizontalAlignment.CENTER);
         
-        // Header row: a shortcut to the Enchantment Checklist (issue #106).
-        LabelComponent checklist = UIComponents.label(Component.literal("☑ Checklist (P)"));
-        checklist.color(Color.ofArgb(0xFFFFFFFF)); // White
-        checklist.shadow(true);
-        checklist.cursorStyle(CursorStyle.HAND);
-        checklist.tooltip(Component.literal("Open the Enchantment Checklist"));
-        checklist.mouseEnter().subscribe(() -> checklist.color(Color.ofArgb(0xFF40FF40))); // Green
-        checklist.mouseLeave().subscribe(() -> checklist.color(Color.ofArgb(0xFFFFFFFF))); // White
-        checklist.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
-            if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) { // Left click
-                minecraft.gui.setScreen(net.nosam08.enchantmaxxing.checklist.ChecklistMenu.open());
-                minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 1.0F);
-                return true;
-            }
-            return false;
-        });
-        var header = UIContainers.horizontalFlow(Sizing.fill(), Sizing.content())
-            .child(checklist)
-            .horizontalAlignment(HorizontalAlignment.RIGHT)
-            .margins(Insets.bottom(3));
-
         var padder = UIContainers.verticalFlow(Sizing.fill(85), Sizing.fill(85))
-            .child(header)
             .child(scroller)
             .padding(Insets.of(5))
             .surface(Surface.DARK_PANEL)
@@ -151,13 +135,25 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         Enchantips.ACTIVE_TASKS.forEach((ItemStackKey k, EnchantmaxProfile v) -> {
             var ordering = AnvilOrdering.request(k, v);
             if (ordering != null) {
-                active_tasks.add(task(k, ordering));
+                active_tasks.add(with_checklist(task(k, ordering), v));
             } else {
                 loading_count++;
-                active_tasks.add(loading_task(k));
+                active_tasks.add(with_checklist(loading_task(k), v));
             }
         });
         return active_tasks;
+    }
+
+    /** Puts the item's own checklist to the right of its task row. */
+    private UIComponent with_checklist(UIComponent task, EnchantmaxProfile profile){
+        var checklist = new ChecklistPanel(profile);
+        checklists.add(checklist);
+
+        return UIContainers.horizontalFlow(Sizing.content(), Sizing.content())
+            .child(task)
+            .child(checklist.root())
+            .verticalAlignment(VerticalAlignment.CENTER)
+            .margins(Insets.vertical(3));
     }
 
     /** A placeholder row shown while a task's order is still being computed in the background. */

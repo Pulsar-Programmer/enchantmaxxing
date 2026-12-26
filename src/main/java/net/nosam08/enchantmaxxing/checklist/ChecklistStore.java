@@ -13,8 +13,7 @@ import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.profiles.ProfileStore;
 
 /**
- * Per-world persistence for {@link Checklist}: hand marks, remembered sightings and the
- * "hide done" toggle, kept in {@code checklist.json} beside {@code profiles.json} in the folder
+ * Per-world persistence for the books {@link Checklist} has seen, kept in {@code checklist.json} beside {@code profiles.json} in the folder
  * {@link ProfileStore} picks for the current world. Writes go through ProfileStore's IO thread.
  */
 public final class ChecklistStore {

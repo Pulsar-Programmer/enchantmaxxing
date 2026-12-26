@@ -22,6 +22,7 @@ public class Enchantips {
     /** Starts the tooltips calculation based on the selected enchantments and their chosen levels. */
     public static void start_tooltips(ItemStack item, EnchantmaxProfile selected_enchantments){
         var key = new ItemStackKey(item);
+        net.nosam08.enchantmaxxing.checklist.Checklist.carry_over(ACTIVE_TASKS.get(key), selected_enchantments);
         ACTIVE_TASKS.put(key, selected_enchantments);
         net.nosam08.enchantmaxxing.profiles.ProfileStore.save();
     }
@@ -32,8 +33,8 @@ public class Enchantips {
             var name = Enchantment.getFullname(ench_level.enchantment(), ench_level.level());
             var insert_idx = enchantment_line_idx(stack);
             var line = Component.translatable(name.getString()).withColor(EnchantifyClient.CONFIG.hoverColor.getRGB() & 0xFFFFFF);
-            // A green check when the Enchantment Checklist (#106) says the book is already on hand.
-            if (net.nosam08.enchantmaxxing.checklist.Checklist.covered(ench_level.enchantment(), ench_level.level())) {
+            // A green check when the item's checklist (#106) says the book is already on hand.
+            if (net.nosam08.enchantmaxxing.checklist.Checklist.covered(selected_enchantments, ench_level)) {
                 line = line.append(Component.literal(" ✔").withColor(0x55FF55));
             }
             lines.add(insert_idx, line);

@@ -90,7 +90,7 @@ public class ProfileStore {
         current_dir = world_dir(client);
         lookup = client.getConnection().registryAccess();
         load();
-        // The Enchantment Checklist (#106) lives in the same per-world folder.
+        // The books the checklists (#106) have seen live in the same per-world folder.
         net.nosam08.enchantmaxxing.checklist.ChecklistStore.load();
     }
 
@@ -146,6 +146,9 @@ public class ProfileStore {
                 profile.add(p);
             }
             task.add("profile", profile);
+            if (!entry.getValue().marks.isEmpty()) {
+                task.add("ticks", net.nosam08.enchantmaxxing.checklist.Checklist.marks_to_json(entry.getValue()));
+            }
 
             // Persist the solved combine order so it isn't recomputed (an expensive DP) next launch.
             var solved = net.nosam08.enchantmaxxing.aom.actors.AnvilOrdering.peek(entry.getKey(), entry.getValue());
@@ -208,6 +211,8 @@ public class ProfileStore {
                         enchantments.get(ResourceKey.create(Registries.ENCHANTMENT, id));
                     ref.ifPresent(reference -> profile.profile.add(new EnchantmentInstance(reference, level)));
                 }
+
+                net.nosam08.enchantmaxxing.checklist.Checklist.marks_from_json(task.get("ticks"), profile);
 
                 if (!profile.profile.isEmpty()) {
                     ItemStackKey key = new ItemStackKey(stack);

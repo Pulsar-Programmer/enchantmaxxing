@@ -19,7 +19,7 @@ import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Source;
 
 /**
- * Ticks the Enchantment Checklist (issue #106) off automatically: while a container screen is open
+ * Ticks the item checklists (issue #106) off automatically: while a container screen is open
  * it looks at the enchanted books in the container's own slots (chests, barrels, shulker boxes, the
  * ender chest, anvil and grindstone inputs) or, on a trading screen, at what the villager sells, and
  * hands them to {@link Checklist#saw}. The player's own inventory is read live by the checklist itself.
