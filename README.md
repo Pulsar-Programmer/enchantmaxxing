@@ -9,46 +9,6 @@ If you have default profiles on, what is regarded as the best build will be auto
 
 Hovering over an item that is configured will list in orange the enchantments that need to be applied to the item to max it out. You can choose which items to show this menu on, including modded ones.
 
-# Profiles
-
-A Profile is a remembered loadout; the exact set of enchantments and levels you want, saved once and ready to pour onto any item you press X over.
-
-Open the menu and look to the bottom right. That little bar is the whole system: `[ + ✔ | None ]`. Click anywhere on it and a dropdown climbs upward, listing **None** at the top, then **Default**, then every Profile you have made glowing green below.
-
-The green ones are yours. Press `+` to make a new one; it grabs whatever you have selected on screen right then and lets you name it. Press the blue `✔` to save over the active Profile after you tweak it. Press the red `✕` to delete one you are done with.
-
-**None** and **Default** are White Profiles. They are read-only; you cannot rename them, save over them, or delete them.
-
-**Default** is the best build (community standard) there is for that item, maxed all the way out and already curated so nothing fights anything else. Every item carries its own Default; a sword's is not a pickaxe's. It ships inside the mod, so it reads the same on every world you join. Modded items usually have none, and that is fine; they simply fall back to None.
-
-Flip on `defaultX` and the menu steps out of the way completely. Press X over a piece of gear and its Default lands instantly. If there is no Default to find, the regular menu opens like always.
-
-You build the loadout once. The gear remembers.
-
-# The Hover Guide
-
-Hover an item you have configured and the enchantments it still needs glow orange right under its name. It is the running checklist for that piece of gear, and you decide which items get one, modded gear included.
-
-The list is alive. Apply an enchantment at the anvil and it crosses itself off; the orange shrinks every time you do real work. Grind the item back down and the whole task lets go with it. You never have to remember where you left off. The item remembers for you.
-
-# Cheapest Anvil Order
-
-Anvils keep score. Every combine raises the prior work penalty, and a clumsy order makes the levels balloon, sometimes all the way to "Too Expensive!" before the build is even done.
-
-FTT runs the math so you do not have to. Press Y and it hands you the cheapest order to fuse your books and gear together, plus exactly what that order will cost. Bind a key in Controls and you can pull the same plan up as a graph for whatever item you are hovering, a little tree of what marries what and when.
-
-The solver thinks on its own thread, so even a monster build never stalls your game. You will see a quiet "Calculating..." while it works, then the answer drops in the moment it is ready. It remembers what it solved, so you only pay for the thinking once.
-
-# Your Own Menus and Skins
-
-Press U for the menu hub. Click the arrows at the bottom to change the skin of every FTT menu: Classic, Enchanted, Nether, The End or Parchment, or any skin a resource pack adds. The menus restyle as you click.
-
-The hub also lists your quick menus: your own little menus of buttons, written as JSON files in `config/ftt/menus`. A button can max the item you're holding, start one of your saved Profiles on it, open the anvil order, switch skins, open another menu, or run a chat command like `/home`. Give a menu `"pin_to": ["ftt:maxing_bar"]` and it gets its own button in the X menu. The first time you open the hub, FTT writes `my_first_menu.json` there for you to copy.
-
-Resource packs can add skins (`assets/<namespace>/ftt_skins`), with their own button pictures, and menus (`assets/<namespace>/ftt_menus`). Other mods can add buttons to FTT's menus, new button actions and skins through the `ftt-menus` entrypoint.
-
-The whole guide, with every field and an example of each, is in [`docs/custom-menus.md`](docs/custom-menus.md).
-
 # Particularities
 
 To open the maxing menu, you can press X while:
@@ -73,7 +33,6 @@ Everything this mod remembers lives under `config`, in plain readable files you 
 - `config/ftt/profiles/{profile_name}.json` is one file per green Profile you make. The name you type becomes the file name.
 - `config/ftt/sp/<world>/profiles.json` and `config/ftt/mp/<server>/profiles.json` hold the live maxxing jobs you have started, kept per world and per server so a singleplayer save and a multiplayer server never step on each other.
 - The White **Default** Profiles ride along inside the mod at `assets/enchantmaxxing/defaults.json`.
-- `config/ftt/menus/{menu_name}.json` is one file per quick menu you make, and `config/ftt/skin.json` remembers your menu skin.
 
 # Version Nomenclature
 
@@ -111,9 +70,68 @@ build uses the non-remapping `net.fabricmc.fabric-loom` plugin, and **Java 25+**
 | 2.0.0+1.21.5      | 0.19.3        | 18.0.145     | 0.12.21+1.21.5 | 14.0.2              |
 | 2.0.0+1.21.4      | 0.19.3        | 17.0.144     | 0.12.20+1.21.4 | 13.0.3              |
 
-Owo Lib is no longer needed from the release after `2.1.0+26.2`: FTT now draws its menus with its own
-built-in UI code, so newer rows show "—" in that column.
-
 ¹ **Config Lib**: from `2.1.0+26.1.x` onward FTT uses [WalksyLib](https://modrinth.com/mod/walksylib) for its
 config screen and persistence (the value shown is the WalksyLib version). Releases `2.0.0` and earlier used
 [Cloth Config](https://modrinth.com/mod/cloth-config) instead.
+
+---
+
+# The Slop Line
+
+Everything below this line is written by AI, not the maintainer. That is the point of the line: it lets you tell at a glance which words are the maintainer's and which are not.
+
+# Profiles
+
+A Profile is a remembered loadout; the exact set of enchantments and levels you want, saved once and ready to pour onto any item you press X over.
+
+Open the menu and look to the bottom right. That little bar is the whole system: `[ + ✔ | None ]`. Click anywhere on it and a dropdown climbs upward, listing **None** at the top, then **Default**, then every Profile you have made glowing green below.
+
+The green ones are yours. Press `+` to make a new one; it grabs whatever you have selected on screen right then and lets you name it. Press the blue `✔` to save over the active Profile after you tweak it. Press the red `✕` to delete one you are done with.
+
+**None** and **Default** are White Profiles. They are read-only; you cannot rename them, save over them, or delete them.
+
+**Default** is the best build (community standard) there is for that item, maxed all the way out and already curated so nothing fights anything else. Every item carries its own Default; a sword's is not a pickaxe's. It ships inside the mod, so it reads the same on every world you join. Modded items usually have none, and that is fine; they simply fall back to None.
+
+Flip on `defaultX` and the menu steps out of the way completely. Press X over a piece of gear and its Default lands instantly. If there is no Default to find, the regular menu opens like always.
+
+You build the loadout once. The gear remembers.
+
+# The Hover Guide
+
+Hover an item you have configured and the enchantments it still needs glow orange right under its name. It is the running checklist for that piece of gear, and you decide which items get one, modded gear included.
+
+The list is alive. Apply an enchantment at the anvil and it crosses itself off; the orange shrinks every time you do real work. Grind the item back down and the whole task lets go with it. You never have to remember where you left off. The item remembers for you.
+
+# Cheapest Anvil Order
+
+Anvils keep score. Every combine raises the prior work penalty, and a clumsy order makes the levels balloon, sometimes all the way to "Too Expensive!" before the build is even done.
+
+FTT runs the math so you do not have to. Press Y and it hands you the cheapest order to fuse your books and gear together, plus exactly what that order will cost. Bind a key in Controls and you can pull the same plan up as a graph for whatever item you are hovering, a little tree of what marries what and when.
+
+The solver thinks on its own thread, so even a monster build never stalls your game. You will see a quiet "Calculating..." while it works, then the answer drops in the moment it is ready. It remembers what it solved, so you only pay for the thinking once.
+
+# The /cftt Command
+
+Building gear in creative mode? Skip the anvil. Hold the item and type `/cftt mending 1`, and it lands on the item in your main hand.
+
+- `/cftt <enchantment>` applies the enchantment's highest level, so `/cftt sharpness` gives Sharpness V.
+- `/cftt <enchantment> <level>` sets exactly that level, up to 255. It replaces the level already on the item, so it can lower one too.
+- `/cftt <enchantment> 0` takes the enchantment off.
+- Hold a plain book and it becomes an enchanted book.
+
+Names tab-complete, modded enchantments included, and `minecraft:` is optional. Like everything else in creative, `/cftt` does not stop you from stacking enchantments that normally clash. It only works while you are in creative mode, and since it runs on your side it works on any world or server where you are.
+
+# Your Own Menus and Skins
+
+Press U for the menu hub. Click the arrows at the bottom to change the skin of every FTT menu: Classic, Enchanted, Nether, The End or Parchment, or any skin a resource pack adds. The menus restyle as you click.
+
+The hub also lists your quick menus: your own little menus of buttons, written as JSON files in `config/ftt/menus`. A button can max the item you're holding, start one of your saved Profiles on it, open the anvil order, switch skins, open another menu, or run a chat command like `/home`. Give a menu `"pin_to": ["ftt:maxing_bar"]` and it gets its own button in the X menu. The first time you open the hub, FTT writes `my_first_menu.json` there for you to copy. Your skin choice is saved in `config/ftt/skin.json`.
+
+Resource packs can add skins (`assets/<namespace>/ftt_skins`), with their own button pictures, and menus (`assets/<namespace>/ftt_menus`). Other mods can add buttons to FTT's menus, new button actions and skins through the `ftt-menus` entrypoint.
+
+The whole guide, with every field and an example of each, is in [`docs/custom-menus.md`](docs/custom-menus.md).
+
+# Owo Lib
+
+Owo Lib is no longer needed from the release after `2.1.0+26.2`: FTT now draws its menus with its own
+built-in UI code, so newer rows show "—" in the Owo Lib column of the Dependency Guide.
