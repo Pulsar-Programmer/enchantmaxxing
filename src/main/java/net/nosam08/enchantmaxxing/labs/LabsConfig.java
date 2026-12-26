@@ -43,6 +43,9 @@ public final class LabsConfig {
     /** Plans anvil orders under the limit and work penalty set in {@link AnvilRulesConfig}. */
     public static boolean anvil_rules = false;
 
+    /** Enables the Trim Maxxing menu and its key (#26). */
+    public static boolean trims = false;
+
     private LabsConfig() {}
 
     /** The "Labs" config category, a section per feature. */
@@ -85,6 +88,11 @@ public final class LabsConfig {
                     .build())
                 .build())
             .group(ItemNotesConfig.group())
+            .group(OptionGroup.builder("Trim Maxxing")
+                .option(Options.ofBoolean("Trim Maxxing", () -> trims, false, v -> trims = v)
+                    .description("A menu to plan your armor trims.")
+                    .build())
+                .build())
             .build();
     }
 }

@@ -36,6 +36,7 @@
     "key.enchantify.ordering": "Open Anvil Ordering Menu",
     "key.enchantify.graph": "Open Order Graph for Hovered Item",
     "key.enchantify.viewer": "Open Enchantment Viewer",
+    "key.enchantify.trims": "Trim Maxxing",
 
     "command.enchantify.itemnote.set": "Added a note to %s.",
     "command.enchantify.itemnote.cleared": "Removed the note from %s.",
@@ -144,5 +145,24 @@
     "gui.enchantify.graph.repair.row.material": "Material: %s + %s = %s",
     "gui.enchantify.graph.repair.row.copy": "Plain Copy: %s + %s = %s",
     "gui.enchantify.graph.repair.row.after": "WP -> %s",
-    "gui.enchantify.graph.repair.refused": "Too Exp."
+    "gui.enchantify.graph.repair.refused": "Too Exp.",
+
+    "trim_pattern.minecraft.bolt.source": "Vault, 6%",
+    "trim_pattern.minecraft.coast.source": "Shipwreck, 17%",
+    "trim_pattern.minecraft.dune.source": "Desert Pyramid, 14%",
+    "trim_pattern.minecraft.eye.source": "Stronghold Library, 100%\nStronghold Altar, 10%",
+    "trim_pattern.minecraft.flow.source": "Ominous Vault, 23%",
+    "trim_pattern.minecraft.host.source": "Trail Ruins, 8%",
+    "trim_pattern.minecraft.raiser.source": "Trail Ruins, 8%",
+    "trim_pattern.minecraft.rib.source": "Nether Fortress, 7%",
+    "trim_pattern.minecraft.sentry.source": "Pillager Outpost, 25%",
+    "trim_pattern.minecraft.shaper.source": "Trail Ruins, 8%",
+    "trim_pattern.minecraft.silence.source": "Ancient City, 1.2%",
+    "trim_pattern.minecraft.snout.source": "Bastion Remnant, 8%",
+    "trim_pattern.minecraft.spire.source": "End City, 7%",
+    "trim_pattern.minecraft.tide.source": "Elder Guardian, 20%",
+    "trim_pattern.minecraft.vex.source": "Woodland Mansion, 50%",
+    "trim_pattern.minecraft.ward.source": "Ancient City, 5%",
+    "trim_pattern.minecraft.wayfinder.source": "Trail Ruins, 8%",
+    "trim_pattern.minecraft.wild.source": "Jungle Temple, 33%"
 }

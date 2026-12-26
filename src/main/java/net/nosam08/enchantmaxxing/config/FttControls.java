@@ -33,6 +33,8 @@ public final class FttControls {
         WLKeyMapping.create("key.enchantify.graph", InputConstants.UNKNOWN.getValue(), KEY_CATEGORY);
     private static final WLKeyMapping VIEWER =
         WLKeyMapping.create("key.enchantify.viewer", InputConstants.KEY_I, KEY_CATEGORY);
+    private static final WLKeyMapping TRIMS =
+        WLKeyMapping.create("key.enchantify.trims", InputConstants.KEY_J, KEY_CATEGORY);
 
     private FttControls() {}
 
@@ -52,6 +54,10 @@ public final class FttControls {
         return vanilla(VIEWER);
     }
 
+    public static KeyMapping trims() {
+        return vanilla(TRIMS);
+    }
+
     /** The config category listing every FTT keybind. */
     static Category category() {
         return Category.builder("Controls")
@@ -64,6 +70,8 @@ public final class FttControls {
                     "Opens the order graph for the item you are hovering or holding, if it has an active task."))
                 .option(keybind("Open Enchantment Viewer", VIEWER,
                     "Shows the enchantments of the item you are hovering, or all of them."))
+                .option(keybind("Open Trim Maxxing", TRIMS,
+                    "Plans the trims for your armor. Turn on Trim Maxxing in Labs first."))
                 .build())
             .build();
     }

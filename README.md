@@ -128,6 +128,7 @@ Every FTT key lives on one page: open FTT's config and pick **Controls**. Click 
 | Open Anvil Ordering Menu | Y |
 | Open Order Graph | Unbound |
 | Open Enchantment Viewer | I |
+| Trim Maxxing | J |
 
 # Enchantment Viewer
 
@@ -225,6 +226,20 @@ Turn on **Item Notes** in its own section under **Labs**. Hold an item in your m
 - `/citemnote clear` removes it.
 
 Pick the note's color with **Item Note Color** in the same section. Notes stay on your side only: nothing about the item changes, and other players never see them. They are saved per world and per server in `config/ftt/itemnotes/sp/<world>.json` and `config/ftt/itemnotes/mp/<server>.json`. A note follows its item through the anvil, the enchanting table and the grindstone, and wear doesn't affect it. Two items that are exactly alike (same enchantments, name and work penalty) share one note.
+
+# Trim Maxxing
+
+Turn on **Trim Maxxing** in **Labs**, then press J to plan the trims for your armor.
+
+The armor stand wears whatever you have on, with netherite standing in for missing pieces, plus the trims you pick. Drag it to turn and tilt it.
+
+Click a template to put it on the whole set, and again to take it off; click a material to recolor it. To work on one piece, click it on the right first, and click it again to go back to the whole set. White outlines show what is picked.
+
+Hover a template to see where it is found and how likely each chest, vault or mob is to have it. A check on a template means you have found it: FTT notices templates in your inventory and in any container you open, and remembers them after you use them up. Right-click a template to change its check yourself. A check on a piece means you are wearing it with that very trim.
+
+Trims from data packs and mods show up too. To say where one is found, add the lang key `trim_pattern.<namespace>.<path>.source` in a resource pack; the same key rewords the vanilla ones.
+
+The plan is saved per world in `trims.json`, next to `profiles.json`.
 
 # Owo Lib
 
