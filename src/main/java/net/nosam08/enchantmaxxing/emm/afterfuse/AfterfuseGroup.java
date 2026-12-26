@@ -17,16 +17,16 @@ public final class AfterfuseGroup<T> {
     private final List<List<T>> columns;
     private final List<AfterfuseCell<T>> cells;
     private final int rows;
-    private final boolean overflow;
+    private final boolean partial;
 
-    AfterfuseGroup(List<T> items, List<List<T>> columns, List<AfterfuseCell<T>> cells, int rows, boolean overflow) {
+    AfterfuseGroup(List<T> items, List<List<T>> columns, List<AfterfuseCell<T>> cells, int rows, boolean partial) {
         this.items = Collections.unmodifiableList(new ArrayList<>(items));
         List<List<T>> cols = new ArrayList<>();
         for (List<T> column : columns) cols.add(Collections.unmodifiableList(new ArrayList<>(column)));
         this.columns = Collections.unmodifiableList(cols);
         this.cells = Collections.unmodifiableList(new ArrayList<>(cells));
         this.rows = rows;
-        this.overflow = overflow;
+        this.partial = partial;
     }
 
     /** Every enchantment in the group, in display order. */
@@ -63,11 +63,11 @@ public final class AfterfuseGroup<T> {
     }
 
     /**
-     * True when the group had too many buckets to draw as columns ({@link Afterfuse#MAX_BUCKETS}). It is
-     * then drawn as one plain column, and the menu still keeps every pick compatible.
+     * True when the group has too many buckets to show them all. Two enchantments still share a column
+     * exactly when they are compatible, but three or more picks may not all be in one column.
      */
-    public boolean overflow() {
-        return overflow;
+    public boolean partial() {
+        return partial;
     }
 
     /** Whether a single enchantment with no conflicts makes up the whole group. */
@@ -78,7 +78,7 @@ public final class AfterfuseGroup<T> {
     /**
      * For each column, whether it holds every one of {@code selected} that belongs to this group. These are
      * the buckets the current picks still fit in. Because picks are always kept compatible, at least one
-     * column is lit whenever the group has a pick.
+     * column is lit whenever the group has a pick, unless the columns are {@link #partial()}.
      */
     public boolean[] activeColumns(Collection<? extends T> selected) {
         boolean[] active = new boolean[columns.size()];

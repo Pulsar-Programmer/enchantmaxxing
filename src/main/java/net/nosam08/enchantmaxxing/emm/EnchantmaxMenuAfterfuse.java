@@ -182,7 +182,7 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
         for (var cell : group.cells()) {
             int unit = unit_width(cell, reg, levels);
             int count = cell.items().size();
-            int per_line = k == 1 && !group.overflow() ? count : Math.ceilDiv(count, CHOICE_LINES);
+            int per_line = k == 1 ? count : Math.ceilDiv(count, CHOICE_LINES);
             int padding = cell.choice() ? 2 * CHOICE_PADDING : 0;
             least = Math.max(least, per_column(unit + padding, cell.span()));
             roomy = Math.max(roomy, per_column(unit * per_line + padding, cell.span()));
@@ -210,9 +210,9 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
         var grid = UIContainers.verticalFlow(Sizing.content(), Sizing.content());
         grid.horizontalAlignment(HorizontalAlignment.LEFT);
 
-        ///The strip: one bar per bucket, lit while the current picks fit in it.
+        ///The strip: one bar per bucket, lit while the current picks fit in it. Only with every bucket shown.
         List<BoxComponent> strip = new ArrayList<>();
-        if (k > 1 && !group.overflow()) {
+        if (k > 1 && !group.partial()) {
             var header = UIContainers.horizontalFlow(Sizing.content(), Sizing.content());
             for (int c = 0; c < k; c++) {
                 var bar = new BoxComponent(Sizing.fixed(width), Sizing.fixed(2));
@@ -228,7 +228,7 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
 
         Map<AfterfuseCell<Enchantment>, UIComponent> built = new HashMap<>();
         for (var cell : group.cells()) {
-            built.put(cell, cell_component(cell, k > 1 || group.overflow(), bg_index, width, reg, levels));
+            built.put(cell, cell_component(cell, k > 1, bg_index, width, reg, levels));
         }
 
         for (int r : row_order(group, reg)) {

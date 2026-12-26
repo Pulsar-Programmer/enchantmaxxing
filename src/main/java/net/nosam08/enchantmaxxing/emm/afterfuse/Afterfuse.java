@@ -44,14 +44,18 @@ import java.util.function.BiPredicate;
  * </ol>
  * Minimising the number of pieces in general is NP-hard (consecutive block minimisation), which is why the
  * exact search is capped; the cap only affects how pretty a huge modded group looks, never which
- * combinations can be picked.
+ * combinations can be picked, or which enchantments share a column.
  */
 public final class Afterfuse {
 
-    /** Groups with more buckets than this are drawn as one plain column instead of a grid. */
-    public static final int MAX_BUCKETS = 64;
-    /** Column counts up to this are ordered by an exact search; larger ones by a local search. */
+    /**
+     * Up to this many buckets a group shows all of them, in the best order there is. Bucket counts can double
+     * with every enchantment, so larger groups show a selection instead (see {@link #coveringSets}). There
+     * is no size past which a group is not drawn as a grid.
+     */
     public static final int EXACT_ORDER_LIMIT = 14;
+    /** How many different first columns the local search tries. */
+    private static final int SEARCH_STARTS = 16;
 
     private Afterfuse() {}
 
@@ -119,17 +123,14 @@ public final class Afterfuse {
             for (int b = 0; b < m; b++) between[a][b] = a != b && conflict[twins.get(a).get(0)][twins.get(b).get(0)];
         }
 
-        List<BitSet> buckets = maximalCompatibleSets(between, MAX_BUCKETS);
-        if (buckets == null) {
-            List<AfterfuseCell<T>> cells = new ArrayList<>();
-            for (int i = 0; i < m; i++) cells.add(new AfterfuseCell<>(choices.get(i), i, 0, 1, 0, 1));
-            return new AfterfuseGroup<>(items, List.of(items), cells, m, true);
-        }
+        List<BitSet> buckets = maximalCompatibleSets(between, EXACT_ORDER_LIMIT);
+        boolean partial = buckets == null;
+        if (partial) buckets = coveringSets(between);
 
         int[] order = orderColumns(buckets);
         List<BitSet> ordered = new ArrayList<>();
         for (int c : order) ordered.add(buckets.get(c));
-        return layout(items, choices, ordered);
+        return layout(items, choices, ordered, partial);
     }
 
     /** Folds together items that clash with each other and with exactly the same others. */
@@ -164,6 +165,51 @@ public final class Afterfuse {
         all.set(0, n);
         if (!bronKerbosch(new BitSet(n), all, new BitSet(n), compatible, out, limit)) {
             return null;
+        }
+        out.sort(Afterfuse::compareSets);
+        return out;
+    }
+
+    /**
+     * A selection of the largest compatible sets, for groups with too many to list: enough that every item
+     * is shown and any two compatible items meet in at least one set. Conflicts are between pairs, so two
+     * items share a column exactly when they work together, just as if every set were there. Each set is
+     * grown greedily towards the pairs not shown yet.
+     */
+    public static List<BitSet> coveringSets(boolean[][] conflict) {
+        int n = conflict.length;
+        BitSet[] missing = new BitSet[n];
+        for (int i = 0; i < n; i++) {
+            missing[i] = new BitSet(n);
+            for (int j = 0; j < n; j++) if (!conflict[i][j]) missing[i].set(j); // Includes i itself.
+        }
+        List<BitSet> out = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            while (!missing[i].isEmpty()) {
+                BitSet set = new BitSet(n);
+                BitSet open = new BitSet(n);
+                open.set(0, n);
+                int next = i;
+                while (next >= 0) {
+                    set.set(next);
+                    open.clear(next);
+                    for (int j = 0; j < n; j++) if (conflict[next][j]) open.clear(j);
+                    next = -1;
+                    int best = -1;
+                    for (int j = open.nextSetBit(0); j >= 0; j = open.nextSetBit(j + 1)) {
+                        BitSet gain = (BitSet) missing[j].clone();
+                        gain.and(set);
+                        // The first partner must be new to i, so every round shows at least one more pair.
+                        int score = gain.cardinality() + (gain.get(i) ? n : 0);
+                        if (score > best) {
+                            best = score;
+                            next = j;
+                        }
+                    }
+                }
+                for (int a = set.nextSetBit(0); a >= 0; a = set.nextSetBit(a + 1)) missing[a].andNot(set);
+                out.add(set);
+            }
         }
         out.sort(Afterfuse::compareSets);
         return out;
@@ -234,8 +280,8 @@ public final class Afterfuse {
     /**
      * The column order with the fewest buttons. Adding column {@code j} after column {@code i} starts a new
      * button for every item in {@code j} but not in {@code i}, so this is a shortest Hamiltonian path with
-     * those costs: solved exactly (Held–Karp) for up to {@value #EXACT_ORDER_LIMIT} columns, and by a
-     * nearest-neighbour start plus 2-opt and move improvements beyond that.
+     * those costs: solved exactly (Held–Karp) for up to {@value #EXACT_ORDER_LIMIT} columns, and by a few
+     * nearest-neighbour starts plus 2-opt and move improvements beyond that.
      */
     public static int[] orderColumns(List<BitSet> columns) {
         int k = columns.size();
@@ -305,7 +351,8 @@ public final class Afterfuse {
         int k = first.length;
         int[] best = null;
         int bestScore = Integer.MAX_VALUE;
-        for (int start = 0; start < k; start++) {
+        for (int s = 0; s < Math.min(k, SEARCH_STARTS); s++) {
+            int start = s * k / Math.min(k, SEARCH_STARTS);
             int[] order = new int[k];
             boolean[] used = new boolean[k];
             order[0] = start;
@@ -329,34 +376,48 @@ public final class Afterfuse {
         return best;
     }
 
-    /** 2-opt (reverse a stretch) and move (lift one column elsewhere) until neither helps. */
+    /**
+     * 2-opt (reverse a stretch) and move (lift one column elsewhere) until neither helps. Twice the number of
+     * buttons is the number of items that start or stop between neighbouring columns, counting an empty
+     * column at either end, so a change only has to look at the neighbours it touches.
+     */
     private static void improve(List<BitSet> columns, int[] order) {
         int k = order.length;
-        int score = segments(columns, order);
+        int[][] apart = new int[k + 1][k + 1];
+        for (int a = 0; a <= k; a++) {
+            for (int b = 0; b <= k; b++) {
+                BitSet diff = a == k ? new BitSet() : (BitSet) columns.get(a).clone();
+                if (b < k) diff.xor(columns.get(b));
+                apart[a][b] = diff.cardinality();
+            }
+        }
         boolean better = true;
         while (better) {
             better = false;
-            for (int i = 0; i < k - 1 && !better; i++) {
-                for (int j = i + 1; j < k && !better; j++) {
-                    int[] tryOrder = order.clone();
-                    reverse(tryOrder, i, j);
-                    int s = segments(columns, tryOrder);
-                    if (s < score) {
-                        System.arraycopy(tryOrder, 0, order, 0, k);
-                        score = s;
+            for (int i = 0; i < k - 1; i++) {
+                for (int j = i + 1; j < k; j++) {
+                    int before = i == 0 ? k : order[i - 1];
+                    int after = j == k - 1 ? k : order[j + 1];
+                    if (apart[before][order[j]] + apart[order[i]][after] < apart[before][order[i]] + apart[order[j]][after]) {
+                        reverse(order, i, j);
                         better = true;
                     }
                 }
             }
-            for (int i = 0; i < k && !better; i++) {
-                for (int j = 0; j < k && !better; j++) {
+            for (int i = 0; i < k; i++) {
+                int v = order[i];
+                int before = i == 0 ? k : order[i - 1];
+                int after = i == k - 1 ? k : order[i + 1];
+                int saved = apart[before][v] + apart[v][after] - apart[before][after];
+                for (int j = 0; j < k; j++) {
                     if (i == j) continue;
-                    int[] tryOrder = move(order, i, j);
-                    int s = segments(columns, tryOrder);
-                    if (s < score) {
-                        System.arraycopy(tryOrder, 0, order, 0, k);
-                        score = s;
+                    // Moving to j puts v between the columns that end up on either side of it.
+                    int left = j > i ? order[j] : j == 0 ? k : order[j - 1];
+                    int right = j < i ? order[j] : j == k - 1 ? k : order[j + 1];
+                    if (apart[left][v] + apart[v][right] - apart[left][right] < saved) {
+                        System.arraycopy(move(order, i, j), 0, order, 0, k);
                         better = true;
+                        break;
                     }
                 }
             }
@@ -389,7 +450,7 @@ public final class Afterfuse {
      * Taken in order of their first column, that first-fit never uses more rows than the tallest column, so
      * the grid is as short as the buckets allow.
      */
-    static <T> AfterfuseGroup<T> layout(List<T> items, List<List<T>> choices, List<BitSet> ordered) {
+    static <T> AfterfuseGroup<T> layout(List<T> items, List<List<T>> choices, List<BitSet> ordered, boolean partial) {
         int n = choices.size();
         int k = ordered.size();
 
@@ -445,7 +506,7 @@ public final class Afterfuse {
             columns.add(column);
         }
 
-        return new AfterfuseGroup<>(items, columns, cells, taken.size(), false);
+        return new AfterfuseGroup<>(items, columns, cells, taken.size(), partial);
     }
 
     // ------------------------------------------------------------------ union-find

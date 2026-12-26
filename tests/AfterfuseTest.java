@@ -119,7 +119,7 @@ class AfterfuseTest {
         }
         String items = "Infinity Mending Replenish " + String.join(" ", repairs) + " " + String.join(" ", shots);
         var g = only(plan(items, spec.toString()));
-        assertFalse(g.overflow());
+        assertFalse(g.partial());
         assertEquals(3, g.columnCount());
         assertEquals(5, g.cells().size(), g.display());
         assertEquals(repairs, cell(g, "Repair0").items());
@@ -143,14 +143,43 @@ class AfterfuseTest {
         assertEquals(1, groups.size());
     }
 
+    /** No size limit: groups whose buckets can't be listed still get a grid that tells the whole truth. */
     @Test
-    void manyBucketsUseTheLocalSearchAndStayValid() {
-        // Four conflicting pairs, all also linked through X: 16 buckets, past the exact-search limit.
-        String items = "X a1 b1 a2 b2 a3 b3 a4 b4";
-        String spec = "a1-b1 a2-b2 a3-b3 a4-b4 X-a1 X-a2 X-a3 X-a4";
-        var g = only(plan(items, spec));
-        assertTrue(g.columnCount() > Afterfuse.EXACT_ORDER_LIMIT);
-        checkLayout(g, edges(spec));
+    void hugeGroupsStillShowExactlyWhichEnchantmentsWorkTogether() {
+        Random random = new Random(64);
+        for (int kind = 0; kind < 4; kind++) {
+            List<String> items = new ArrayList<>();
+            Set<String> pairs = new HashSet<>();
+            int n = 80;
+            for (int i = 0; i < n; i++) items.add("E" + i);
+            for (int i = 0; i < n; i++) {
+                for (int j = i + 1; j < n; j++) {
+                    boolean clash = switch (kind) {
+                        case 0 -> j == i + 1; // One long chain.
+                        case 1 -> i == 0 && j % 2 == 1 || i % 2 == 1 && j == i + 1; // A hub on 39 pairs: over 2^39 buckets.
+                        default -> random.nextInt(100) < (kind == 2 ? 10 : 50);
+                    };
+                    if (clash) pairs.add(i + "|" + j);
+                }
+            }
+            BiPredicate<String, String> inc = (a, b) -> pairs.contains(idx(a) + "|" + idx(b)) || pairs.contains(idx(b) + "|" + idx(a));
+
+            long start = System.nanoTime();
+            var groups = Afterfuse.plan(items, inc, Comparator.comparingInt(AfterfuseTest::idx));
+            long ms = (System.nanoTime() - start) / 1_000_000;
+            assertTrue(ms < 2000, "opening the menu took " + ms + " ms");
+
+            var g = groups.stream().max(Comparator.comparingInt(x -> x.items().size())).orElseThrow();
+            assertTrue(g.partial());
+            checkLayout(g, inc);
+            for (String a : g.items()) {
+                for (String b : g.items()) {
+                    boolean meet = g.columns().stream().anyMatch(c -> c.contains(a) && c.contains(b));
+                    var cell = cell(g, a).items();
+                    if (!cell.contains(b)) assertEquals(!inc.test(a, b), meet, a + " and " + b);
+                }
+            }
+        }
     }
 
     // ------------------------------------------------------------------ properties on random graphs
@@ -188,7 +217,7 @@ class AfterfuseTest {
                 checkLayout(g, inc);
                 if (g.single()) continue;
                 // Buckets are exactly the maximal compatible sets.
-                assertEquals(bruteBuckets(g.items(), inc), expand(g));
+                if (!g.partial()) assertEquals(bruteBuckets(g.items(), inc), expand(g));
                 // No column order needs fewer buttons (checked by trying every order where that is quick).
                 if (g.columnCount() <= 8) assertEquals(bruteMinSegments(g), g.segments(), g.display());
             }
@@ -220,7 +249,7 @@ class AfterfuseTest {
                 for (var g : groups) {
                     boolean any = false;
                     for (boolean on : g.activeColumns(picked)) any |= on;
-                    assertTrue(any, "picks " + picked + " fit no bucket of\n" + g.display());
+                    assertTrue(any || g.partial(), "picks " + picked + " fit no bucket of\n" + g.display());
                 }
             }
         }
@@ -291,7 +320,7 @@ class AfterfuseTest {
                 for (var c : g.cells()) if (c.items().contains(item) && c.start() <= col && col <= c.end()) count++;
                 assertEquals(1, count, item + " drawn " + count + " times in column " + col);
             }
-            if (!g.overflow()) {
+            {
                 for (var c : g.cells()) {
                     if (col < c.start() || col > c.end()) continue;
                     for (String a : c.items()) {
@@ -302,7 +331,7 @@ class AfterfuseTest {
                 }
             }
         }
-        if (!g.overflow()) assertEquals(tallest, g.rowCount(), "grid is taller than its tallest bucket");
+        assertEquals(tallest, g.rowCount(), "grid is taller than its tallest bucket");
         for (String item : g.items()) {
             long parts = g.cells().stream().filter(c -> c.items().contains(item)).count();
             for (var c : g.cells()) if (c.items().contains(item)) assertEquals(parts, c.parts());
