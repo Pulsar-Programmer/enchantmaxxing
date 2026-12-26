@@ -110,6 +110,16 @@ FTT runs the math so you do not have to. Press Y and it hands you the cheapest o
 
 The solver thinks on its own thread, so even a monster build never stalls your game. You will see a quiet "Calculating..." while it works, then the answer drops in the moment it is ready. It remembers what it solved, so you only pay for the thinking once.
 
+# Controls
+
+Every FTT key lives on one page: open FTT's config and pick **Controls**. Click a key and press the new one; press Escape instead to unbind it. If something else already uses that key, the page tells you. These are the same keys Minecraft's own Controls screen shows, so a change in either place counts in both.
+
+| Action | Default key |
+| --- | --- |
+| Open Enchantmaxxing Menu | X |
+| Open Anvil Ordering Menu | Y |
+| Open Order Graph | Unbound |
+
 # The /cftt Command
 
 Building gear in creative mode? Skip the anvil. Hold the item and type `/cftt mending 1`, and it lands on the item in your main hand.
