@@ -243,8 +243,11 @@ public class UpgradeMenu extends BaseUIScreen<FlowLayout> {
     /** Follows the diamond, since the rows can still be gliding after a scroll. */
     private LevelPopup.Anchor anchor(BoardLayout.Cell cell) {
         var rows = this.rows;
+        boolean lone = this.board.tiers().get(cell.tier()).options.size() == 1;
         return new LevelPopup.Anchor() {
-            @Override public int center_x() { return rows.x() + cell.x() + BoardLayout.DIAMOND_W / 2; }
+            @Override public boolean lone() { return lone; }
+            @Override public int left() { return rows.x() + cell.x(); }
+            @Override public int right() { return rows.x() + cell.x() + BoardLayout.DIAMOND_W; }
             @Override public int top() { return rows.y() + cell.y(); }
             @Override public int bottom() { return rows.y() + cell.y() + BoardLayout.DIAMOND_H; }
             @Override public int screen_width() { return UpgradeMenu.this.width; }

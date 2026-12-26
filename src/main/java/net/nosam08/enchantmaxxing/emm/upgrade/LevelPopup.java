@@ -21,14 +21,18 @@ import net.nosam08.enchantmaxxing.ui.Sizing;
 import net.nosam08.enchantmaxxing.ui.UIComponent;
 
 /**
- * The levels of one enchantment, popped up under its diamond as a grid of square chips, with a red
- * chip to take the enchantment off again. It floats over the rows and follows its diamond.
+ * The levels of one enchantment, popped up next to its diamond as a grid of square chips, with a red
+ * chip to take the enchantment off again. It floats over the rows and follows its diamond, on a side where it leaves the diamonds of the rows
+ * below free: a second click there should never land on a level by accident.
  */
 class LevelPopup extends UIComponent {
 
     /** Where the diamond is right now, and the space the pop-up has to stay inside. */
     interface Anchor {
-        int center_x();
+        /** Alone in its row, so the space to its right only holds its name. */
+        boolean lone();
+        int left();
+        int right();
         int top();
         int bottom();
         int screen_width();
@@ -85,14 +89,30 @@ class LevelPopup extends UIComponent {
         return UpgradeBoardComponent.name(this.option);
     }
 
-    /** Below the diamond, or above it when the screen ends first. */
-    private boolean below() {
-        return this.anchor.bottom() + ARROW + this.height <= this.anchor.screen_height() - 2;
+    private enum Side { RIGHT, ABOVE, BELOW }
+
+    /** Beside a lone diamond, above one that has rivals next to it, and below only when neither fits. */
+    private Side side() {
+        if (this.anchor.lone() && this.anchor.right() + ARROW + this.width <= this.anchor.screen_width() - 2) return Side.RIGHT;
+        return this.anchor.top() - ARROW - this.height >= 2 ? Side.ABOVE : Side.BELOW;
+    }
+
+    private int anchor_x() {
+        return (this.anchor.left() + this.anchor.right()) / 2;
+    }
+
+    private int anchor_y() {
+        return (this.anchor.top() + this.anchor.bottom()) / 2;
     }
 
     private void follow() {
-        int px = Math.max(2, Math.min(this.anchor.screen_width() - this.width - 2, this.anchor.center_x() - this.width / 2));
-        this.moveTo(px, this.below() ? this.anchor.bottom() + ARROW : this.anchor.top() - ARROW - this.height);
+        int px = Math.max(2, Math.min(this.anchor.screen_width() - this.width - 2, this.anchor_x() - this.width / 2));
+        int py = Math.max(2, Math.min(this.anchor.screen_height() - this.height - 2, this.anchor_y() - this.height / 2));
+        switch (this.side()) {
+            case RIGHT -> this.moveTo(this.anchor.right() + ARROW, py);
+            case ABOVE -> this.moveTo(px, this.anchor.top() - ARROW - this.height);
+            case BELOW -> this.moveTo(px, this.anchor.bottom() + ARROW);
+        }
     }
 
     private int chip_x(int index) {
@@ -204,11 +224,20 @@ class LevelPopup extends UIComponent {
 
     /** A small stepped arrow joining the pop-up to its diamond. */
     private void draw_arrow(GuiGraphicsExtractor context) {
-        int ax = Math.max(this.x + ARROW + 2, Math.min(this.x + this.width - ARROW - 2, this.anchor.center_x()));
+        Side side = this.side();
+        int ax = Math.max(this.x + ARROW + 2, Math.min(this.x + this.width - ARROW - 2, this.anchor_x()));
+        int ay = Math.max(this.y + ARROW + 2, Math.min(this.y + this.height - ARROW - 2, this.anchor_y()));
         for (int i = 0; i < ARROW; i++) {
-            int row = this.below() ? this.y - i : this.y + this.height - 1 + i;
-            context.fill(ax - ARROW + i, row, ax + ARROW - i, row + 1, UpgradeArt.GOLD);
-            if (i < ARROW - 1) context.fill(ax - ARROW + i + 1, row, ax + ARROW - i - 1, row + 1, UpgradeArt.LOCKED);
+            int half = ARROW - i, inner = i < ARROW - 1 ? half - 1 : 0;
+            if (side == Side.RIGHT) {
+                int column = this.x - i;
+                context.fill(column, ay - half, column + 1, ay + half, UpgradeArt.GOLD);
+                context.fill(column, ay - inner, column + 1, ay + inner, UpgradeArt.LOCKED);
+            } else {
+                int row = side == Side.BELOW ? this.y - i : this.y + this.height - 1 + i;
+                context.fill(ax - half, row, ax + half, row + 1, UpgradeArt.GOLD);
+                context.fill(ax - inner, row, ax + inner, row + 1, UpgradeArt.LOCKED);
+            }
         }
     }
 }
