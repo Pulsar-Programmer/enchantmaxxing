@@ -3,6 +3,7 @@ package net.nosam08.enchantmaxxing.labs;
 import main.walksy.lib.api.config.option.Category;
 import main.walksy.lib.api.config.option.OptionGroup;
 import main.walksy.lib.api.config.option.Options;
+import net.nosam08.enchantmaxxing.notes.ItemNotesConfig;
 
 /** Flags for experimental features, all off by default. They show as the "Labs" config category. */
 public final class LabsConfig {
@@ -21,6 +22,9 @@ public final class LabsConfig {
 
     /** Replaces the glint on selected enchantments with animated blue flames. */
     public static boolean blue_fire = false;
+
+    /** Enables the item note commands and tooltip display. */
+    public static boolean item_notes = false;
 
     private LabsConfig() {}
 
@@ -43,6 +47,6 @@ public final class LabsConfig {
                 .description("Blue flames on selected enchantments.")
                 .build())
             .build();
-        return Category.builder("Labs").group(group).build();
+        return Category.builder("Labs").group(group).group(ItemNotesConfig.group()).build();
     }
 }

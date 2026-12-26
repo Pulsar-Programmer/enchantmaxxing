@@ -166,13 +166,13 @@ Names tab-complete, modded enchantments included, and `minecraft:` is optional. 
 
 # Item Notes
 
-Leave yourself a reminder on any item. Hold it in your main hand and type `/citemnote set <text>` in chat, and the note shows in the item's tooltip, under its enchantments. Type `\n` inside the text to start a new line; long notes wrap on their own.
+Turn on **Item Notes** in its own section under **Labs**. Hold an item in your main hand and type `/citemnote set <text>` in chat to add a note under its enchantments. Type `\n` inside the text to start a new line; long notes wrap on their own.
 
 - `/citemnote` shows the note on the item you are holding.
 - `/citemnote set <text>` adds or replaces it (up to 256 characters).
 - `/citemnote clear` removes it.
 
-Pick the note's color with **Item Note Color**, in the config's Item Notes category. Notes stay on your side only: nothing about the item changes, and other players never see them. They are saved per world and per server in `config/ftt/itemnotes/sp/<world>.json` and `config/ftt/itemnotes/mp/<server>.json`. A note follows its item through the anvil, the enchanting table and the grindstone, and wear doesn't affect it. Two items that are exactly alike (same enchantments, name and work penalty) share one note.
+Pick the note's color with **Item Note Color** in the same section. Notes stay on your side only: nothing about the item changes, and other players never see them. They are saved per world and per server in `config/ftt/itemnotes/sp/<world>.json` and `config/ftt/itemnotes/mp/<server>.json`. A note follows its item through the anvil, the enchanting table and the grindstone, and wear doesn't affect it. Two items that are exactly alike (same enchantments, name and work penalty) share one note.
 
 # Owo Lib
 

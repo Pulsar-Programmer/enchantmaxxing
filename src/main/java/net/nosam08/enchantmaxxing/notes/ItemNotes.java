@@ -9,6 +9,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.nosam08.enchantmaxxing.labs.LabsConfig;
 
 /**
  * Personal notes on items, set with {@code /citemnote} and shown in the item's tooltip in the
@@ -79,6 +80,7 @@ public final class ItemNotes {
 
     /** Adds the note to the tooltip, right under the item's name and enchantments. */
     static void add_tooltip(ItemStack stack, List<Component> lines) {
+        if (!LabsConfig.item_notes) return;
         String note = get(stack);
         if (note == null) return;
 

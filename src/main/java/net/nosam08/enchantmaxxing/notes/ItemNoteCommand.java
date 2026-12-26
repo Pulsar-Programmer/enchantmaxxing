@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.nosam08.enchantmaxxing.labs.LabsConfig;
 
 /**
  * {@code /citemnote} — attach a personal text note to the item in your main hand.
@@ -39,6 +40,8 @@ public final class ItemNoteCommand {
 
     /** The main-hand stack, or null after reporting why there is none to work with. */
     private static ItemStack held_stack(FabricClientCommandSource source) {
+        // Keep the command registered client-side even when disabled so note text stays local.
+        if (!LabsConfig.item_notes) return null;
         LocalPlayer player = source.getPlayer();
         if (player == null) return null;
         ItemStack stack = player.getMainHandItem();

@@ -1,14 +1,11 @@
 package net.nosam08.enchantmaxxing.notes;
 
-import main.walksy.lib.api.config.option.Category;
 import main.walksy.lib.api.config.option.OptionGroup;
 import main.walksy.lib.api.config.option.Options;
 import main.walksy.lib.api.config.value.WLColor;
+import net.nosam08.enchantmaxxing.labs.LabsConfig;
 
-/**
- * Settings for item notes. They show as their own "Item Notes" category in FTT's config screen and are
- * saved with the rest of FTT's config by WalksyLib.
- */
+/** Settings for the Item Notes section in Labs. */
 public final class ItemNotesConfig {
 
     /** Default color of item notes: light aqua, so notes stand apart from the orange enchant lines. */
@@ -20,14 +17,13 @@ public final class ItemNotesConfig {
     private ItemNotesConfig() {
     }
 
-    /** The "Item Notes" config category. */
-    public static Category category() {
-        OptionGroup group = OptionGroup.builder("Item Notes")
+    public static OptionGroup group() {
+        return OptionGroup.builder("Item Notes")
+            .option(Options.ofBoolean("Item Notes", () -> LabsConfig.item_notes, false, v -> LabsConfig.item_notes = v)
+                .build())
             .option(Options.ofColor("Item Note Color",
                     () -> noteColor, new WLColor(DEFAULT_NOTE_COLOR), v -> noteColor = v)
-                .description("The color of notes added to items with /citemnote, shown in the item's tooltip.")
                 .build())
             .build();
-        return Category.builder("Item Notes").group(group).build();
     }
 }
