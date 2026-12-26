@@ -32,10 +32,18 @@ public class TextBoxComponent extends UIComponent {
         return this;
     }
 
+    @Override
+    public boolean canFocus() {
+        return true;
+    }
+
+    @Override
     public void setFocused(boolean focused) {
+        super.setFocused(focused);
         this.box.setFocused(focused);
     }
 
+    @Override
     public boolean isFocused() {
         return this.box.isFocused();
     }
@@ -55,7 +63,7 @@ public class TextBoxComponent extends UIComponent {
     @Override
     public boolean onMouseDown(MouseButtonEvent click, boolean doubled) {
         this.syncBounds();
-        this.box.setFocused(true);
+        this.setFocused(true);
         this.box.mouseClicked(click, doubled);
         super.onMouseDown(click, doubled);
         return true;

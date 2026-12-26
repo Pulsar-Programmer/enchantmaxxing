@@ -5,9 +5,11 @@ import java.util.function.Consumer;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
+import net.minecraft.client.InputType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -113,6 +115,11 @@ public class ButtonComponent extends UIComponent {
     }
 
     @Override
+    public boolean canFocus() {
+        return this.active;
+    }
+
+    @Override
     public boolean onMouseDown(MouseButtonEvent click, boolean doubled) {
         if (super.onMouseDown(click, doubled)) return true;
         if (!this.active || click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
@@ -122,8 +129,18 @@ public class ButtonComponent extends UIComponent {
     }
 
     @Override
+    public boolean onKeyPress(KeyEvent event) {
+        if (!this.active || !event.isSelection()) return false;
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
+        this.onPress();
+        return true;
+    }
+
+    @Override
     public void draw(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks, float delta) {
-        Identifier sprite = !this.active ? SPRITE_DISABLED : this.hovered ? SPRITE_HIGHLIGHTED : SPRITE;
+        InputType input = Minecraft.getInstance().getLastInputType();
+        boolean highlighted = input.isMouse() ? this.hovered : (input.isKeyboard() && this.focused);
+        Identifier sprite = !this.active ? SPRITE_DISABLED : highlighted ? SPRITE_HIGHLIGHTED : SPRITE;
         context.blitSprite(GuiPipeline.TEXTURED, sprite, this.x, this.y, this.width, this.height);
 
         Font font = Minecraft.getInstance().font;

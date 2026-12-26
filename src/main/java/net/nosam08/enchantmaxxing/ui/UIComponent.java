@@ -50,6 +50,7 @@ public abstract class UIComponent {
     @Nullable protected List<Component> tooltip;
 
     protected boolean hovered = false;
+    protected boolean focused = false;
     /** Only meaningful on the root: set when anything in the tree needs a new layout. */
     protected boolean layoutDirty = true;
 
@@ -232,6 +233,19 @@ public abstract class UIComponent {
 
     public boolean hovered() {
         return this.hovered;
+    }
+
+    /** Whether this component can receive keyboard focus. */
+    public boolean canFocus() {
+        return false;
+    }
+
+    public boolean isFocused() {
+        return this.focused;
+    }
+
+    public void setFocused(boolean focused) {
+        this.focused = focused;
     }
 
     // ---------------------------------------------------------------- input
