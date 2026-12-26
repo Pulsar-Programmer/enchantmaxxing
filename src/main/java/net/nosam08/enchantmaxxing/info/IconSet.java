@@ -5,7 +5,9 @@ public enum IconSet {
     /** Detailed little scenes. */
     ICON_SET_1("enchantment_set_1"),
     /** One bold symbol each, like status effect icons. */
-    ICON_SET_2("enchantment_set_2");
+    ICON_SET_2("enchantment_set_2"),
+    /** Vanilla item models. */
+    ICON_SET_3("enchantment_set_3");
 
     /** Where the set lives under {@code textures/gui/sprites/}. */
     final String folder;

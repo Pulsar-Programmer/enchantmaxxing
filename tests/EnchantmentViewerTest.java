@@ -1,5 +1,6 @@
 import static org.junit.jupiter.api.Assertions.*;
 
+import javax.imageio.ImageIO;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.TreeSet;
@@ -11,8 +12,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.world.item.Items;
 import net.nosam08.enchantmaxxing.info.EnchantmentSprites;
 import net.nosam08.enchantmaxxing.info.IconSet;
+import net.nosam08.enchantmaxxing.info.ItemIconLayer;
 import net.nosam08.enchantmaxxing.info.SearchFocus;
 import net.nosam08.enchantmaxxing.info.viewers.RecipeViewers;
 import net.nosam08.enchantmaxxing.labs.LabsConfig;
@@ -30,14 +33,45 @@ class EnchantmentViewerTest {
         assertEquals("enchantify:enchantment/minecraft/sharpness", sprite("minecraft:sharpness", IconSet.ICON_SET_1, 0));
         assertEquals("enchantify:enchantment_set_1/minecraft/sharpness", sprite("minecraft:sharpness", IconSet.ICON_SET_1, 1));
         assertEquals("enchantify:enchantment_set_2/minecraft/sharpness", sprite("minecraft:sharpness", IconSet.ICON_SET_2, 1));
+        assertEquals("enchantify:enchantment_set_3/minecraft/sharpness", sprite("minecraft:sharpness", IconSet.ICON_SET_3, 1));
     }
 
     @Test
-    void bothSetsCoverTheSameEnchantments() throws Exception {
+    void allSetsCoverTheSameEnchantments() throws Exception {
         var one = icons("enchantment_set_1");
         assertEquals(43, one.size());
         assertEquals(one, icons("enchantment_set_2"));
+        Mc.boot();
+        for (String file : one) {
+            String id = file.replace('/', ':').replace(".png", "");
+            var layers = ItemIconLayer.forEnchantment(id);
+            assertFalse(layers.isEmpty(), id);
+            if (!id.equals("minecraft:multishot")) {
+                var effect = layers.getFirst().effect();
+                assertNotNull(effect, id);
+                var path = Path.of(System.getProperty("ftt.resourcesDir"), "assets/enchantify/textures/gui/sprites",
+                    effect.getPath() + ".png");
+                var image = ImageIO.read(path.toFile());
+                assertEquals(16, image.getWidth(), id);
+                assertEquals(16, image.getHeight(), id);
+                assertTrue(image.getColorModel().hasAlpha(), id);
+            }
+            for (var layer : layers) {
+                assertTrue(layer.size() > 0 && layer.x() >= 0 && layer.y() >= 0
+                    && layer.x() + layer.size() <= 16 && layer.y() + layer.size() <= 16, id);
+            }
+        }
+        assertTrue(ItemIconLayer.forEnchantment("mod:sharpness").isEmpty());
         assertEquals(IconSet.ICON_SET_1, LabsConfig.icon_set);
+    }
+
+    @Test
+    void multishotUsesThreeSeparateVanillaArrows() {
+        Mc.boot();
+        var arrows = ItemIconLayer.forEnchantment("minecraft:multishot");
+        assertEquals(3, arrows.size());
+        assertTrue(arrows.stream().allMatch(layer -> layer.stack().is(Items.ARROW)));
+        assertEquals(3, arrows.stream().map(ItemIconLayer::x).distinct().count());
     }
 
     private static TreeSet<String> icons(String folder) throws Exception {
