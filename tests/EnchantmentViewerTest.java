@@ -33,10 +33,11 @@ class EnchantmentViewerTest {
     }
 
     @Test
-    void bothSetsCoverTheSameEnchantments() throws Exception {
+    void allSetsCoverTheSameEnchantments() throws Exception {
         var one = icons("enchantment_set_1");
         assertEquals(43, one.size());
         assertEquals(one, icons("enchantment_set_2"));
+        assertEquals(one, icons("enchantment_set_4"));
         assertEquals(IconSet.ICON_SET_1, LabsConfig.icon_set);
     }
 
