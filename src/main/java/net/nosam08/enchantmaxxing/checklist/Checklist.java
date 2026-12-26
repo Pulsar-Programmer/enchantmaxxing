@@ -86,7 +86,9 @@ public final class Checklist {
     /** Every place a book was seen: the live inventory plus the remembered containers and villagers. */
     private static List<Sighting> sightings() {
         List<Sighting> out = new ArrayList<>();
-        var player = Minecraft.getInstance().player;
+        // No client yet (early startup, or the unit tests): nothing is in the inventory.
+        var client = Minecraft.getInstance();
+        var player = client == null ? null : client.player;
         if (player != null) {
             Inventory inv = player.getInventory();
             for (int i = 0; i < inv.getContainerSize(); i++) {
