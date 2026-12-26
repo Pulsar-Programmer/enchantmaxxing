@@ -170,7 +170,7 @@ Experiments live in the config's **Labs** category. They are off until you turn 
 
 ## Enchantmaxxing Menu
 
-- **Blue Fire** replaces the glint on selected enchantments in the X menu with animated blue flames.
+- **Glint** picks how selected enchantments look in the X menu. **Default** is the usual glint, **Purple** is the sweeping glint Minecraft puts on enchanted items, and **Blue Fire** is animated blue flames.
 
 ## Anvil Ordering
 

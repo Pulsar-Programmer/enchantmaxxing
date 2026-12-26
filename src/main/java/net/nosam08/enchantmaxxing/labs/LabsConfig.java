@@ -21,8 +21,8 @@ public final class LabsConfig {
     /** Bright colors for the merge groups in the Anvil Ordering Menu, in place of the muted ones. */
     public static boolean vivid = false;
 
-    /** Replaces the glint on selected enchantments with animated blue flames. */
-    public static boolean blue_fire = false;
+    /** The look of selected enchantments: the usual glint, vanilla's item glint or animated blue flames. */
+    public static GlintStyle glint = GlintStyle.DEFAULT;
 
     /** Shows the Enchantment Viewer smaller, with pages in icons rather than words. */
     public static boolean condensed = false;
@@ -39,8 +39,8 @@ public final class LabsConfig {
     public static Category category() {
         return Category.builder("Labs")
             .group(OptionGroup.builder("Enchantmaxxing Menu")
-                .option(Options.ofBoolean("Blue Fire", () -> blue_fire, false, v -> blue_fire = v)
-                    .description("Blue flames on selected enchantments.")
+                .option(Options.ofEnum("Glint", () -> glint, GlintStyle.DEFAULT, v -> glint = v, GlintStyle.class)
+                    .description("The look of selected enchantments.")
                     .build())
                 .build())
             .group(OptionGroup.builder("Anvil Ordering")

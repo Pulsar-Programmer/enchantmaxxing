@@ -9,6 +9,7 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 
 import net.minecraft.util.Util;
+import net.nosam08.enchantmaxxing.labs.GlintStyle;
 import net.nosam08.enchantmaxxing.labs.LabsConfig;
 import net.nosam08.enchantmaxxing.ui.ButtonComponent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -27,7 +28,7 @@ public class EnchantmentButton extends ButtonComponent {
      * the glint texture glows instead of being a flat ~10% alpha overlay. As of 26.4 GUI draws take
      * a GuiPipeline, which wraps the RenderPipeline and builds it lazily.
      */
-    private static final GuiPipeline ENCHANT_GLINT_PIPELINE = GuiPipeline.of(() -> RenderPipeline
+    static final GuiPipeline ENCHANT_GLINT_PIPELINE = GuiPipeline.of(() -> RenderPipeline
         .builder(RenderPipelines.GLOBALS_SNIPPET)
         .withBindGroupLayout(BindGroupLayouts.PROJECTION)
         .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
@@ -65,7 +66,7 @@ public class EnchantmentButton extends ButtonComponent {
     @Override
     protected void drawBackground(GuiGraphicsExtractor context) {
         super.drawBackground(context);
-        if (enchanted && LabsConfig.blue_fire) {
+        if (enchanted && LabsConfig.glint == GlintStyle.BLUE_FIRE) {
             BlueFire.draw(context, x(), y(), width(), height(), Util.getMillis() - selectedAt, flameSeed);
         }
     }
@@ -74,7 +75,10 @@ public class EnchantmentButton extends ButtonComponent {
     public void draw(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks, float delta) {
         super.draw(context, mouseX, mouseY, partialTicks, delta);
 
-        if (LabsConfig.blue_fire) return;
+        if (enchanted && LabsConfig.glint == GlintStyle.PURPLE) {
+            PurpleGlint.draw(context, x(), y(), width(), height());
+        }
+        if (LabsConfig.glint != GlintStyle.DEFAULT) return;
         glintOffset += delta * 0.0025; // Speed multiplier
         if (glintOffset > 16.0f) glintOffset -= 16.0f;
 
