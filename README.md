@@ -131,6 +131,21 @@ Leave yourself a reminder on any item. Hold it in your main hand and type `/cite
 
 Pick the note's color with **Item Note Color**, in the config's Item Notes category. Notes stay on your side only: nothing about the item changes, and other players never see them. They are saved per world and per server in `config/ftt/itemnotes/sp/<world>.json` and `config/ftt/itemnotes/mp/<server>.json`. A note follows its item through the anvil, the enchanting table and the grindstone, and wear doesn't affect it. Two items that are exactly alike (same enchantments, name and work penalty) share one note.
 
+# Anvil Workspace
+The workspace plans a build with the books and gear you already have, and tells you where to get the rest.
+- **Add items:** in any container, hover an item and press `J`. A copy goes into the workspace; your real item stays where it is. Press `J` anywhere else, or click the gold link in the `Y` menu, to open it.
+- **Work penalty counted:** every item keeps its own work penalty, so books you combined before, gear that has been to the anvil and books from trades all plan correctly. The planner follows vanilla's rules exactly (the result's penalty is twice the larger side's, plus one) and avoids any step of 40 levels or more when it can.
+- **Drag it like an inventory:** drag items between the 9 by 4 slots, or press "Lay out by plan" to line them up in the order you'll use them. Numbers on the slots show the step each item is first used in.
+- **Where it came from:** right-click a slot to say where you got the item (enchanting table, villager, chest loot, fishing, trial vault, bartering, mob gear, or made at the anvil). Each source has its own color across the menu.
+- **Where to start:** the build can start on the task's own item or on any workspace item of the same kind, such as a sword you enchanted at the table. "Where to start" compares them and stars the cheapest; click one, or double-click its slot, to build on it.
+- **Still to get:** each missing enchantment lists where it comes from, as colored chips. Hover a chip for the place and tips.
+
+Sources come from the enchantment's tags plus `assets/enchantmaxxing/ftt_sources/minecraft.json`. To add or correct entries, for example for modded enchantments, put a file of the same shape in `config/ftt/sources/`:
+```json
+{ "enchantments": { "mymod:frostbite": { "exclusive": true, "sources": [ { "kind": "loot", "where": "Igloo chests", "note": "" } ] } } }
+```
+Kinds: `table`, `villager`, `loot`, `fishing`, `vault`, `bartering`, `mob`, `anvil`. With `"exclusive": true` only the listed sources show; otherwise they are added to what the tags say.
+
 # Owo Lib
 
 Owo Lib is no longer needed from the release after `2.1.0+26.2`: FTT now draws its menus with its own

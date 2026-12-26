@@ -1,0 +1,70 @@
+{
+  "_comment": "How-to-obtain hints for vanilla enchantments (Java Edition 1.21.x behavior). Shape: enchantments -> id -> { exclusive, sources: [ { kind, where, note } ] }. kind is one of: table, villager, loot, fishing, vault, bartering, mob, anvil, unknown. 'where' is a short place; 'note' is an optional tip. exclusive: true means the listed sources are the complete set and tag-based hints are ignored; otherwise hints from the enchantment's tags (enchanting table, villager trades, random loot, fishing, mob gear) are added for any kind not listed here. Enchantments not listed rely on their tags alone. Modpacks and players can add or override entries with any *.json file in config/ftt/sources/ (same shape); a later file replaces the whole entry for an id.",
+  "enchantments": {
+    "minecraft:soul_speed": {
+      "exclusive": true,
+      "sources": [
+        { "kind": "loot", "where": "Bastion Remnant chests", "note": "Can't come from the enchanting table or villagers" },
+        { "kind": "bartering", "where": "Piglins (books and iron boots)", "note": "Give gold ingots to a piglin; some trades return Soul Speed" }
+      ]
+    },
+    "minecraft:swift_sneak": {
+      "exclusive": true,
+      "sources": [
+        { "kind": "loot", "where": "Ancient City chests", "note": "The only source; villagers and the table never offer it" }
+      ]
+    },
+    "minecraft:wind_burst": {
+      "exclusive": true,
+      "sources": [
+        { "kind": "vault", "where": "Ominous Vaults in Trial Chambers", "note": "Only from Ominous Vaults; open them with an Ominous Trial Key" }
+      ]
+    },
+    "minecraft:mending": {
+      "exclusive": false,
+      "sources": [
+        { "kind": "villager", "where": "Librarian villagers", "note": "Can't come from the enchanting table; a librarian is the most reliable source" },
+        { "kind": "loot", "where": "Chests in many structures", "note": "" },
+        { "kind": "fishing", "where": "Fishing treasure", "note": "" }
+      ]
+    },
+    "minecraft:frost_walker": {
+      "exclusive": false,
+      "sources": [
+        { "kind": "villager", "where": "Librarian villagers", "note": "Can't come from the enchanting table" },
+        { "kind": "loot", "where": "Chests in many structures", "note": "" },
+        { "kind": "fishing", "where": "Fishing treasure", "note": "" }
+      ]
+    },
+    "minecraft:density": {
+      "exclusive": false,
+      "sources": [
+        { "kind": "table", "where": "Any enchanting table", "note": "Rolls on maces and books" },
+        { "kind": "vault", "where": "Ominous Vaults in Trial Chambers", "note": "" }
+      ]
+    },
+    "minecraft:breach": {
+      "exclusive": false,
+      "sources": [
+        { "kind": "table", "where": "Any enchanting table", "note": "Rolls on maces and books" },
+        { "kind": "vault", "where": "Ominous Vaults in Trial Chambers", "note": "" }
+      ]
+    },
+    "minecraft:binding_curse": {
+      "exclusive": false,
+      "sources": [
+        { "kind": "villager", "where": "Librarian villagers", "note": "Never from the enchanting table" },
+        { "kind": "loot", "where": "Chests in many structures", "note": "" },
+        { "kind": "fishing", "where": "Fishing treasure", "note": "" }
+      ]
+    },
+    "minecraft:vanishing_curse": {
+      "exclusive": false,
+      "sources": [
+        { "kind": "villager", "where": "Librarian villagers", "note": "Never from the enchanting table" },
+        { "kind": "loot", "where": "Chests in many structures", "note": "" },
+        { "kind": "fishing", "where": "Fishing treasure", "note": "" }
+      ]
+    }
+  }
+}

@@ -99,7 +99,8 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
             .margins(Insets.horizontal(3)
         );
 
-        var scroller = UIContainers.verticalScroll(Sizing.content(), Sizing.fill(), 
+        // expand(), not fill(): the workspace link above takes some of the panel's height.
+        var scroller = UIContainers.verticalScroll(Sizing.content(), Sizing.expand(), 
             flow
         )
         .scrollbarThiccness(4)
@@ -108,6 +109,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         .horizontalAlignment(HorizontalAlignment.CENTER);
         
         var padder = UIContainers.verticalFlow(Sizing.fill(85), Sizing.fill(85))
+            .child(workspace_link(minecraft))
             .child(scroller)
             .padding(Insets.of(5))
             .surface(Surface.DARK_PANEL)
@@ -118,6 +120,30 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         rootComponent.child(
             padder
         );
+    }
+
+    /** Link to the Anvil Workspace, where you plan with the books you own and see how to get the rest. */
+    public static UIComponent workspace_link(Minecraft minecraft){
+        LabelComponent label = UIComponents.label(Component.literal("⚒ Workspace and how to get books (J)"));
+        label.color(Color.ofArgb(0xFFFFC94A)); // gold
+        label.shadow(true);
+        label.cursorStyle(CursorStyle.HAND);
+        label.margins(Insets.bottom(4));
+        label.tooltip(java.util.List.of(
+            Component.literal("Anvil Workspace"),
+            Component.literal("Plan with the books and gear you already have, work penalty included,").withColor(0xAAAAAA),
+            Component.literal("and see where to get every book you're missing.").withColor(0xAAAAAA),
+            Component.literal("Press J over an item in a chest to add it.").withColor(0x777777)
+        ));
+        label.mouseEnter().subscribe(() -> label.color(Color.ofArgb(0xFFFFE9A0)));
+        label.mouseLeave().subscribe(() -> label.color(Color.ofArgb(0xFFFFC94A)));
+        label.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
+            if (click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
+            minecraft.gui.setScreen(new net.nosam08.enchantmaxxing.workspace.WorkspaceMenu());
+            minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 1.0F);
+            return true;
+        });
+        return label;
     }
 
     /** Creates the tasks for the main display of the menu. Orders are computed off-thread; tasks
