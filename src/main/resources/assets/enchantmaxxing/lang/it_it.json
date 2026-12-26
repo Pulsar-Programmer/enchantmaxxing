@@ -35,6 +35,7 @@
     "key.enchantify.opengui": "Apri il menu di modifica di Enchantmaxxing",
     "key.enchantify.ordering": "Apri il menu dell'ordine all'incudine",
     "key.enchantify.graph": "Apri il grafico dell'ordine per l'oggetto sotto il cursore",
+    "key.enchantify.viewer": "Apri il visualizzatore degli incantesimi",
 
     "option.enchantify.enchantmax.back": "Indietro",
     "option.enchantify.enchantmax.apply": "Applica",
@@ -60,6 +61,7 @@
     "gui.enchantify.upgrade.drop": "Clic destro per rimuovere",
     "gui.enchantify.task.cancel": "Annulla attività",
     "gui.enchantify.task.view_graph": "Mostra grafico dell'ordine",
+    "gui.enchantify.task.checklist": "Lista di controllo",
     "gui.enchantify.task.total_cost": "Costo totale in livelli",
     "gui.enchantify.graph.cost": "Costo: %s",
     "message.enchantify.calculating_order": "Calcolo dell'ordine…",

@@ -80,6 +80,12 @@ config screen and persistence (the value shown is the WalksyLib version). Releas
 
 Everything below this line is written by AI, not the maintainer. That is the point of the line: it lets you tell at a glance which words are the maintainer's and which are not.
 
+# Enchantment Tooltips
+
+Hover an enchantment in the maxing menu to see what it does. The Tooltips page of the config picks what the tooltip shows (the name, a short description, the max level and the enchantment's icon) or turns tooltips off. Turn everything but the icon off to see just the picture. The Icon Buttons option in the Labs page (on by default) draws each enchantment as its icon instead of its name, and the name moves into the tooltip.
+
+Descriptions use the `enchantment.<namespace>.<path>.desc` lang keys, the same ones the Enchantment Descriptions mod uses, so modded enchantments that ship those keys get a description too. A resource pack can reword any of them.
+
 # Profiles
 
 A Profile is a remembered loadout; the exact set of enchantments and levels you want, saved once and ready to pour onto any item you press X over.
@@ -120,7 +126,105 @@ Anvils keep score. Every combine raises the prior work penalty, and a clumsy ord
 
 FTT runs the math so you do not have to. Press Y and it hands you the cheapest order to fuse your books and gear together, plus exactly what that order will cost. Bind a key in Controls and you can pull the same plan up as a graph for whatever item you are hovering, a little tree of what marries what and when.
 
+Read the graph left to right. Your item and books start on the left, each number is a merge, and you do them in that order until you reach the finished item on the right. The upper item of each pair goes in the anvil's left slot, the lower one in the right. A red frame means Survival would call that merge Too Expensive.
+
 The solver thinks on its own thread, so even a monster build never stalls your game. You will see a quiet "Calculating..." while it works, then the answer drops in the moment it is ready. It remembers what it solved, so you only pay for the thinking once.
+
+# Controls
+
+Every FTT key lives on one page: open FTT's config and pick **Controls**. Click a key and press the new one; press Escape instead to unbind it. If something else already uses that key, the page tells you. These are the same keys Minecraft's own Controls screen shows, so a change in either place counts in both.
+
+| Action | Default key |
+| --- | --- |
+| Open Enchantmaxxing Menu | X |
+| Open Anvil Ordering Menu | Y |
+| Open Order Graph | Unbound |
+| Open Enchantment Viewer | I |
+
+# Enchantment Viewer
+
+Press I to see every enchantment in your world, vanilla and modded, grouped by the mod that adds it. Click one to open its page. Point at an enchanted book or at an enchantment in the X menu when you press I, or hold the book, and you go straight to that page. Escape takes you back to where you were, your inventory or chest included.
+
+An item with several enchantments, pointed at or held, lists just those so you can pick one. Press I again for the full list. If you just searched for something, move the mouse onto an enchanted item and I opens it instead of typing an "i". This works in JEI, REI and EMI too: in the item list, the bookmarks and on recipe screens. None of them is required.
+
+A page shows the enchantment's id and mod, where it comes from, its max level, rarity, anvil and enchanting table costs, slots, what it cannot be combined with (click one to open its page) and everything it goes on. If a mod like Enchantment Descriptions is installed, its description shows as well.
+
+The Viewer draws at three quarters of your GUI Scale so more fits on screen, and it grows and shrinks with that setting. GUI Scales 1 and 2 are small enough already and stay as they are.
+
+## Your own icons
+
+FTT ships two icon sets; pick one with **Enchantment Icons** in Labs. A resource pack or a mod can add or replace any icon, whichever set is on, with a 16x16 PNG at:
+
+```
+assets/enchantify/textures/gui/sprites/enchantment/<namespace>/<path>.png
+```
+
+`<namespace>:<path>` is the enchantment's id, so Sharpness is `enchantment/minecraft/sharpness.png`. An enchantment without an icon shows as a regular enchanted book, so modded ones work without doing anything.
+
+# The Checklist
+
+Press Y, then click the ☑ beside an item to open its checklist: one line per enchantment it still needs.
+
+| Box | Meaning |
+| --- | --- |
+| Empty | You still need this book. |
+| Yellow bar | Partial. |
+| Red | The constraint: the books your anvil order needs first. Go for these first. |
+| Green check | Ready. |
+
+Red follows the anvil order. It marks the missing books of the first combine you cannot do yet, and once you check those off it moves on to the next combine, so there is always a clear next target.
+
+The word on the right is where the book is: **Inventory**, **Chest** (any container you have opened) or **Villager**. While a book is still missing it says where to get one instead: **Enchanting Table** for anything the table can roll, **Villager** for treasure enchantments like Mending, which can also turn up as loot.
+
+Left-click a line to tick it, right-click to mark it partial, and click again to undo. Your ticks belong to that one item, and the hover guide marks a ticked enchantment with a green check. Apply a book at the anvil and its line drops off.
+
+FTT spots books in your inventory straight away. Open a chest, barrel, shulker box, anvil or a villager's trades and the books there are remembered. Turn on **Autocheck** in Labs to have them marked for you.
+
+Everything is saved per world in `config/ftt/sp/<world>/` or `config/ftt/mp/<server>/`: your ticks with their item in `profiles.json`, the books FTT has seen in `checklist.json`.
+
+# Labs
+
+Experiments live in the config's **Labs** category. They are off until you turn them on, and they may change or disappear.
+
+## Enchantmaxxing Menu
+
+- **Glint** picks how selected enchantments look in the X menu. **Default** is the usual glint, **Purple** is the sweeping glint Minecraft puts on enchanted items, and **Blue Fire** is animated blue flames.
+
+## Anvil Ordering
+
+- **Technical AOM Graph** turns the order graph into the full plan, for when you want to know how it works and not just what to merge. It adds the total levels, steps, rounds, biggest step and final work penalty, the 0, 1, 3, 7, 15, 31, 63 penalty ladder, each merge's level cost, and a table of every anvil use. Purple lines mark what goes in the right slot. Steps in the same round can be done in any order. Point at a step in the graph or the table and it lights up in both.
+- **Vivid** gives the merge groups in the Y menu bright colors: gold for the pairs to merge first, then aqua, pink and white working outward. Without it the same steps are muted sand, slate, mauve and gray.
+
+## Checklist
+
+- **Inline** puts each checklist box right on its book in the Y menu, in place of the ☑ button. Click the book to tick it. A finished book turns gray, and a whole group turns gray once every book in it is finished, so whatever is still light is what you have left to do. The order graph gets the same boxes, and ticking a book in either place ticks it in both.
+- **Autocheck** puts the partial bar on a book by itself once FTT finds one in your inventory, a container you opened or a villager's trades. The green check stays yours to give.
+
+## Enchantment Viewer
+
+- **Condensed** draws the Viewer at half your GUI Scale and boils each page down to pictures. The anvil and green number are the levels a max-level book adds, before work penalties. An enchanting table, emerald or chest means the table, villagers or loot can give it. The barrier marks what it cannot be combined with.
+- **Enchantment Icons** picks the icons in the Enchantment Viewer: **Icon Set 1** is detailed, **Icon Set 2** is one bold symbol each, like status effects.
+
+# The /cftt Command
+
+Building gear in creative mode? Skip the anvil. Hold the item and type `/cftt mending 1`, and it lands on the item in your main hand.
+
+- `/cftt <enchantment>` applies the enchantment's highest level, so `/cftt sharpness` gives Sharpness V.
+- `/cftt <enchantment> <level>` sets exactly that level, up to 255. It replaces the level already on the item, so it can lower one too.
+- `/cftt <enchantment> 0` takes the enchantment off.
+- Hold a plain book and it becomes an enchanted book.
+
+Names tab-complete, modded enchantments included, and `minecraft:` is optional. Like everything else in creative, `/cftt` does not stop you from stacking enchantments that normally clash. It only works while you are in creative mode, and since it runs on your side it works on any world or server where you are.
+
+# Item Notes
+
+Turn on **Item Notes** in its own section under **Labs**. Hold an item in your main hand and type `/citemnote set <text>` in chat to add a note under its enchantments. Type `\n` inside the text to start a new line; long notes wrap on their own.
+
+- `/citemnote` shows the note on the item you are holding.
+- `/citemnote set <text>` adds or replaces it (up to 256 characters).
+- `/citemnote clear` removes it.
+
+Pick the note's color with **Item Note Color** in the same section. Notes stay on your side only: nothing about the item changes, and other players never see them. They are saved per world and per server in `config/ftt/itemnotes/sp/<world>.json` and `config/ftt/itemnotes/mp/<server>.json`. A note follows its item through the anvil, the enchanting table and the grindstone, and wear doesn't affect it. Two items that are exactly alike (same enchantments, name and work penalty) share one note.
 
 # Owo Lib
 

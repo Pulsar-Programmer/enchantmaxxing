@@ -1,0 +1,11 @@
+{
+  "package": "net.nosam08.enchantmaxxing.notes.mixins",
+  "client": [
+    "NotesAnvilMixin",
+    "NotesContainerMixin",
+    "NotesGrindstoneMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

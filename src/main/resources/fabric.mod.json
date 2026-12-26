@@ -18,15 +18,21 @@
 	"accessWidener": "enchantify.accesswidener",
 	"entrypoints": {
 		"client": [
-			"net.nosam08.enchantmaxxing.EnchantifyClient"
+			"net.nosam08.enchantmaxxing.EnchantifyClient",
+			"net.nosam08.enchantmaxxing.notes.ItemNotesClient"
 		],
 
 		"walksylib": [
 			"net.nosam08.enchantmaxxing.config.EnchantifyWalksyApi"
+		],
+
+		"jei_mod_plugin": [
+			"net.nosam08.enchantmaxxing.info.viewers.JeiViewer"
 		]
 	},
 	"mixins": [
-		"enchantify.mixins.json"
+		"enchantify.mixins.json",
+		"itemnotes.mixins.json"
 	],
 	"depends": {
 		"fabricloader": ">=0.16.0",

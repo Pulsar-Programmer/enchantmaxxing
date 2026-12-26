@@ -136,6 +136,10 @@ public abstract class ParentUIComponent extends UIComponent {
         return this;
     }
 
+    public boolean allowOverflow() {
+        return this.allowOverflow;
+    }
+
     // ---------------------------------------------------------------- drawing
 
     @Override

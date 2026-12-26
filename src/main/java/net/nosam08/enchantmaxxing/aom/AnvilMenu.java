@@ -29,7 +29,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.nosam08.enchantmaxxing.aom.actors.AnvilOrdering;
 import net.nosam08.enchantmaxxing.aom.ds.OrderString;
+import net.nosam08.enchantmaxxing.checklist.ChecklistMenu;
 import net.nosam08.enchantmaxxing.emm.component_data.BucketGroupScroller;
+import net.nosam08.enchantmaxxing.labs.InlineChecklist;
+import net.nosam08.enchantmaxxing.labs.LabsConfig;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
@@ -128,7 +131,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         Enchantips.ACTIVE_TASKS.forEach((ItemStackKey k, EnchantmaxProfile v) -> {
             var ordering = AnvilOrdering.request(k, v);
             if (ordering != null) {
-                active_tasks.add(task(k, ordering));
+                active_tasks.add(task(k, v, ordering));
             } else {
                 loading_count++;
                 active_tasks.add(loading_task(k));
@@ -152,16 +155,23 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
             .margins(Insets.vertical(2));
     }
 
-    public UIComponent task(ItemStackKey k, OrderString order){
+    public UIComponent task(ItemStackKey k, EnchantmaxProfile profile, OrderString order){
 
         var x_button = x_button(k, minecraft);
 
-        var graph_button = graph_button(order, minecraft);
+        var graph_button = graph_button(order, profile, minecraft);
 
-        var cost = cost_label(order.cost).margins(Insets.horizontal(2));
+        // The real level total of this order under vanilla's rules, the same figure the graph shows.
+        var cost = cost_label(net.nosam08.enchantmaxxing.aom.graph.PlanItems.total(order)).margins(Insets.horizontal(2));
+
+        // The checklist (#106): its own screen, or boxes on the books with Labs "Inline".
+        var order_row = AnvilMenu.order(order);
+        var buttons = LabsConfig.inline
+            ? Arrays.asList(graph_button, new InlineChecklist(order_row, order, profile), cost, x_button)
+            : Arrays.asList(graph_button, ChecklistMenu.button(k.inner(), profile, order.ordering), order_row, cost, x_button);
 
         var task = UIContainers.horizontalFlow(Sizing.content(), Sizing.content())
-        .children(Arrays.asList(graph_button, AnvilMenu.order(order), cost, x_button))
+        .children(buttons)
         // .padding(Insets.both(0, 2))
         .verticalAlignment(VerticalAlignment.CENTER)
         .horizontalAlignment(HorizontalAlignment.CENTER)
@@ -210,7 +220,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
     }
 
     ///Creates the button that opens the task's combine-order graph.
-    public static UIComponent graph_button(OrderString order, Minecraft minecraft){
+    public static UIComponent graph_button(OrderString order, EnchantmaxProfile profile, Minecraft minecraft){
         LabelComponent label = UIComponents.label(Component.literal("●"));
         label.color(Color.ofArgb(0xFFFFFFFF)); // White
         label.shadow(true);
@@ -228,7 +238,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
 
         label.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
             if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) { // Left click
-                minecraft.gui.setScreen(new net.nosam08.enchantmaxxing.aom.graph.TaskGraphMenu(order.object, order));
+                minecraft.gui.setScreen(new net.nosam08.enchantmaxxing.aom.graph.TaskGraphMenu(order, profile));
                 minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 1.0F);
                 return true;
             }
@@ -306,14 +316,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
 
     /** Creates a pair of items. */
     public static UIComponent item_pair(UIComponent left, UIComponent right){
-        var container = UIContainers.horizontalFlow(Sizing.content(), Sizing.content())
-        .children(Arrays.asList(left, right))
-        // .padding(Insets.both(0, 2))
-        .surface(Surface.PANEL_INSET) //WELLS effect 
-        .verticalAlignment(VerticalAlignment.CENTER)
-        .horizontalAlignment(HorizontalAlignment.CENTER)
-        .margins(Insets.both(1, 1));
-        return container;
+        return new MergePair(left, right);
     }
 
     /** Exactly item but handles if OBJ is given. To be used with the order component creator. */

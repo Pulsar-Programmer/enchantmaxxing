@@ -35,6 +35,7 @@
     "key.enchantify.opengui": "Otwórz menu modyfikacji Enchantmaxxing",
     "key.enchantify.ordering": "Otwórz menu kolejności na kowadle",
     "key.enchantify.graph": "Otwórz graf kolejności dla wskazanego przedmiotu",
+    "key.enchantify.viewer": "Otwórz przeglądarkę zaklęć",
 
     "option.enchantify.enchantmax.back": "Wstecz",
     "option.enchantify.enchantmax.apply": "Zastosuj",
@@ -60,6 +61,7 @@
     "gui.enchantify.upgrade.drop": "Prawy przycisk, aby usunąć",
     "gui.enchantify.task.cancel": "Anuluj zadanie",
     "gui.enchantify.task.view_graph": "Pokaż graf kolejności",
+    "gui.enchantify.task.checklist": "Lista kontrolna",
     "gui.enchantify.task.total_cost": "Łączny koszt w poziomach",
     "gui.enchantify.graph.cost": "Koszt: %s",
     "message.enchantify.calculating_order": "Obliczanie kolejności…",

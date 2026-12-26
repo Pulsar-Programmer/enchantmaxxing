@@ -148,6 +148,20 @@ public class ScrollContainer<C extends UIComponent> extends ParentUIComponent {
         if (instant) this.currentScrollPosition = this.scrollOffset;
     }
 
+    /**
+     * Scrolls just far enough that {@code target} (a descendant) sits inside the viewport. Measures from
+     * where the current scroll will come to rest, so it stays right while smooth scrolling is under way.
+     */
+    public void scrollToShow(UIComponent target) {
+        if (this.maxScroll <= 0) return;
+        boolean vertical = this.vertical();
+        double unscrolled = (vertical ? target.y() - this.y - this.padding.top() : target.x() - this.x - this.padding.left())
+            + Math.round(this.currentScrollPosition);
+        double overshoot = unscrolled + (vertical ? target.height() : target.width()) - this.viewport();
+        // The leading edge wins when the target is longer than the viewport.
+        this.scrollTo(Math.min(unscrolled, Math.max(overshoot, this.scrollOffset)));
+    }
+
     @Override
     public boolean onMouseScroll(double mouseX, double mouseY, double amount) {
         if (this.canReach(this.child, mouseX, mouseY) && this.child.onMouseScroll(mouseX, mouseY, amount)) {

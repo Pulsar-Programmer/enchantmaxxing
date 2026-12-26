@@ -119,7 +119,7 @@ class ReleaseChecksTest {
             }
         }
         for (var o : CurseOrderOptions.values()) used.add(o.toString());
-        // KeyMapping.Category(enchantify:main) shows "key.category.enchantify.main".
+        // FttControls puts the keybinds under this heading in the Controls screen.
         used.add("key.category.enchantify.main");
 
         var missing = new ArrayList<String>();

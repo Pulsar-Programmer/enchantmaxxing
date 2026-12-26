@@ -35,6 +35,7 @@
     "key.enchantify.opengui": "Ouvrir le menu de modification Enchantmaxxing",
     "key.enchantify.ordering": "Ouvrir le menu d'ordre à l'enclume",
     "key.enchantify.graph": "Ouvrir le graphe d'ordre de l'objet survolé",
+    "key.enchantify.viewer": "Ouvrir le catalogue des enchantements",
 
     "option.enchantify.enchantmax.back": "Retour",
     "option.enchantify.enchantmax.apply": "Appliquer",
@@ -60,6 +61,7 @@
     "gui.enchantify.upgrade.drop": "Clic droit pour retirer",
     "gui.enchantify.task.cancel": "Annuler la tâche",
     "gui.enchantify.task.view_graph": "Voir le graphe d'ordre",
+    "gui.enchantify.task.checklist": "Liste de contrôle",
     "gui.enchantify.task.total_cost": "Coût total en niveaux",
     "gui.enchantify.graph.cost": "Coût : %s",
     "message.enchantify.calculating_order": "Calcul de l'ordre…",

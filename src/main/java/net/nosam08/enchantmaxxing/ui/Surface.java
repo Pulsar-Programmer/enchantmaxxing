@@ -26,8 +26,14 @@ public interface Surface {
     /** Dark gray panel with a black rim and a soft bevel. */
     Surface DARK_PANEL = (context, component) -> Panels.panel(context, component.x(), component.y(), component.width(), component.height(), true);
 
+    /** Fill of a grayed-out well. */
+    int GRAY = 0xFF434343;
+
     /** Recessed well, like an inventory slot. */
-    Surface PANEL_INSET = (context, component) -> Panels.inset(context, component.x(), component.y(), component.width(), component.height());
+    Surface PANEL_INSET = (context, component) -> Panels.inset(context, component.x(), component.y(), component.width(), component.height(), 0xFF8B8B8B, 0xFF373737, 0xFFFFFFFF);
+
+    /** The same well, grayed out. */
+    Surface PANEL_INSET_GRAY = (context, component) -> Panels.inset(context, component.x(), component.y(), component.width(), component.height(), GRAY, 0xFF2A2A2A, 0xFF585858);
 
     /** A one-pixel border of the given ARGB color. */
     static Surface outline(int color) {
@@ -78,13 +84,13 @@ public interface Surface {
             context.fill(x + w - 2, y + 2, x + w - 1, y + h - 2, shade);
         }
 
-        static void inset(GuiGraphicsExtractor context, int x, int y, int w, int h) {
+        static void inset(GuiGraphicsExtractor context, int x, int y, int w, int h, int fill, int shade, int light) {
             if (w <= 0 || h <= 0) return;
-            context.fill(x, y, x + w, y + h, 0xFF8B8B8B);
-            context.fill(x, y, x + w - 1, y + 1, 0xFF373737);
-            context.fill(x, y + 1, x + 1, y + h - 1, 0xFF373737);
-            context.fill(x + 1, y + h - 1, x + w, y + h, 0xFFFFFFFF);
-            context.fill(x + w - 1, y + 1, x + w, y + h - 1, 0xFFFFFFFF);
+            context.fill(x, y, x + w, y + h, fill);
+            context.fill(x, y, x + w - 1, y + 1, shade);
+            context.fill(x, y + 1, x + 1, y + h - 1, shade);
+            context.fill(x + 1, y + h - 1, x + w, y + h, light);
+            context.fill(x + w - 1, y + 1, x + w, y + h - 1, light);
         }
     }
 }
