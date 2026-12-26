@@ -125,7 +125,9 @@ Every FTT key lives on one page: open FTT's config and pick **Controls**. Click 
 
 # Enchantment Viewer
 
-Press I to see every enchantment in your world, vanilla and modded, grouped by the mod that adds it. Click one to open its page. Point at an enchanted book or at an enchantment in the X menu when you press I, or hold the book, and you go straight to that page. Escape takes you back.
+Press I to see every enchantment in your world, vanilla and modded, grouped by the mod that adds it. Click one to open its page. Point at an enchanted book or at an enchantment in the X menu when you press I, or hold the book, and you go straight to that page. Escape takes you back to where you were, your inventory or chest included.
+
+An item with several enchantments, pointed at or held, lists just those so you can pick one. Press I again for the full list. If you just searched for something, move the mouse onto an enchanted item and I opens it instead of typing an "i". This works in JEI, REI and EMI too: in the item list, the bookmarks and on recipe screens. None of them is required.
 
 A page shows the enchantment's id and mod, where it comes from, its max level, rarity, anvil and enchanting table costs, slots, what it cannot be combined with (click one to open its page) and everything it goes on. If a mod like Enchantment Descriptions is installed, its description shows as well.
 

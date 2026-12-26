@@ -29,20 +29,25 @@ class EnchantmentEntry extends UIComponent {
     private boolean clicked = false;
 
     EnchantmentEntry(Holder<Enchantment> enchantment, int width, Runnable onPress) {
+        this(enchantment, 0, width, onPress);
+    }
+
+    /** With the level after the name, unless it is 0. */
+    EnchantmentEntry(Holder<Enchantment> enchantment, int level, int width, Runnable onPress) {
         super(Sizing.fixed(width), Sizing.fixed(HEIGHT));
         this.icon = new EnchantmentIcon(enchantment);
-        this.name = name(enchantment);
+        this.name = EnchantmaxMenu.enchantment_text(enchantment, level);
         this.onPress = onPress;
         this.cursorStyle(CursorStyle.HAND);
     }
 
     /** The width that fits this enchantment's whole name. */
     static int widthFor(Holder<Enchantment> enchantment) {
-        return PAD + ICON + GAP + Minecraft.getInstance().font.width(name(enchantment)) + GAP;
+        return widthFor(enchantment, 0);
     }
 
-    private static Component name(Holder<Enchantment> enchantment) {
-        return EnchantmaxMenu.enchantment_text(enchantment, 0);
+    static int widthFor(Holder<Enchantment> enchantment, int level) {
+        return PAD + ICON + GAP + Minecraft.getInstance().font.width(EnchantmaxMenu.enchantment_text(enchantment, level)) + GAP;
     }
 
     @Override
