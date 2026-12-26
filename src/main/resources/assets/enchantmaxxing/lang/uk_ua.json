@@ -38,6 +38,7 @@
 
     "option.enchantify.enchantmax.back": "Назад",
     "option.enchantify.enchantmax.apply": "Застосувати",
+    "option.enchantify.enchantmax.clear": "Очистити",
     "enchantment.level.0": "Ø",
 
     "gui.enchantify.profile.none": "Немає",
@@ -47,6 +48,12 @@
     "gui.enchantify.profile.save": "Зберегти профіль",
     "gui.enchantify.profile.delete": "Видалити профіль",
     "gui.enchantify.profile.create": "Створити профіль",
+
+    "gui.enchantify.stars.lit": "Запалено зірок: %s",
+    "gui.enchantify.stars.on_item": "На предметі: %s",
+    "gui.enchantify.stars.rivals": "Не поєднується з: %s",
+    "gui.enchantify.stars.complete": "Сузір'я зібрано",
+    "gui.enchantify.stars.hint": "Натисніть на назву для найвищого рівня або на зірку для потрібного рівня",
 
     "gui.enchantify.calculating": "Обчислення…",
     "gui.enchantify.task.cancel": "Скасувати завдання",

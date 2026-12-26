@@ -32,6 +32,7 @@ class ConfigTest {
         assertFalse(c.do_afterfuse);
         assertFalse(c.anvil_apply_sound);
         assertFalse(c.do_fancy_menu);
+        assertFalse(c.classic_menu);
         assertEquals(CurseOrderOptions.BOTTOM, c.curse_order);
         assertEquals(0xFFA500, c.hoverColor.getRGB() & 0xFFFFFF);
     }

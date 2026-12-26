@@ -38,6 +38,7 @@
 
     "option.enchantify.enchantmax.back": "Wstecz",
     "option.enchantify.enchantmax.apply": "Zastosuj",
+    "option.enchantify.enchantmax.clear": "Wyczyść",
     "enchantment.level.0": "Ø",
 
     "gui.enchantify.profile.none": "Brak",
@@ -47,6 +48,12 @@
     "gui.enchantify.profile.save": "Zapisz profil",
     "gui.enchantify.profile.delete": "Usuń profil",
     "gui.enchantify.profile.create": "Utwórz profil",
+
+    "gui.enchantify.stars.lit": "Zapalone gwiazdy: %s",
+    "gui.enchantify.stars.on_item": "Na przedmiocie: %s",
+    "gui.enchantify.stars.rivals": "Nie łączy się z: %s",
+    "gui.enchantify.stars.complete": "Gwiazdozbiór ukończony",
+    "gui.enchantify.stars.hint": "Kliknij nazwę, aby wybrać najwyższy poziom, lub gwiazdę, aby wybrać dowolny",
 
     "gui.enchantify.calculating": "Obliczanie…",
     "gui.enchantify.task.cancel": "Anuluj zadanie",

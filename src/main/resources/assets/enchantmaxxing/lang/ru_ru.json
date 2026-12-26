@@ -38,6 +38,7 @@
 
     "option.enchantify.enchantmax.back": "Назад",
     "option.enchantify.enchantmax.apply": "Применить",
+    "option.enchantify.enchantmax.clear": "Очистить",
     "enchantment.level.0": "Ø",
 
     "gui.enchantify.profile.none": "Нет",
@@ -47,6 +48,12 @@
     "gui.enchantify.profile.save": "Сохранить профиль",
     "gui.enchantify.profile.delete": "Удалить профиль",
     "gui.enchantify.profile.create": "Создать профиль",
+
+    "gui.enchantify.stars.lit": "Зажжено звёзд: %s",
+    "gui.enchantify.stars.on_item": "На предмете: %s",
+    "gui.enchantify.stars.rivals": "Не сочетается с: %s",
+    "gui.enchantify.stars.complete": "Созвездие собрано",
+    "gui.enchantify.stars.hint": "Нажмите на название для высшего уровня или на звезду для нужного уровня",
 
     "gui.enchantify.calculating": "Расчёт…",
     "gui.enchantify.task.cancel": "Отменить задачу",

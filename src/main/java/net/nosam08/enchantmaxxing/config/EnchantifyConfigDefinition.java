@@ -50,12 +50,15 @@ public class EnchantifyConfigDefinition implements WalksyLibConfig {
             .option(bool("Anvil Apply Sound",
                 () -> cfg.anvil_apply_sound, def.anvil_apply_sound, v -> cfg.anvil_apply_sound = v,
                 "Determines whether to use the Anvil sound when clicking apply to your item."))
+            .option(bool("Classic Menu",
+                () -> cfg.classic_menu, def.classic_menu, v -> cfg.classic_menu = v,
+                "Opens the older list of buttons instead of the star chart."))
             .option(bool("Fancy Menu",
                 () -> cfg.do_fancy_menu, def.do_fancy_menu, v -> cfg.do_fancy_menu = v,
                 "Determines whether to implement the fancy menu or the regular one."))
             .option(bool("Toggle Max Level",
                 () -> cfg.toggle_max_level, def.toggle_max_level, v -> cfg.toggle_max_level = v,
-                "Clicking an enchantment picks its highest level, and clicking again deselects it. Turn off to choose levels with buttons."))
+                "In the Classic Menu, clicking an enchantment picks its highest level, and clicking again deselects it. Turn off to choose levels with buttons."))
             .option(bool("Force Combinable Enchantments",
                 () -> cfg.force_combinable, def.force_combinable, v -> cfg.force_combinable = v,
                 "Ignores enchantment exclusivity so any enchantments can be combined (e.g. all protections)."))

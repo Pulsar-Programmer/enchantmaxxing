@@ -38,6 +38,7 @@
 
     "option.enchantify.enchantmax.back": "Kembali",
     "option.enchantify.enchantmax.apply": "Terapkan",
+    "option.enchantify.enchantmax.clear": "Hapus",
     "enchantment.level.0": "Ø",
 
     "gui.enchantify.profile.none": "Tidak ada",
@@ -47,6 +48,12 @@
     "gui.enchantify.profile.save": "Simpan profil",
     "gui.enchantify.profile.delete": "Hapus profil",
     "gui.enchantify.profile.create": "Buat profil",
+
+    "gui.enchantify.stars.lit": "Bintang menyala: %s",
+    "gui.enchantify.stars.on_item": "Pada item: %s",
+    "gui.enchantify.stars.rivals": "Tidak bisa digabung dengan %s",
+    "gui.enchantify.stars.complete": "Rasi bintang lengkap",
+    "gui.enchantify.stars.hint": "Klik nama untuk level tertinggi, atau bintang untuk level yang diinginkan",
 
     "gui.enchantify.calculating": "Menghitung…",
     "gui.enchantify.task.cancel": "Batalkan tugas",

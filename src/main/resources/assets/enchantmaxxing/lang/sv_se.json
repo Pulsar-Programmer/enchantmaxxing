@@ -38,6 +38,7 @@
 
     "option.enchantify.enchantmax.back": "Tillbaka",
     "option.enchantify.enchantmax.apply": "Applicera",
+    "option.enchantify.enchantmax.clear": "Rensa",
     "enchantment.level.0": "Ø",
 
     "gui.enchantify.profile.none": "Ingen",
@@ -47,6 +48,12 @@
     "gui.enchantify.profile.save": "Spara profil",
     "gui.enchantify.profile.delete": "Ta bort profil",
     "gui.enchantify.profile.create": "Skapa profil",
+
+    "gui.enchantify.stars.lit": "Tända stjärnor: %s",
+    "gui.enchantify.stars.on_item": "På föremålet: %s",
+    "gui.enchantify.stars.rivals": "Går inte ihop med %s",
+    "gui.enchantify.stars.complete": "Stjärnbilden är klar",
+    "gui.enchantify.stars.hint": "Klicka på ett namn för högsta nivån, eller på en stjärna för nivån du vill ha",
 
     "gui.enchantify.calculating": "Beräknar…",
     "gui.enchantify.task.cancel": "Avbryt uppgift",

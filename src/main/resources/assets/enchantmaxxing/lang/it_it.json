@@ -38,6 +38,7 @@
 
     "option.enchantify.enchantmax.back": "Indietro",
     "option.enchantify.enchantmax.apply": "Applica",
+    "option.enchantify.enchantmax.clear": "Cancella",
     "enchantment.level.0": "Ø",
 
     "gui.enchantify.profile.none": "Nessuno",
@@ -47,6 +48,12 @@
     "gui.enchantify.profile.save": "Salva profilo",
     "gui.enchantify.profile.delete": "Elimina profilo",
     "gui.enchantify.profile.create": "Crea profilo",
+
+    "gui.enchantify.stars.lit": "Stelle accese: %s",
+    "gui.enchantify.stars.on_item": "Sull'oggetto: %s",
+    "gui.enchantify.stars.rivals": "Non combinabile con %s",
+    "gui.enchantify.stars.complete": "Costellazione completa",
+    "gui.enchantify.stars.hint": "Clicca un nome per il livello massimo, o una stella per il livello che vuoi",
 
     "gui.enchantify.calculating": "Calcolo in corso…",
     "gui.enchantify.task.cancel": "Annulla attività",

@@ -38,6 +38,7 @@
 
     "option.enchantify.enchantmax.back": "Back",
     "option.enchantify.enchantmax.apply": "Apply",
+    "option.enchantify.enchantmax.clear": "Clear",
     "enchantment.level.0": "Ø",
 
     "gui.enchantify.profile.none": "None",
@@ -47,6 +48,12 @@
     "gui.enchantify.profile.save": "Save Profile",
     "gui.enchantify.profile.delete": "Delete Profile",
     "gui.enchantify.profile.create": "Create Profile",
+
+    "gui.enchantify.stars.lit": "Stars lit: %s",
+    "gui.enchantify.stars.on_item": "On the item: %s",
+    "gui.enchantify.stars.rivals": "Can't go with %s",
+    "gui.enchantify.stars.complete": "Constellation complete",
+    "gui.enchantify.stars.hint": "Click a name for its highest level, or a star for the level you want",
 
     "gui.enchantify.calculating": "Calculating…",
     "gui.enchantify.task.cancel": "Cancel Task",

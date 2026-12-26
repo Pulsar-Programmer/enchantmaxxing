@@ -27,6 +27,7 @@ import net.nosam08.enchantmaxxing.config.EnchantifyConfig;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
 import net.nosam08.enchantmaxxing.emm.ds.ArchetypesInsert;
+import net.nosam08.enchantmaxxing.emm.stars.StarChartMenu;
 import net.nosam08.enchantmaxxing.mixins.HandledScreenAccessor;
 import net.nosam08.enchantmaxxing.profiles.ProfileStore;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
@@ -99,6 +100,10 @@ public class EnchantifyClient implements ClientModInitializer {
         ScreenEvents.BEFORE_INIT.register((client, _screen, scaledWidth, scaledHeight) -> {
 			ScreenKeyboardEvents.afterKeyPress(_screen).register((screen, keyInput) -> {
                 if (screen instanceof net.minecraft.client.gui.screens.ChatScreen || screen instanceof net.minecraft.client.gui.screens.DeathScreen) {
+                    return;
+                }
+                // Letters typed into a profile name aren't hotkeys.
+                if (screen instanceof StarChartMenu chart && chart.typing()) {
                     return;
                 }
                 if (MAXXING.matches(keyInput)) {
@@ -197,7 +202,7 @@ public class EnchantifyClient implements ClientModInitializer {
             //     Enchantify.LOGGER.info(bucketGroup.display());
             // }
 
-            client.gui.setScreen(EnchantmaxMenu.direct(item, instructions));
+            client.gui.setScreen(CONFIG.classic_menu ? EnchantmaxMenu.direct(item, instructions) : new StarChartMenu(item, instructions));
         } else {
             var instructions = EnchantmaxBuilder.build_afterfuse(item);
             if(instructions.rows.isEmpty()){

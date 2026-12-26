@@ -38,6 +38,7 @@
 
     "option.enchantify.enchantmax.back": "Zpět",
     "option.enchantify.enchantmax.apply": "Použít",
+    "option.enchantify.enchantmax.clear": "Vymazat",
     "enchantment.level.0": "Ø",
 
     "gui.enchantify.profile.none": "Žádný",
@@ -47,6 +48,12 @@
     "gui.enchantify.profile.save": "Uložit profil",
     "gui.enchantify.profile.delete": "Smazat profil",
     "gui.enchantify.profile.create": "Vytvořit profil",
+
+    "gui.enchantify.stars.lit": "Rozsvícené hvězdy: %s",
+    "gui.enchantify.stars.on_item": "Na předmětu: %s",
+    "gui.enchantify.stars.rivals": "Nelze kombinovat s: %s",
+    "gui.enchantify.stars.complete": "Souhvězdí je kompletní",
+    "gui.enchantify.stars.hint": "Klikni na název pro nejvyšší úroveň, nebo na hvězdu pro úroveň, kterou chceš",
 
     "gui.enchantify.calculating": "Výpočet…",
     "gui.enchantify.task.cancel": "Zrušit úkol",
