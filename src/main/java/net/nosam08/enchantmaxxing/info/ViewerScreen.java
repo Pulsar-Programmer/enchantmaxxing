@@ -3,6 +3,7 @@ package net.nosam08.enchantmaxxing.info;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -103,6 +104,9 @@ abstract class ViewerScreen extends BaseUIScreen<ScaledContainer<ScrollContainer
 
     @Override
     public void onClose() {
-        this.minecraft.gui.setScreen(this.parent);
+        // The server may have closed the chest meanwhile, say because it was broken.
+        boolean gone = this.parent instanceof AbstractContainerScreen<?> container
+            && (this.minecraft.player == null || this.minecraft.player.containerMenu != container.getMenu());
+        this.minecraft.gui.setScreen(gone ? null : this.parent);
     }
 }

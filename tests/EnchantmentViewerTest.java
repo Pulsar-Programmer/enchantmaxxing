@@ -13,6 +13,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.nosam08.enchantmaxxing.info.EnchantmentSprites;
 import net.nosam08.enchantmaxxing.info.IconSet;
+import net.nosam08.enchantmaxxing.info.SearchFocus;
 import net.nosam08.enchantmaxxing.info.viewers.RecipeViewers;
 import net.nosam08.enchantmaxxing.labs.LabsConfig;
 import net.nosam08.enchantmaxxing.ui.*;
@@ -99,5 +100,20 @@ class EnchantmentViewerTest {
         Mc.boot();
         assertFalse(RecipeViewers.typing());
         assertTrue(RecipeViewers.hovered(null).isEmpty());
+    }
+
+    @Test
+    void movingTheMouseAfterSearchingEndsTheTyping() {
+        var focus = new SearchFocus();
+        focus.tick(true);
+        assertTrue(focus.pointing(0, 0), "the box was left focused earlier");
+        focus.tick(false);
+        focus.tick(true);
+        assertFalse(focus.pointing(500, 500), "the box was just clicked");
+        focus.typed(500, 500);
+        assertFalse(focus.pointing(503, 500), "only a nudge");
+        assertTrue(focus.pointing(500, 540));
+        focus.typed(500, 540);
+        assertFalse(focus.pointing(500, 540), "typing again");
     }
 }
