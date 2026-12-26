@@ -45,9 +45,16 @@ public final class UpgradeBoard<K> {
     /** One row of the screen. */
     public static final class Tier<K> {
         public final List<Option<K>> options;
+        /** Belongs to the same group of conflicts as the row above it. */
+        public final boolean joined;
 
         public Tier(List<Option<K>> options) {
+            this(options, false);
+        }
+
+        public Tier(List<Option<K>> options, boolean joined) {
             this.options = List.copyOf(options);
+            this.joined = joined;
         }
 
         public List<Option<K>> picked() {
@@ -56,11 +63,13 @@ public final class UpgradeBoard<K> {
     }
 
     private final List<Tier<K>> tiers;
+    private final List<Option<K>> all;
     private final BiPredicate<K, K> conflicts;
 
     /** @param conflicts whether two enchantments refuse to share an item; asked in both directions */
     public UpgradeBoard(List<Tier<K>> tiers, BiPredicate<K, K> conflicts) {
         this.tiers = List.copyOf(tiers);
+        this.all = this.tiers.stream().flatMap(tier -> tier.options.stream()).toList();
         this.conflicts = conflicts;
     }
 
@@ -105,9 +114,17 @@ public final class UpgradeBoard<K> {
 
     /** Every option, in board order. */
     public List<Option<K>> all() {
-        var out = new ArrayList<Option<K>>();
-        for (Tier<K> tier : this.tiers) out.addAll(tier.options);
-        return out;
+        return this.all;
+    }
+
+    /** Whether picking {@code option} would take the pick off {@code other}. */
+    public boolean drops(Option<K> option, Option<K> other) {
+        return other.picked() && !option.finished() && this.conflict(option, other);
+    }
+
+    /** Whether two options share a row. */
+    public boolean same_tier(Option<K> a, Option<K> b) {
+        return this.tiers.stream().anyMatch(tier -> tier.options.contains(a) && tier.options.contains(b));
     }
 
     /** Every picked option, in board order. */

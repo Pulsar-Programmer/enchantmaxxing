@@ -98,6 +98,15 @@ Modded enchantments can conflict in long chains, and the X menu then repeats the
 
 Scroll from anywhere on the screen. Swipe sideways, hold Shift, or drag the bar under a well to move a wide group.
 
+That is the Classic menu. The other two [Menu Styles](#enchantmaxxing-menu) split a big tangle into choices instead, sets where everything excludes everything else, so five enchantment mods at once stay readable:
+
+- **DRG** gives each choice its own row, and the rows of one tangle form a single block. The enchantments left over share the last row, joined by gray lines because they all go together.
+- **Star Chart** puts each choice under its own bracket. A tangle that doesn't fit one page gets pages of its own.
+- Two choices can still clash here and there. Point at an enchantment and the picks it would replace turn red, wherever they are.
+- Dragging round the star chart swaps within a choice, but passes over anything that would undo a pick from another one. Click to swap those.
+
+Small groups look the same either way, so nothing changes without mods.
+
 # Profiles
 
 A Profile is a remembered loadout; the exact set of enchantments and levels you want, saved once and ready to pour onto any item you press X over.
@@ -268,7 +277,7 @@ built-in UI code, so newer rows show "—" in the Owo Lib column of the Dependen
 
 Set **Menu Style** in Labs to **DRG** and X opens an upgrade bench, after the gear modifications in Deep Rock Galactic. Your item floats on the left with a readout of the build so far; the right side is rows of diamonds.
 
-- Every enchantment is one diamond. In a row, a gray line between two diamonds means they go together. No line means one or the other, so picking one drops its rival.
+- Every enchantment is one diamond. In a row, a gray line between two diamonds means they go together. No line means one or the other, so picking one drops its rival. Point at a diamond and the picks it would replace turn red.
 - With **Toggle Max Level** on, a click switches a diamond on at its highest level, and another click switches it off.
 - With it off, a click pops up the levels. Click the one you want, or the red `✕` to take the enchantment off. A right-click on the diamond takes it off too.
 - Gray means it's already on the item.
@@ -287,6 +296,6 @@ Set **Menu Style** in Labs to **Star Chart** and X opens a star chart. Each ench
 - With **Toggle Max Level** on, each ray has one point, the highest level. Turn it off to click a point, or drag along a ray, for an exact level; the mouse wheel then changes it by one. A right click clears it.
 - Enchantments that exclude each other are joined by a bracket. Clicking one replaces the other.
 - Blue points are levels the item already has.
-- Books have two pages. Scroll over empty space or use the arrows.
+- Books and heavily modded items take several pages, one dot each. Scroll over empty space, click a dot or use the arrows. A dot is gold when its page has picks, and red when the enchantment under the mouse would replace one of them.
 
 Turn **Icon Buttons** off in Labs to see names around the circle instead of icons, as in the picture.

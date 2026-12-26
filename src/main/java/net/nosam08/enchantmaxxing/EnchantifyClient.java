@@ -31,10 +31,12 @@ import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenuAfterfuse;
 import net.nosam08.enchantmaxxing.emm.ds.ArchetypesInsert;
+import net.nosam08.enchantmaxxing.emm.slots.MenuEntries;
 import net.nosam08.enchantmaxxing.emm.stars.StarChartMenu;
 import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeMenu;
 import net.nosam08.enchantmaxxing.info.EnchantmentViewer;
 import net.nosam08.enchantmaxxing.labs.LabsConfig;
+import net.nosam08.enchantmaxxing.labs.MenuStyle;
 import net.nosam08.enchantmaxxing.mixins.HandledScreenAccessor;
 import net.nosam08.enchantmaxxing.profiles.ProfileStore;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
@@ -185,6 +187,16 @@ public class EnchantifyClient implements ClientModInitializer {
             }
         }
 
+        if(LabsConfig.menu_style != MenuStyle.CLASSIC){
+            var entries = MenuEntries.of(item);
+            if(entries.isEmpty()){
+                return;
+            }
+
+            client.gui.setScreen(LabsConfig.menu_style == MenuStyle.DRG ? new UpgradeMenu(item, entries) : new StarChartMenu(item, entries));
+            return;
+        }
+
         if(!CONFIG.do_afterfuse){
             var instructions = EnchantmaxBuilder.build_direct(item);
             if(instructions.isEmpty()){
@@ -195,11 +207,7 @@ public class EnchantifyClient implements ClientModInitializer {
             //     Enchantify.LOGGER.info(bucketGroup.display());
             // }
 
-            client.gui.setScreen(switch(LabsConfig.menu_style){
-                case CLASSIC -> EnchantmaxMenu.direct(item, instructions);
-                case STAR_CHART -> new StarChartMenu(item, instructions);
-                case DRG -> new UpgradeMenu(item, instructions);
-            });
+            client.gui.setScreen(EnchantmaxMenu.direct(item, instructions));
         } else {
             var plan = EnchantmaxBuilder.build_afterfuse_plan(item);
             if(plan.groups().isEmpty()){

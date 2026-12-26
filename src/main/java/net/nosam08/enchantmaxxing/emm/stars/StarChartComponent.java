@@ -26,6 +26,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
 import net.nosam08.enchantmaxxing.emm.component_data.EnchantmentTooltips;
+import net.nosam08.enchantmaxxing.emm.slots.RivalNames;
 import net.nosam08.enchantmaxxing.emm.stars.ChartLayout.Box;
 import net.nosam08.enchantmaxxing.emm.stars.ChartLayout.Hit;
 import net.nosam08.enchantmaxxing.emm.stars.ChartLayout.Ray;
@@ -41,12 +42,12 @@ import net.nosam08.enchantmaxxing.ui.UIComponent;
  */
 public class StarChartComponent extends UIComponent {
 
-    private static final int GOLD = 0xFFFFD75E;
+    static final int GOLD = 0xFFFFD75E;
     private static final int ON_ITEM = 0xFF7FE9FF;
-    private static final int IDLE = 0xFFB9ACE0;
-    private static final int DIM = 0xFF6D6688;
+    static final int IDLE = 0xFFB9ACE0;
+    static final int DIM = 0xFF6D6688;
     private static final int CURSE = 0xFFFA655D;
-    private static final int RIVAL = 0xFFFF6B6B;
+    static final int RIVAL = 0xFFFF6B6B;
 
     /** The enchanting table's own letters. */
     private static final Style RUNES = Style.EMPTY.withFont(new FontDescription.Resource(Identifier.withDefaultNamespace("alt")));
@@ -153,6 +154,12 @@ public class StarChartComponent extends UIComponent {
     private Component name(Star star, int level) {
         // The same wording as everywhere else in the mod, without its colors.
         return Component.literal(EnchantmaxMenu.enchantment_text(this.holders.get(star.id), level).getString());
+    }
+
+    /** The star under the mouse, or null. */
+    @Nullable
+    Star pointed() {
+        return this.pointed == null ? null : this.pointed.star;
     }
 
     /** The enchantment under the mouse, or null. */
@@ -449,9 +456,8 @@ public class StarChartComponent extends UIComponent {
             if (maxLevel != null) lines.add(maxLevel);
             if (star.base > 0) lines.add(Component.translatable("gui.enchantify.stars.on_item", star.base > 10 ? Component.literal(Integer.toString(star.base)) : Component.translatable("enchantment.level." + star.base)));
             if (!star.rivals().isEmpty()) {
-                var names = new ArrayList<String>();
-                for (Star rival : star.rivals()) names.add(this.name(rival, 0).getString());
-                lines.add(Component.translatable("gui.enchantify.stars.rivals", String.join(", ", names)));
+                lines.add(Component.translatable("gui.enchantify.stars.rivals", RivalNames.of(star.rivals(), Star::chosen,
+                    rival -> StarChart.sameFamily(star, rival), rival -> this.name(rival, 0).getString())));
             }
         } else {
             lines.add(this.item.getHoverName());

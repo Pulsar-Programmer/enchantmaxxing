@@ -1,7 +1,9 @@
 package net.nosam08.enchantmaxxing.emm.upgrade;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import org.jetbrains.annotations.Nullable;
@@ -30,18 +32,24 @@ class ShowcaseComponent extends UIComponent {
     private final ItemStack item;
     private final UpgradeBoard<Holder<Enchantment>> board;
     private final Supplier<List<Detail>> details;
+    private final Predicate<Option<Holder<Enchantment>>> losing;
 
     private float time = 0f;
     /** Ticks left of the flash that answers a new pick. */
     private float flash = 0f;
     private static final float FLASH_TICKS = 9f;
 
-    /** @param details what to say about the diamond under the mouse, asked every frame */
-    ShowcaseComponent(ItemStack item, UpgradeBoard<Holder<Enchantment>> board, Supplier<List<Detail>> details) {
+    /**
+     * @param details what to say about the diamond under the mouse, asked every frame
+     * @param losing whether a pick would be lost to the diamond under the mouse
+     */
+    ShowcaseComponent(ItemStack item, UpgradeBoard<Holder<Enchantment>> board, Supplier<List<Detail>> details,
+                      Predicate<Option<Holder<Enchantment>>> losing) {
         super(Sizing.fill(), Sizing.fill());
         this.item = item;
         this.board = board;
         this.details = details;
+        this.losing = losing;
     }
 
     void flash() {
@@ -162,6 +170,8 @@ class ShowcaseComponent extends UIComponent {
         var font = Minecraft.getInstance().font;
         var build = this.build();
         int max = this.max_lines();
+        // Picks about to be lost must not hide behind the "+3" of a long build.
+        if (build.size() > max) build = build.stream().sorted(Comparator.comparing(o -> !this.losing.test(o))).toList();
         int lines = Math.max(1, Math.min(max, build.size()));
         int box_h = this.readout_height(lines);
         int left = this.x + PAD, right = this.x + this.width - PAD;
@@ -182,7 +192,8 @@ class ShowcaseComponent extends UIComponent {
             var option = build.get(i);
             Component value = option.max > 1 ? UpgradeArt.numeral(option.level()) : Component.literal("+");
             boolean picked = option.picked();
-            int color = !picked ? UpgradeArt.OWNED : option.key.is(EnchantmentTags.CURSE) ? UpgradeArt.CURSE_BRIGHT : UpgradeArt.GOLD;
+            boolean losing = this.losing.test(option);
+            int color = !picked ? UpgradeArt.OWNED : losing || option.key.is(EnchantmentTags.CURSE) ? UpgradeArt.CURSE_BRIGHT : UpgradeArt.GOLD;
             int value_x = right - 3 - font.width(value);
             context.text(font, value, value_x, y, color, true);
             int name_room = value_x - left - 10;
@@ -192,7 +203,7 @@ class ShowcaseComponent extends UIComponent {
                 context.text(font, from, from_x, y, UpgradeArt.TEXT_DIM, true);
                 name_room = from_x - left - 10;
             }
-            context.text(font, UpgradeArt.fit(UpgradeBoardComponent.name(option), name_room), left + 4, y, picked ? UpgradeArt.TEXT : UpgradeArt.TEXT_DIM, true);
+            context.text(font, UpgradeArt.fit(UpgradeBoardComponent.name(option), name_room), left + 4, y, losing ? UpgradeArt.CURSE_BRIGHT : picked ? UpgradeArt.TEXT : UpgradeArt.TEXT_DIM, true);
         }
     }
 }

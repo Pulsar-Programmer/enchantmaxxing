@@ -73,6 +73,8 @@ final class UpgradeArt {
         CURSE(0xFF43282A, 0xFF9A443C),
         CURSE_HOVER(0xFF5A3033, CURSE_BRIGHT),
         CURSE_PICKED(0xFF8A2F28, CURSE_BRIGHT),
+        /** Picked, but a pick under the mouse would take it off. */
+        LOSING(0xFF8A5418, CURSE_BRIGHT),
         /** Ruled out by a pick. */
         BLOCKED(LOCKED, 0xFF3D3426);
 
@@ -84,7 +86,7 @@ final class UpgradeArt {
         }
 
         boolean picked() {
-            return this == PICKED || this == CURSE_PICKED;
+            return this == PICKED || this == CURSE_PICKED || this == LOSING;
         }
     }
 

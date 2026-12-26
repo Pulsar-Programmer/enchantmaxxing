@@ -20,6 +20,7 @@ import net.minecraft.util.Util;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.emm.component_data.EnchantmentTooltips;
+import net.nosam08.enchantmaxxing.emm.slots.RivalNames;
 import net.nosam08.enchantmaxxing.emm.upgrade.BoardLayout.Cell;
 import net.nosam08.enchantmaxxing.emm.upgrade.BoardLayout.Row;
 import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeBoard.Option;
@@ -48,7 +49,7 @@ class UpgradeBoardComponent extends UIComponent {
 
     @Nullable private Cell hit;
     /** The pop-up floating over the rows, or null. What it covers doesn't light up. */
-    @Nullable private UIComponent cover;
+    @Nullable private LevelPopup cover;
     /** Ticks left of the pick burst, by option. */
     private final Map<Option<Holder<Enchantment>>, Float> bursts = new HashMap<>();
     /** When each option was last picked by hand, in milliseconds. */
@@ -100,8 +101,14 @@ class UpgradeBoardComponent extends UIComponent {
         this.pickedAt.put(option, Util.getMillis());
     }
 
-    void cover(@Nullable UIComponent popup) {
+    void cover(@Nullable LevelPopup popup) {
         this.cover = popup;
+    }
+
+    /** Whether this pick would be lost to the enchantment under the mouse, or the one whose levels are open. */
+    boolean losing(Option<Holder<Enchantment>> option) {
+        var rival = this.cover != null ? this.cover.option : this.hit != null ? this.option(this.hit) : null;
+        return rival != null && this.board.drops(rival, option);
     }
 
     /** Whether a point on the screen is on this option's diamond. */
@@ -138,7 +145,7 @@ class UpgradeBoardComponent extends UIComponent {
 
         var rivals = this.board.rivals(option);
         if (!rivals.isEmpty()) {
-            String names = rivals.stream().map(o -> name(o).getString()).collect(Collectors.joining(", "));
+            String names = RivalNames.of(rivals, Option::picked, o -> this.board.same_tier(option, o), o -> name(o).getString());
             lines.add(new Detail(Component.translatable("gui.enchantify.upgrade.conflicts", names).getString(), UpgradeArt.CURSE_BRIGHT));
         }
         if (option.finished()) {
@@ -226,6 +233,7 @@ class UpgradeBoardComponent extends UIComponent {
 
         UpgradeArt.Look look;
         if (option.finished()) look = UpgradeArt.Look.OWNED;
+        else if (this.losing(option)) look = UpgradeArt.Look.LOSING;
         else if (chosen) look = curse ? UpgradeArt.Look.CURSE_PICKED : UpgradeArt.Look.PICKED;
         else if (hot) look = curse ? UpgradeArt.Look.CURSE_HOVER : UpgradeArt.Look.HOVER;
         else if (this.board.blocked(option)) look = UpgradeArt.Look.BLOCKED;

@@ -2,7 +2,6 @@ package net.nosam08.enchantmaxxing.emm.upgrade;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashSet;
 import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
@@ -26,7 +25,7 @@ import net.nosam08.enchantmaxxing.builds.BuildBook;
 import net.nosam08.enchantmaxxing.config.CurseOrderOptions;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 import net.nosam08.enchantmaxxing.emm.EnchantmentChooser;
-import net.nosam08.enchantmaxxing.emm.ds.BucketGroup;
+import net.nosam08.enchantmaxxing.emm.slots.Slots;
 import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeBoard.Option;
 import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeBoard.Tier;
 import net.nosam08.enchantmaxxing.profiles.DefaultProfiles;
@@ -73,9 +72,9 @@ public class UpgradeMenu extends BaseUIScreen<FlowLayout> implements Enchantment
     /** The open level pop-up, or null. */
     @Nullable private LevelPopup levels;
 
-    public UpgradeMenu(ItemStack item, List<BucketGroup> groups) {
+    public UpgradeMenu(ItemStack item, List<Holder<Enchantment>> entries) {
         this.item = item;
-        this.board = build_board(item, groups);
+        this.board = build_board(item, entries);
 
         var task = BuildBook.newest_build(new ItemStackKey(item));
         if (task != null) {
@@ -83,37 +82,38 @@ public class UpgradeMenu extends BaseUIScreen<FlowLayout> implements Enchantment
         }
     }
 
-    /** One tier per bucket group. Rows with a real choice come first, then the enchantments on their own; curses follow the config. */
-    static UpgradeBoard<Holder<Enchantment>> build_board(ItemStack item, List<BucketGroup> groups) {
+    /**
+     * The rows. Groups with a real choice come first, then the enchantments on their own; curses follow
+     * the config. With Afterfuse on, a tangled group takes several rows (see {@link Slots}).
+     */
+    static UpgradeBoard<Holder<Enchantment>> build_board(ItemStack item, List<Holder<Enchantment>> entries) {
         Registry<Enchantment> registry = EnchantmaxBuilder.all_enchantments();
         var levels = EnchantmaxBuilder.levels_map(item);
         var order = EnchantifyClient.CONFIG.curse_order;
-        Comparator<Enchantment> by_registry = Comparator.comparingInt(registry::getId);
 
-        var tiers = new ArrayList<Tier<Holder<Enchantment>>>();
-        for (BucketGroup group : groups) {
-            var members = new LinkedHashSet<Enchantment>();
-            group.inner.forEach(bucket -> members.addAll(bucket.inner));
-            var keys = members.stream().sorted(by_registry).map(registry::wrapAsHolder).toList();
-
-            var options = new ArrayList<Option<Holder<Enchantment>>>();
-            for (Holder<Enchantment> key : UpgradeBoard.chain(keys, EnchantmaxBuilder::actually_exclusive)) {
-                int base = levels.getOrDefault(registry.getKey(key.value()), 0);
-                options.add(new Option<>(key, base, key.value().getMaxLevel()));
+        var groups = new ArrayList<List<Tier<Holder<Enchantment>>>>();
+        for (var slots : Slots.of(entries, EnchantmaxBuilder::actually_exclusive, EnchantifyClient.CONFIG.do_afterfuse)) {
+            var tiers = new ArrayList<Tier<Holder<Enchantment>>>();
+            var sorted = slots.stream().map(slot -> slot.stream().sorted(Comparator.comparingInt(entries::indexOf)).toList()).toList();
+            for (var row : BoardRows.of(sorted, EnchantmaxBuilder::actually_exclusive)) {
+                var options = row.stream().map(key ->
+                    new Option<>(key, levels.getOrDefault(registry.getKey(key.value()), 0), key.value().getMaxLevel())).toList();
+                tiers.add(new Tier<>(options, !tiers.isEmpty()));
             }
-            if (!options.isEmpty()) tiers.add(new Tier<>(options));
+            groups.add(tiers);
         }
 
-        Comparator<Tier<Holder<Enchantment>>> sort = Comparator.comparingInt(tier -> {
-            boolean cursed = tier.options.stream().anyMatch(o -> o.key.is(EnchantmentTags.CURSE));
+        // One modded curse doesn't take the enchantments it clashes with along.
+        Comparator<List<Tier<Holder<Enchantment>>>> sort = Comparator.comparingInt(tiers -> {
+            boolean cursed = tiers.stream().allMatch(tier -> tier.options.stream().allMatch(o -> o.key.is(EnchantmentTags.CURSE)));
             if (!cursed || order == CurseOrderOptions.RANDOM) return 0;
             return order == CurseOrderOptions.TOP ? -1 : 1;
         });
-        tiers.sort(sort
-            .thenComparing(tier -> tier.options.size() < 2)
-            .thenComparing(tier -> -Math.min(5, tier.options.get(0).max))
-            .thenComparing(tier -> registry.getId(tier.options.get(0).key.value())));
-        return new UpgradeBoard<>(tiers, EnchantmaxBuilder::actually_exclusive);
+        groups.sort(sort
+            .thenComparing(tiers -> tiers.getFirst().options.size() < 2)
+            .thenComparing(tiers -> -Math.min(5, tiers.getFirst().options.getFirst().max))
+            .thenComparing(tiers -> registry.getId(tiers.getFirst().options.getFirst().key.value())));
+        return new UpgradeBoard<>(groups.stream().flatMap(List::stream).toList(), EnchantmaxBuilder::actually_exclusive);
     }
 
     /** Picks an enchantment by id, if this item can take it and doesn't have it that high already. */
@@ -155,7 +155,7 @@ public class UpgradeMenu extends BaseUIScreen<FlowLayout> implements Enchantment
         root.child(this.loadouts.margins(Insets.bottom(4)));
 
         this.rows = new UpgradeBoardComponent(this.board, this::on_click);
-        this.showcase = new ShowcaseComponent(this.item, this.board, this::details);
+        this.showcase = new ShowcaseComponent(this.item, this.board, this::details, this.rows::losing);
         var stage = UIContainers.verticalFlow(Sizing.expand(), Sizing.fill());
         stage.child(this.showcase);
 

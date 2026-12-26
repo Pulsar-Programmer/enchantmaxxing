@@ -17,6 +17,8 @@ public final class BoardLayout {
     static final int LINE_H = DIAMOND_H + 4;
     static final int LABEL_H = 11;
     static final int TIER_GAP = 6;
+    /** Between rows of one group, whose strips touch. */
+    static final int JOINED_GAP = 2;
     static final int PAD = 6;
     /** Room on the right for the scrollbar. */
     static final int RIGHT_PAD = 10;
@@ -58,6 +60,7 @@ public final class BoardLayout {
         for (int t = 0; t < board.tiers().size(); t++) {
             var tier = board.tiers().get(t);
             int count = tier.options.size();
+            if (tier.joined) y -= TIER_GAP - JOINED_GAP;
             int cells_y = y + (count > 1 ? LABEL_H : 2);
 
             var cells = new ArrayList<Cell>();

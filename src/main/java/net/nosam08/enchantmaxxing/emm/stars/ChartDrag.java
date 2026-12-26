@@ -11,7 +11,8 @@ import net.nosam08.enchantmaxxing.emm.stars.StarChart.Star;
 /**
  * The left mouse button on the star chart, with no drawing and no Minecraft types. A click sets or
  * clears one star. Dragging along a ray sets its level, and dragging round the item lights every
- * star the mouse passes, as far out as the mouse is. Passing a rival swaps to it; curses are skipped.
+ * star the mouse passes, as far out as the mouse is. Passing a rival from the
+ * same family swaps to it. Curses are skipped, and so is anything that would undo a pick elsewhere.
  */
 public final class ChartDrag {
 
@@ -66,7 +67,7 @@ public final class ChartDrag {
 
         for (Hit hit : at.crossed(this.lastX, this.lastY, x, y)) {
             if (hit.ray() == this.held) continue;
-            this.held = hit.level() > 0 && !hit.ray().star.curse ? hit.ray() : null;
+            this.held = hit.level() > 0 && !hit.ray().star.curse && !hit.ray().star.reachesOut() ? hit.ray() : null;
             if (this.held != null) this.choose.accept(this.held, hit.level());
         }
         // Past half way to the next star, the last one keeps the level it has.

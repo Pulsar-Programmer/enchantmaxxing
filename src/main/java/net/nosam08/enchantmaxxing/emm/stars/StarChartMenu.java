@@ -1,7 +1,6 @@
 package net.nosam08.enchantmaxxing.emm.stars;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,8 +19,6 @@ import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.builds.BuildBook;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 import net.nosam08.enchantmaxxing.emm.EnchantmentChooser;
-import net.nosam08.enchantmaxxing.emm.ds.Bucket;
-import net.nosam08.enchantmaxxing.emm.ds.BucketGroup;
 import net.nosam08.enchantmaxxing.emm.stars.ChartLayout.Box;
 import net.nosam08.enchantmaxxing.emm.stars.StarChart.Star;
 import net.nosam08.enchantmaxxing.profiles.Profiles;
@@ -30,10 +27,8 @@ import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 import net.nosam08.enchantmaxxing.ui.BaseUIScreen;
 import net.nosam08.enchantmaxxing.ui.ButtonComponent;
-import net.nosam08.enchantmaxxing.ui.Color;
 import net.nosam08.enchantmaxxing.ui.FlowLayout;
 import net.nosam08.enchantmaxxing.ui.Insets;
-import net.nosam08.enchantmaxxing.ui.LabelComponent;
 import net.nosam08.enchantmaxxing.ui.Positioning;
 import net.nosam08.enchantmaxxing.ui.Sizing;
 import net.nosam08.enchantmaxxing.ui.Surface;
@@ -61,11 +56,10 @@ public class StarChartMenu extends BaseUIScreen<FlowLayout> implements Enchantme
     private FlowLayout actions;
     private ButtonComponent clear, apply;
     private FlowLayout pager;
-    private LabelComponent pageLabel;
 
-    public StarChartMenu(ItemStack item, List<BucketGroup> groups) {
+    public StarChartMenu(ItemStack item, List<Holder<Enchantment>> entries) {
         this.item = item;
-        this.chart = this.readChart(groups);
+        this.chart = this.readChart(entries);
         var task = BuildBook.newest_build(new ItemStackKey(item));
         // Reopening an item that already has a build shows that build, ready to change.
         if (task != null) {
@@ -73,21 +67,12 @@ public class StarChartMenu extends BaseUIScreen<FlowLayout> implements Enchantme
         }
     }
 
-    private StarChart readChart(List<BucketGroup> groups) {
+    private StarChart readChart(List<Holder<Enchantment>> entries) {
         Registry<Enchantment> registry = EnchantmaxBuilder.all_enchantments();
         var levels = EnchantmaxBuilder.levels_map(this.item);
-        List<Enchantment> found = new ArrayList<>();
-        for (BucketGroup group : groups) {
-            for (Bucket bucket : group.inner) {
-                for (Enchantment enchantment : bucket.inner) if (!found.contains(enchantment)) found.add(enchantment);
-            }
-        }
-        // Buckets are hash sets; the registry's order keeps every star in the same place each time.
-        found.sort(Comparator.comparingInt(registry::getId));
-
         List<StarChart.Seed> seeds = new ArrayList<>();
-        for (Enchantment enchantment : found) {
-            Holder<Enchantment> holder = registry.wrapAsHolder(enchantment);
+        for (Holder<Enchantment> holder : entries) {
+            Enchantment enchantment = holder.value();
             String id = holder.getRegisteredName();
             this.holders.put(id, holder);
             seeds.add(new StarChart.Seed(id, levels.getOrDefault(registry.getKey(enchantment), 0),
@@ -99,7 +84,7 @@ public class StarChartMenu extends BaseUIScreen<FlowLayout> implements Enchantme
             default -> StarChart.Curses.MIXED;
         };
         return new StarChart(seeds, (a, b) -> EnchantmaxBuilder.actually_exclusive(this.holders.get(a), this.holders.get(b)), curses,
-            EnchantifyClient.CONFIG.toggle_max_level);
+            EnchantifyClient.CONFIG.toggle_max_level, EnchantifyClient.CONFIG.do_afterfuse);
     }
 
     /** Lights a star by id, skipping enchantments and levels this item can't take. */
@@ -150,13 +135,10 @@ public class StarChartMenu extends BaseUIScreen<FlowLayout> implements Enchantme
         this.profiles.positioning(Positioning.relative(100, 100));
         this.profiles.margins(Insets.of(5));
 
-        this.pageLabel = UIComponents.label(Component.empty());
-        this.pageLabel.color(Color.ofRgb(0xB9ACE0)).shadow(true);
-        this.pageLabel.margins(Insets.horizontal(5));
         this.pager = UIContainers.horizontalFlow(Sizing.content(), Sizing.content());
         this.pager.verticalAlignment(VerticalAlignment.CENTER);
         this.pager.child(UIComponents.button(Component.literal("<"), button -> this.sky.turnPage(-1)));
-        this.pager.child(this.pageLabel);
+        this.pager.child(new PageDots(this.chart, this.sky).margins(Insets.horizontal(4)));
         this.pager.child(UIComponents.button(Component.literal(">"), button -> this.sky.turnPage(1)));
         this.pager.positioning(Positioning.relative(100, 0));
         this.pager.margins(Insets.of(5));
@@ -173,7 +155,6 @@ public class StarChartMenu extends BaseUIScreen<FlowLayout> implements Enchantme
         this.clear.active(any);
         // Applying nothing takes an existing build off the item.
         this.apply.active(any || !BuildBook.builds(this.item).isEmpty());
-        this.pageLabel.text(Component.literal((this.sky.page() + 1) + " / " + this.chart.pages().size()));
     }
 
     @Override

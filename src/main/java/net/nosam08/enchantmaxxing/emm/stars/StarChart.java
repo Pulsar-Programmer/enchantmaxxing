@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BiPredicate;
 
+import net.nosam08.enchantmaxxing.emm.slots.Slots;
+
 /**
  * What the star chart menu knows, with no drawing and no Minecraft types: every enchantment is a
  * star with a level already on the item, a highest level and a chosen goal. Stars that can't be
@@ -32,7 +34,7 @@ public final class StarChart {
         /** Only its highest level can be picked by hand, so its ray has one point. */
         public final boolean maxOnly;
         final List<Star> rivals = new ArrayList<>();
-        int family = -1;
+        int family;
         int goal = 0;
 
         Star(Seed seed, boolean maxOnly) {
@@ -67,6 +69,12 @@ public final class StarChart {
             for (Star rival : this.rivals) if (rival.level() > 0) return true;
             return false;
         }
+
+        /** True when choosing this one would put out a star from another family. A drag round the item leaves those alone. */
+        boolean reachesOut() {
+            for (Star rival : this.rivals) if (rival.chosen() && !sameFamily(this, rival)) return true;
+            return false;
+        }
     }
 
     /** One turn of the sky: its stars clockwise, and how far the ring is turned from the top. */
@@ -75,13 +83,16 @@ public final class StarChart {
     private final List<Star> stars = new ArrayList<>();
     private final Map<String, Star> byId = new HashMap<>();
     private final List<Page> pages = new ArrayList<>();
+    private final boolean afterfuse;
 
     /**
      * @param seeds in the order they should appear
      * @param rivals whether two enchantment ids refuse to be on the same item
      * @param maxOnly whether rays have one point, the highest level (Toggle Max Level)
+     * @param afterfuse whether a tangle of rivals is split into families that each are one choice, see {@link Slots}
      */
-    public StarChart(List<Seed> seeds, BiPredicate<String, String> rivals, Curses curses, boolean maxOnly) {
+    public StarChart(List<Seed> seeds, BiPredicate<String, String> rivals, Curses curses, boolean maxOnly, boolean afterfuse) {
+        this.afterfuse = afterfuse;
         for (Seed seed : seeds) {
             if (this.byId.containsKey(seed.id())) continue;
             Star star = new Star(seed, maxOnly);
@@ -97,52 +108,53 @@ public final class StarChart {
                 }
             }
         }
-        this.fillPages(this.families(), curses);
-    }
-
-    /** Groups stars that are rivals, directly or through one another, so they sit side by side. */
-    private List<List<Star>> families() {
-        List<List<Star>> families = new ArrayList<>();
-        for (Star start : this.stars) {
-            if (start.family >= 0) continue;
-            List<Star> family = new ArrayList<>();
-            start.family = families.size();
-            family.add(start);
-            for (int i = 0; i < family.size(); i++) {
-                for (Star rival : family.get(i).rivals) {
-                    if (rival.family >= 0) continue;
-                    rival.family = start.family;
-                    family.add(rival);
-                }
+        List<List<List<Star>>> groups = Slots.of(this.stars, (a, b) -> a.rivals.contains(b), afterfuse);
+        int family = 0;
+        for (List<List<Star>> group : groups) {
+            for (List<Star> members : group) {
+                for (Star star : members) star.family = family;
+                family++;
             }
-            families.add(family);
         }
-        return families;
+        this.fillPages(groups, curses);
     }
 
+    /** Only a family of nothing but curses moves; a modded one doesn't take its rivals along. */
     private static boolean cursed(List<Star> family) {
-        for (Star star : family) if (star.curse) return true;
-        return false;
+        for (Star star : family) if (!star.curse) return false;
+        return true;
     }
 
-    private void fillPages(List<List<Star>> families, Curses curses) {
-        List<List<Star>> ordered = new ArrayList<>(families);
+    /**
+     * Families fill the pages in order. A group of several families that is too big for a page gets
+     * pages of its own, ahead of the rest; only what is left over at the end shares one.
+     */
+    private void fillPages(List<List<List<Star>>> groups, Curses curses) {
+        List<List<List<Star>>> ordered = new ArrayList<>();
+        for (List<List<Star>> group : groups) {
+            if (this.afterfuse && group.stream().mapToInt(List::size).sum() > PAGE_SIZE) {
+                List<List<List<Star>>> own = PagePacker.pack(group, PAGE_SIZE);
+                ordered.add(own.removeLast());
+                for (List<List<Star>> families : own) this.pages.add(page(families, curses));
+            } else ordered.add(group);
+        }
         if (curses != Curses.MIXED) {
             // Stable, so everything else keeps the order it came in.
-            Comparator<List<Star>> cursesFirst = Comparator.comparing(family -> !cursed(family));
+            Comparator<List<List<Star>>> cursesFirst = Comparator.comparing(group -> !group.stream().allMatch(StarChart::cursed));
             ordered.sort(curses == Curses.TOP ? cursesFirst : cursesFirst.reversed());
         }
 
         List<List<Star>> open = new ArrayList<>();
         int size = 0;
-        for (List<Star> family : ordered) {
-            if (size > 0 && size + family.size() > PAGE_SIZE) {
+        for (List<List<Star>> group : ordered) {
+            int more = group.stream().mapToInt(List::size).sum();
+            if (size > 0 && size + more > PAGE_SIZE) {
                 this.pages.add(page(open, curses));
                 open = new ArrayList<>();
                 size = 0;
             }
-            open.add(family);
-            size += family.size();
+            open.addAll(group);
+            size += more;
         }
         if (size > 0) this.pages.add(page(open, curses));
     }
@@ -172,7 +184,7 @@ public final class StarChart {
         return this.byId.get(id);
     }
 
-    /** Whether two stars belong to the same family of rivals. */
+    /** Whether two stars sit side by side as rivals. With Afterfuse on, some rivals are in other families. */
     public static boolean sameFamily(Star a, Star b) {
         return a.family == b.family;
     }
