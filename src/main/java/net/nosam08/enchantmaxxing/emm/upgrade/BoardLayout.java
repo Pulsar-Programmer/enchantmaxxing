@@ -20,8 +20,6 @@ public final class BoardLayout {
     static final int PAD = 6;
     /** Room on the right for the scrollbar. */
     static final int RIGHT_PAD = 10;
-    /** Left edge of the choices: past the white tier diamond and the space after it. */
-    static final int CHOICES_X = PAD + DIAMOND_W + 14;
     /** The diamond of one enchantment. {@code linked} when another one sits just before it on the same line. */
     public record Cell(int tier, int option, int x, int y, boolean linked) {
         boolean contains(double mx, double my) {
@@ -52,7 +50,7 @@ public final class BoardLayout {
     }
 
     public static BoardLayout of(UpgradeBoard<?> board, int width) {
-        int room = width - CHOICES_X - RIGHT_PAD;
+        int room = width - PAD - RIGHT_PAD;
         int gap = Math.max(MIN_GAP, Math.min(MAX_GAP, (room - 5 * DIAMOND_W) / 4));
         int per_line = Math.max(1, (room + gap) / (DIAMOND_W + gap));
         var rows = new ArrayList<Row>();
@@ -65,7 +63,7 @@ public final class BoardLayout {
             var cells = new ArrayList<Cell>();
             for (int i = 0; i < count; i++) {
                 int column = i % per_line, line = i / per_line;
-                cells.add(new Cell(t, i, CHOICES_X + column * (DIAMOND_W + gap), cells_y + line * LINE_H, column > 0));
+                cells.add(new Cell(t, i, PAD + column * (DIAMOND_W + gap), cells_y + line * LINE_H, column > 0));
             }
             int lines = Math.max(1, (count + per_line - 1) / per_line);
             int row_h = cells_y - y + lines * LINE_H;

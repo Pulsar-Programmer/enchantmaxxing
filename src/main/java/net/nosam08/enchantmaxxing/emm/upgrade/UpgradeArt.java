@@ -62,16 +62,44 @@ final class UpgradeArt {
         GLYPHS.clear();
     }
 
-    /** A filled diamond with a light top edge and a dark bottom edge. */
-    static void diamond(GuiGraphicsExtractor context, int x, int y, int color) {
-        blit(context, FILL, x, y, BoardLayout.DIAMOND_W, BoardLayout.DIAMOND_H, color);
-        blit(context, SHADE, x, y, BoardLayout.DIAMOND_W, BoardLayout.DIAMOND_H, WHITE);
+    /** A diamond's plate and edge. Plates are dark, so the colors of the icons stand out. */
+    enum Look {
+        IDLE(0xFF43382A, 0xFF7A6647),
+        HOVER(0xFF5A4A34, ORANGE),
+        PICKED(0xFF8A5418, GOLD),
+        OWNED(0xFF55514A, UpgradeArt.OWNED),
+        CURSE(0xFF43282A, 0xFF9A443C),
+        CURSE_HOVER(0xFF5A3033, CURSE_BRIGHT),
+        CURSE_PICKED(0xFF8A2F28, CURSE_BRIGHT),
+        /** Ruled out by a pick. */
+        BLOCKED(LOCKED, 0xFF3D3426);
+
+        final int plate, edge;
+
+        Look(int plate, int edge) {
+            this.plate = plate;
+            this.edge = edge;
+        }
+
+        boolean picked() {
+            return this == PICKED || this == CURSE_PICKED;
+        }
     }
 
-    /** A dark diamond with a colored edge, for choices that are ruled out. */
-    static void hollow(GuiGraphicsExtractor context, int x, int y, int edge) {
-        blit(context, FILL, x, y, BoardLayout.DIAMOND_W, BoardLayout.DIAMOND_H, LOCKED);
-        blit(context, LINE, x, y, BoardLayout.DIAMOND_W, BoardLayout.DIAMOND_H, edge);
+    /** An enchantment's diamond with its icon; a picked one glows and a ruled out one is dimmed. */
+    static void diamond(GuiGraphicsExtractor context, Holder<Enchantment> enchantment, int x, int y, Look look) {
+        int w = BoardLayout.DIAMOND_W, h = BoardLayout.DIAMOND_H;
+        if (look.picked()) {
+            for (int out = 3; out > 0; out--) {
+                blit(context, FILL, x - out, y - out, w + out * 2, h + out * 2, alpha(look.edge, 0.46f - 0.1f * out));
+            }
+        }
+        blit(context, FILL, x, y, w, h, look.plate);
+        blit(context, SHADE, x, y, w, h, WHITE);
+        blit(context, LINE, x, y, w, h, look.edge);
+        glyph(context, enchantment, x, y, look.picked() ? WHITE : TEXT);
+        // Item icons can't be tinted, so the dimming goes over them.
+        if (look == Look.BLOCKED) blit(context, FILL, x, y, w, h, alpha(LOCKED, 0.6f));
     }
 
     /** The outline around a diamond, pushed {@code spread} pixels further out. */

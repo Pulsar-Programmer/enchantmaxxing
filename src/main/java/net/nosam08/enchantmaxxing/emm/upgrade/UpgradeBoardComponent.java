@@ -169,16 +169,6 @@ class UpgradeBoardComponent extends UIComponent {
 
         this.draw_label(context, row, tier, picked);
 
-        int badge_x = this.x + BoardLayout.PAD, badge_y = this.y + row.cells_y();
-        var shown = picked.isEmpty() ? tier.options.get(0) : picked.get(0);
-        if (!picked.isEmpty() || shown.finished()) {
-            UpgradeArt.diamond(context, badge_x, badge_y, UpgradeArt.WHITE);
-            UpgradeArt.glyph(context, shown.key, badge_x, badge_y, UpgradeArt.INK);
-        } else {
-            UpgradeArt.hollow(context, badge_x, badge_y, UpgradeArt.TEXT_DIM);
-            UpgradeArt.glyph(context, shown.key, badge_x, badge_y, UpgradeArt.TEXT_DIM);
-        }
-
         Cell previous = null;
         for (Cell cell : row.cells()) {
             if (cell.linked() && previous != null) this.draw_link(context, previous, cell);
@@ -226,31 +216,15 @@ class UpgradeBoardComponent extends UIComponent {
         boolean hot = this.hit != null && this.hit.equals(cell);
         int cx = this.x + cell.x(), cy = this.y + cell.y();
 
-        boolean owned = option.finished();
         boolean chosen = option.picked();
 
-        int color;
-        int ink = UpgradeArt.INK;
-        if (owned) {
-            color = UpgradeArt.OWNED;
-        } else if (chosen) {
-            color = curse ? UpgradeArt.CURSE_BRIGHT : UpgradeArt.GOLD;
-        } else {
-            color = curse ? UpgradeArt.CURSE : UpgradeArt.ORANGE;
-        }
-
-        if (this.board.blocked(option) && !owned) {
-            int edge = hot ? color : UpgradeArt.mix(color, UpgradeArt.LOCKED, 0.4f);
-            UpgradeArt.hollow(context, cx, cy, edge);
-            ink = edge;
-        } else {
-            UpgradeArt.diamond(context, cx, cy, hot && !owned ? UpgradeArt.mix(color, UpgradeArt.WHITE, 0.3f) : color);
-        }
-
-        UpgradeArt.glyph(context, option.key, cx, cy, ink);
-
-        if (chosen) UpgradeArt.ring(context, cx, cy, 0, UpgradeArt.WHITE);
-        else if (hot && !owned) UpgradeArt.ring(context, cx, cy, 0, UpgradeArt.alpha(UpgradeArt.WHITE, 0.45f));
+        UpgradeArt.Look look;
+        if (option.finished()) look = UpgradeArt.Look.OWNED;
+        else if (chosen) look = curse ? UpgradeArt.Look.CURSE_PICKED : UpgradeArt.Look.PICKED;
+        else if (hot) look = curse ? UpgradeArt.Look.CURSE_HOVER : UpgradeArt.Look.HOVER;
+        else if (this.board.blocked(option)) look = UpgradeArt.Look.BLOCKED;
+        else look = curse ? UpgradeArt.Look.CURSE : UpgradeArt.Look.IDLE;
+        UpgradeArt.diamond(context, option.key, cx, cy, look);
 
         Float burst = this.bursts.get(option);
         if (chosen && burst != null) {
