@@ -155,6 +155,7 @@ public class ProfileStore {
             if (solved != null) {
                 task.addProperty("order", solved.getA());
                 task.addProperty("cost", solved.getB());
+                net.nosam08.enchantmaxxing.aom.rules.AnvilRulesConfig.stamp(task);
             }
 
             tasks.add(task);
@@ -218,8 +219,10 @@ public class ProfileStore {
                     ItemStackKey key = new ItemStackKey(stack);
                     Enchantips.ACTIVE_TASKS.put(key, profile);
 
-                    // Restore the previously-solved order so the menu doesn't recompute it.
-                    if (task.has("order") && task.has("cost")) {
+                    // Restore the previously-solved order so the menu doesn't recompute it,
+                    // unless it was solved under other anvil rules (Labs "Anvil Rules").
+                    if (task.has("order") && task.has("cost")
+                            && net.nosam08.enchantmaxxing.aom.rules.AnvilRulesConfig.matches(task)) {
                         net.nosam08.enchantmaxxing.aom.actors.AnvilOrdering.seed(
                             key, profile, task.get("order").getAsString(), task.get("cost").getAsInt());
                     }

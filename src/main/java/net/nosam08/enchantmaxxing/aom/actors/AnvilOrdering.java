@@ -20,7 +20,11 @@ import net.nosam08.enchantmaxxing.Tuple;
 import net.nosam08.enchantmaxxing.aom.ds.OrderString;
 import net.nosam08.enchantmaxxing.aom.ds.SimEnchantment;
 import net.nosam08.enchantmaxxing.aom.ds.SimItem;
+import net.nosam08.enchantmaxxing.aom.rules.AnvilRules;
+import net.nosam08.enchantmaxxing.aom.rules.AnvilRulesConfig;
+import net.nosam08.enchantmaxxing.aom.rules.AnvilRulesSolver;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
+import net.nosam08.enchantmaxxing.labs.LabsConfig;
 import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 
@@ -36,7 +40,8 @@ public class AnvilOrdering {
     public static ConcurrentHashMap<String, Tuple<String, Integer>> STORE = new ConcurrentHashMap<>();
 
     /** Deterministic, restart-stable key for an (item, profile) pair: item id + base work
-     * penalty + the sorted profile. The solved cost/order depend only on these. */
+     * penalty + the sorted profile, plus the Labs anvil rules while they're on. The solved
+     * cost/order depend only on these. */
     public static String signature(ItemStackKey item, EnchantmaxProfile enchantments){
         var stack = item.inner();
         var pwp_item = stack.get(DataComponents.REPAIR_COST);
@@ -47,7 +52,8 @@ public class AnvilOrdering {
             .sorted()
             .collect(Collectors.joining(","));
 
-        return BuiltInRegistries.ITEM.getKey(stack.getItem()) + "|" + base_pwp + "|" + entries;
+        String key = BuiltInRegistries.ITEM.getKey(stack.getItem()) + "|" + base_pwp + "|" + entries;
+        return LabsConfig.anvil_rules ? key + "|" + AnvilRulesConfig.key() : key;
     }
 
     /** Returns the already-solved (order, cost) for this task, or null if not cached yet. */
@@ -98,9 +104,10 @@ public class AnvilOrdering {
             var e = enchantments.profile.stream()
                 .map(SimEnchantment::from_enchantment)
                 .collect(Collectors.toCollection(ArrayList::new));
+            var rules = LabsConfig.anvil_rules ? AnvilRulesConfig.rules() : null;
             SOLVER.execute(() -> {
                 try {
-                    STORE.put(key, solve(new SimItem(base_pwp, "OBJ"), e));
+                    STORE.put(key, rules != null ? solve(base_pwp, e, rules) : solve(new SimItem(base_pwp, "OBJ"), e));
                 } finally {
                     PENDING.remove(key);
                 }
@@ -194,6 +201,13 @@ public class AnvilOrdering {
         if(h == 0) return e.get(Integer.numberOfTrailingZeros(s)).identifier;
         int a = split[h][s];
         return "(" + book_order(a, h - 1, split, e) + "," + book_order(s ^ a, h - 1, split, e) + ")";
+    }
+
+    /** Minimum-cost combine order under these anvil rules (Labs "Anvil Rules"). */
+    private static Tuple<String, Integer> solve(int base_pwp, ArrayList<SimEnchantment> e, AnvilRules rules){
+        var result = AnvilRulesSolver.solve(base_pwp,
+            e.stream().mapToInt(x -> x.cost).toArray(), e.stream().map(x -> x.identifier).toArray(String[]::new), rules);
+        return new Tuple<>(result.order(), result.cost());
     }
 
     /** Advances the PWP of an object. */

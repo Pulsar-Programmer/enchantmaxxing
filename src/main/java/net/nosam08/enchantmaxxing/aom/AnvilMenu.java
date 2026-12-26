@@ -169,6 +169,11 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         var buttons = LabsConfig.inline
             ? Arrays.asList(graph_button, new InlineChecklist(order_row, order, profile), cost, x_button)
             : Arrays.asList(graph_button, ChecklistMenu.button(k.inner(), profile, order.ordering), order_row, cost, x_button);
+        if (LabsConfig.anvil_rules && net.nosam08.enchantmaxxing.aom.graph.PlanItems.too_expensive(order)) {
+            buttons = new ArrayList<>(buttons);
+            buttons.add(buttons.size() - 1, UIComponents.label(Component.translatable("container.repair.expensive"))
+                .color(Color.ofArgb(0xFFFF6060)).shadow(true).margins(Insets.horizontal(2)));
+        }
 
         var task = UIContainers.horizontalFlow(Sizing.content(), Sizing.content())
         .children(buttons)

@@ -51,7 +51,7 @@ final class TechnicalDetails {
         row.child(chip("total", total, level >= total ? GraphStyle.ANVIL_GREEN : GraphStyle.RED));
         row.child(chip("steps", this.plan.steps.size(), GraphStyle.TEXT));
         row.child(chip("rounds", this.plan.rounds(), GraphStyle.TEXT));
-        row.child(chip("biggest", max, max >= AnvilPlan.TOO_EXPENSIVE ? GraphStyle.RED : GraphStyle.ANVIL_GREEN));
+        row.child(chip("biggest", max, this.plan.rules.too_expensive(max) ? GraphStyle.RED : GraphStyle.ANVIL_GREEN));
         row.child(chip("wp", this.plan.final_pwp(), GraphStyle.WP));
         row.margins(Insets.bottom(4));
         return row;
@@ -92,7 +92,7 @@ final class TechnicalDetails {
             cell.surface(now ? GraphStyle.CHIP.and(Surface.outline(GraphStyle.GOLD)) : GraphStyle.CHIP);
             cell.padding(Insets.of(2, 1, 3, 3));
             LabelComponent text = UIComponents.label(Component.literal(String.valueOf(pwp)))
-                .color(Color.ofArgb(pwp >= AnvilPlan.TOO_EXPENSIVE - 1 && uses > end ? GraphStyle.RED : color)).shadow(true);
+                .color(Color.ofArgb(this.plan.rules.too_expensive(pwp + 1L) && uses > end ? GraphStyle.RED : color)).shadow(true);
             cell.child(text);
             row.child(cell);
             if (uses < 6) {
@@ -168,7 +168,7 @@ final class TechnicalDetails {
             text(""), head("total"), text(""),
             text(String.valueOf(ench_sum), GraphStyle.TEXT),
             text(String.valueOf(penalty_sum), GraphStyle.TEXT),
-            colored(String.valueOf(total), this.plan.max_step() >= AnvilPlan.TOO_EXPENSIVE ? GraphStyle.RED : GraphStyle.ANVIL_GREEN),
+            colored(String.valueOf(total), this.plan.rules.too_expensive(this.plan.max_step()) ? GraphStyle.RED : GraphStyle.ANVIL_GREEN),
             colored(String.valueOf(this.plan.final_pwp()), GraphStyle.WP)), null));
         return table;
     }

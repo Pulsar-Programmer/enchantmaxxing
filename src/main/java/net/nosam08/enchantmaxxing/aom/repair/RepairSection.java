@@ -5,7 +5,6 @@ import java.util.List;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.nosam08.enchantmaxxing.aom.graph.AnvilPlan;
 import net.nosam08.enchantmaxxing.aom.graph.PlanItems;
 import net.nosam08.enchantmaxxing.ui.Color;
 import net.nosam08.enchantmaxxing.ui.FlowLayout;
@@ -60,7 +59,8 @@ public final class RepairSection {
         heading.margins(Insets.bottom(2));
         section.child(heading);
 
-        section.child(verdict_line(guide));
+        // Without a limit there is no number of repairs to lead with; the table says it all.
+        if (guide.verdict() != RepairGuide.Verdict.ANVIL || !guide.endless()) section.child(verdict_line(guide));
         if (guide.verdict() == RepairGuide.Verdict.UNBREAKABLE) {
             return section;
         }
@@ -101,7 +101,7 @@ public final class RepairSection {
             : head("material");
 
         int copy = guide.enchanted_copy_cost();
-        String copy_suffix = copy >= AnvilPlan.TOO_EXPENSIVE ? tr("table.tip.copy_refused").getString() : "";
+        String copy_suffix = guide.rules.too_expensive(copy) ? tr("table.tip.copy_refused").getString() : "";
         table.child(row(true, List.of(head("number"), head("penalty"), material_head, head("copy"), head("wp")), List.of(
             tr("table.tip.penalty"),
             tr("table.tip.material", guide.full_units),
@@ -118,7 +118,7 @@ public final class RepairSection {
             if (repair.possible()) {
                 tip.add(tr("row.after", repair.pwp_after()).withColor(rgb(WP)));
             } else {
-                tip.add(Component.translatable("gui.enchantify.graph.too_expensive").withColor(rgb(RED)));
+                tip.add(Component.translatable("container.repair.expensive").withColor(rgb(RED)));
             }
             table.child(row(false, List.of(
                 text(String.valueOf(repair.number()), STEP),
