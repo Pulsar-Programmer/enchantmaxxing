@@ -38,7 +38,7 @@ public final class StarChart {
         Star(Seed seed, boolean maxOnly) {
             this.id = seed.id();
             this.base = seed.base();
-            this.max = seed.max();
+            this.max = Math.max(seed.base(), seed.max()); // A command can go past the usual highest level.
             this.curse = seed.curse();
             this.maxOnly = maxOnly;
         }

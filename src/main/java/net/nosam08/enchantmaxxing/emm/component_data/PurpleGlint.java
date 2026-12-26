@@ -5,7 +5,7 @@ import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
 
 /** Vanilla's item glint, drawn over a rectangle of the GUI. */
-final class PurpleGlint {
+public final class PurpleGlint {
 
     /** GUI pixels per repeat: the texture's own size, so one texel covers one GUI pixel. */
     static final int TEXTURE_SIZE = 128;
@@ -29,7 +29,7 @@ final class PurpleGlint {
      * Draws the glint at full strength whatever the Glint Strength option says, because it is the
      * only mark of a selected enchantment. The scroll is vanilla's own, so it follows Glint Speed.
      */
-    static void draw(GuiGraphicsExtractor context, int x, int y, int width, int height) {
+    public static void draw(GuiGraphicsExtractor context, int x, int y, int width, int height) {
         var scroll = TextureTransform.GLINT_TEXTURING.createMatrix();
         Cover cover = Cover.of(width, height);
 

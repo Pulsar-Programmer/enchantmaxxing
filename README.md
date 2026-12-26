@@ -177,7 +177,7 @@ Experiments live in the config's **Labs** category. They are off until you turn 
 ## Enchantmaxxing Menu
 
 - **Menu Style** picks the menu X opens. **Classic** is the list of buttons, **Diamond** is the [Diamond Menu](#diamond-menu) and **Star Chart** is the [Star Chart Menu](#star-chart-menu). All three share your Profiles, and opening an item you already configured starts from its current build.
-- **Glint** picks how selected enchantments look in the X menu. **Default** is the usual glint, **Purple** is the sweeping glint Minecraft puts on enchanted items, and **Blue Fire** is animated blue flames.
+- **Glint** picks how selected enchantments look in the Classic and Diamond menus. **Default** is the usual glint, **Purple** is the sweeping glint Minecraft puts on enchanted items, and **Blue Fire** is animated blue flames.
 
 ## Anvil Ordering
 

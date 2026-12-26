@@ -41,6 +41,8 @@ final class ProfileBar extends FlowLayout {
     private final ItemStack item;
     private final Supplier<List<Profiles.Entry>> current;
     private final Consumer<List<Profiles.Entry>> load;
+    /** Puts the cursor in the name box. */
+    private final Consumer<TextBoxComponent> focus;
 
     private final LabelComponent name;
     final FlowLayout bar;
@@ -52,11 +54,12 @@ final class ProfileBar extends FlowLayout {
     @Nullable private String active = null;
     private boolean defaultActive = false;
 
-    ProfileBar(ItemStack item, Supplier<List<Profiles.Entry>> current, Consumer<List<Profiles.Entry>> load) {
+    ProfileBar(ItemStack item, Supplier<List<Profiles.Entry>> current, Consumer<List<Profiles.Entry>> load, Consumer<TextBoxComponent> focus) {
         super(Sizing.content(), Sizing.content(), Algorithm.VERTICAL);
         this.item = item;
         this.current = current;
         this.load = load;
+        this.focus = focus;
         this.horizontalAlignment(HorizontalAlignment.RIGHT);
 
         this.name = UIComponents.label(Component.empty());
@@ -182,6 +185,7 @@ final class ProfileBar extends FlowLayout {
         row.surface(StarChartMenu.GLASS);
         this.open(row);
         this.nameBox = box;
+        this.focus.accept(box);
     }
 
     // ---------------------------------------------------------------- actions

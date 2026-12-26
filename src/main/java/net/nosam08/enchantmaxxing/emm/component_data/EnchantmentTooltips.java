@@ -55,11 +55,8 @@ public final class EnchantmentTooltips {
             }
         }
 
-        if (cfg.tooltip_max_level) {
-            int max = enchantment.value().getMaxLevel();
-            lines.add(Component.translatable("tooltip.enchantify.max_level",
-                Component.translatable("enchantment.level." + max)).withStyle(ChatFormatting.DARK_GRAY));
-        }
+        Component maxLevel = maxLevel(cfg, enchantment);
+        if (maxLevel != null) lines.add(maxLevel.copy().withStyle(ChatFormatting.DARK_GRAY));
 
         return lines;
     }
@@ -69,6 +66,14 @@ public final class EnchantmentTooltips {
     public static Component description(EnchantifyConfig cfg, Holder<Enchantment> enchantment) {
         String key = descriptionKey(enchantment);
         return cfg.enchant_tooltips && cfg.tooltip_description && Language.getInstance().has(key) ? Component.translatable(key) : null;
+    }
+
+    /** The enchantment's highest level, or {@code null} if the settings hide it. */
+    @Nullable
+    public static Component maxLevel(EnchantifyConfig cfg, Holder<Enchantment> enchantment) {
+        if (!cfg.enchant_tooltips || !cfg.tooltip_max_level) return null;
+        return Component.translatable("tooltip.enchantify.max_level",
+            Component.translatable("enchantment.level." + enchantment.value().getMaxLevel()));
     }
 
     /** Splits text at spaces into lines no wider than {@code maxWidth}; a single over-long word gets its own line. */

@@ -16,6 +16,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.emm.component_data.EnchantmentTooltips;
@@ -50,6 +51,8 @@ class UpgradeBoardComponent extends UIComponent {
     @Nullable private UIComponent cover;
     /** Ticks left of the pick burst, by option. */
     private final Map<Option<Holder<Enchantment>>, Float> bursts = new HashMap<>();
+    /** When each option was last picked by hand, in milliseconds. */
+    private final Map<Option<Holder<Enchantment>>, Long> pickedAt = new HashMap<>();
 
     UpgradeBoardComponent(UpgradeBoard<Holder<Enchantment>> board, Listener listener) {
         super(Sizing.fill(), Sizing.content());
@@ -94,6 +97,7 @@ class UpgradeBoardComponent extends UIComponent {
     /** Starts the ring that bursts out of a freshly picked diamond. */
     void burst(Option<Holder<Enchantment>> option) {
         this.bursts.put(option, BURST_TICKS);
+        this.pickedAt.put(option, Util.getMillis());
     }
 
     void cover(@Nullable UIComponent popup) {
@@ -129,6 +133,8 @@ class UpgradeBoardComponent extends UIComponent {
 
         Component description = EnchantmentTooltips.description(EnchantifyClient.CONFIG, option.key);
         if (description != null) lines.add(new Detail(description.getString(), UpgradeArt.TEXT_DIM));
+        Component maxLevel = EnchantmentTooltips.maxLevel(EnchantifyClient.CONFIG, option.key);
+        if (maxLevel != null) lines.add(new Detail(maxLevel.getString(), UpgradeArt.TEXT_DIM));
 
         var rivals = this.board.rivals(option);
         if (!rivals.isEmpty()) {
@@ -224,7 +230,7 @@ class UpgradeBoardComponent extends UIComponent {
         else if (hot) look = curse ? UpgradeArt.Look.CURSE_HOVER : UpgradeArt.Look.HOVER;
         else if (this.board.blocked(option)) look = UpgradeArt.Look.BLOCKED;
         else look = curse ? UpgradeArt.Look.CURSE : UpgradeArt.Look.IDLE;
-        UpgradeArt.diamond(context, option.key, cx, cy, look);
+        UpgradeArt.diamond(context, option.key, cx, cy, look, Util.getMillis() - this.pickedAt.getOrDefault(option, 0L));
 
         Float burst = this.bursts.get(option);
         if (chosen && burst != null) {

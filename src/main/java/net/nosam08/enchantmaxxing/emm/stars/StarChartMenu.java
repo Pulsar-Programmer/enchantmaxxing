@@ -145,7 +145,7 @@ public class StarChartMenu extends BaseUIScreen<FlowLayout> implements Enchantme
         this.actions.positioning(Positioning.relative(0, 100));
         this.actions.margins(Insets.of(5));
 
-        this.profiles = new ProfileBar(this.item, this::entries, this::load);
+        this.profiles = new ProfileBar(this.item, this::entries, this::load, this::focusTextBox);
         this.profiles.positioning(Positioning.relative(100, 100));
         this.profiles.margins(Insets.of(5));
 
@@ -170,7 +170,8 @@ public class StarChartMenu extends BaseUIScreen<FlowLayout> implements Enchantme
     private void refresh() {
         boolean any = this.chart.chosenCount() > 0;
         this.clear.active(any);
-        this.apply.active(any);
+        // Applying nothing takes an existing build off the item.
+        this.apply.active(any || Enchantips.ACTIVE_TASKS.containsKey(new ItemStackKey(this.item)));
         this.pageLabel.text(Component.literal((this.sky.page() + 1) + " / " + this.chart.pages().size()));
     }
 

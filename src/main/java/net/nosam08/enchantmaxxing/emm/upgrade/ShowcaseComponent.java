@@ -12,6 +12,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeBoard.Option;
@@ -98,19 +99,22 @@ class ShowcaseComponent extends UIComponent {
     private void draw_details(GuiGraphicsExtractor context) {
         var font = Minecraft.getInstance().font;
         int width = this.width - PAD * 2 - 6;
-        var lines = new ArrayList<Detail>();
+        record Line(FormattedCharSequence text, int color) {}
+        var lines = new ArrayList<Line>();
         for (Detail detail : this.details.get()) {
-            for (String line : UpgradeArt.wrap(detail.text(), width)) lines.add(new Detail(line, detail.color()));
+            for (var line : font.split(Component.literal(detail.text()), width)) lines.add(new Line(line, detail.color()));
         }
         if (lines.isEmpty()) return;
 
         int height = lines.size() * LINE + 7;
         int bottom = this.stage_bottom() - 3, top = Math.max(this.y + 3, bottom - height);
+        // In a small window a long note covers the readout rather than running into its text.
+        bottom = Math.max(bottom, top + height);
         context.fill(this.x + 4, top, this.x + this.width - 4, bottom, 0xF0120E08);
         context.fill(this.x + 4, top, this.x + this.width - 4, top + 1, UpgradeArt.GOLD);
         int y = top + 5;
-        for (Detail line : lines) {
-            context.text(font, Component.literal(line.text()), this.x + PAD + 4, y, line.color(), true);
+        for (Line line : lines) {
+            context.text(font, line.text(), this.x + PAD + 4, y, line.color(), true);
             y += LINE;
         }
     }

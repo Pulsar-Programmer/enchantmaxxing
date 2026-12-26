@@ -274,6 +274,7 @@ public class UpgradeMenu extends BaseUIScreen<FlowLayout> implements Enchantment
 
     /** The note beside the item: about the pop-up while the mouse is on it, about the rows otherwise. */
     private List<UpgradeBoardComponent.Detail> details() {
+        if (!EnchantifyClient.CONFIG.enchant_tooltips) return List.of();
         var popup = this.levels == null ? null : this.levels.details();
         return popup != null ? popup : this.rows.details();
     }

@@ -1,8 +1,6 @@
 package net.nosam08.enchantmaxxing.emm.upgrade;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import net.minecraft.client.Minecraft;
@@ -13,7 +11,11 @@ import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.nosam08.enchantmaxxing.emm.component_data.BlueFire;
+import net.nosam08.enchantmaxxing.emm.component_data.PurpleGlint;
 import net.nosam08.enchantmaxxing.info.EnchantmentIcon;
+import net.nosam08.enchantmaxxing.labs.GlintStyle;
+import net.nosam08.enchantmaxxing.labs.LabsConfig;
 
 /**
  * Colors, sprites and small drawing helpers of the diamond upgrade screen. The frame sprites are
@@ -86,20 +88,38 @@ final class UpgradeArt {
         }
     }
 
-    /** An enchantment's diamond with its icon; a picked one glows and a ruled out one is dimmed. */
-    static void diamond(GuiGraphicsExtractor context, Holder<Enchantment> enchantment, int x, int y, Look look) {
+    /**
+     * An enchantment's diamond with its icon; a picked one glows and a ruled out one is dimmed. The
+     * Labs glint plays inside a picked one too.
+     *
+     * @param age milliseconds since it was picked
+     */
+    static void diamond(GuiGraphicsExtractor context, Holder<Enchantment> enchantment, int x, int y, Look look, long age) {
         int w = BoardLayout.DIAMOND_W, h = BoardLayout.DIAMOND_H;
         if (look.picked()) {
-            for (int out = 3; out > 0; out--) {
-                blit(context, FILL, x - out, y - out, w + out * 2, h + out * 2, alpha(look.edge, 0.46f - 0.1f * out));
-            }
+            blit(context, FILL, x - 1, y - 1, w + 2, h + 2, alpha(look.edge, 0.3f));
         }
         blit(context, FILL, x, y, w, h, look.plate);
         blit(context, SHADE, x, y, w, h, WHITE);
+        if (look.picked() && LabsConfig.glint == GlintStyle.BLUE_FIRE) {
+            inside(context, x, y, () -> BlueFire.draw(context, x, y, w, h, age, enchantment.getRegisteredName().hashCode()));
+        }
         blit(context, LINE, x, y, w, h, look.edge);
         glyph(context, enchantment, x, y, look.picked() ? WHITE : TEXT);
+        if (look.picked() && LabsConfig.glint == GlintStyle.PURPLE) inside(context, x, y, () -> PurpleGlint.draw(context, x, y, w, h));
         // Item icons can't be tinted, so the dimming goes over them.
         if (look == Look.BLOCKED) blit(context, FILL, x, y, w, h, alpha(LOCKED, 0.6f));
+    }
+
+    /** Draws something rectangular cut to the diamond's shape, one row of pixels at a time. */
+    private static void inside(GuiGraphicsExtractor context, int x, int y, Runnable draw) {
+        int half = BoardLayout.DIAMOND_H / 2;
+        for (int row = 0; row < BoardLayout.DIAMOND_H; row++) {
+            int inset = row < half ? half - 1 - row : row - half;
+            context.enableScissor(x + inset, y + row, x + BoardLayout.DIAMOND_W - inset, y + row + 1);
+            draw.run();
+            context.disableScissor();
+        }
     }
 
     /** The outline around a diamond, pushed {@code spread} pixels further out. */
@@ -169,23 +189,6 @@ final class UpgradeArt {
         if (font.width(text) <= width) return text;
         String cut = font.plainSubstrByWidth(text.getString(), Math.max(0, width - font.width("…")));
         return Component.literal(cut.stripTrailing() + "…");
-    }
-
-    /** Breaks a long sentence into lines, to fit a width. */
-    static List<String> wrap(String text, int width) {
-        Font font = Minecraft.getInstance().font;
-        var lines = new ArrayList<String>();
-        var line = new StringBuilder();
-        for (String word : text.split(" ")) {
-            if (!line.isEmpty() && font.width(line + " " + word) > width) {
-                lines.add(line.toString());
-                line.setLength(0);
-            }
-            if (!line.isEmpty()) line.append(' ');
-            line.append(word);
-        }
-        lines.add(line.toString());
-        return lines;
     }
 
     /** A flat dark panel with an orange bar along its top. */

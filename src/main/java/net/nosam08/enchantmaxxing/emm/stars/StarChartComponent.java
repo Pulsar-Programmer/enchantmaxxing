@@ -445,7 +445,9 @@ public class StarChartComponent extends UIComponent {
             lines.add(this.name(star, level));
             Component description = EnchantmentTooltips.description(EnchantifyClient.CONFIG, this.holders.get(star.id));
             if (description != null) lines.add(description);
-            if (star.base > 0) lines.add(Component.translatable("gui.enchantify.stars.on_item", Component.translatable("enchantment.level." + star.base)));
+            Component maxLevel = EnchantmentTooltips.maxLevel(EnchantifyClient.CONFIG, this.holders.get(star.id));
+            if (maxLevel != null) lines.add(maxLevel);
+            if (star.base > 0) lines.add(Component.translatable("gui.enchantify.stars.on_item", star.base > 10 ? Component.literal(Integer.toString(star.base)) : Component.translatable("enchantment.level." + star.base)));
             if (!star.rivals().isEmpty()) {
                 var names = new ArrayList<String>();
                 for (Star rival : star.rivals()) names.add(this.name(rival, 0).getString());
