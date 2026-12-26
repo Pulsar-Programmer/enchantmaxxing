@@ -37,6 +37,12 @@ class ConfigTest {
         assertFalse(net.nosam08.enchantmaxxing.labs.LabsConfig.autocheck);
         assertFalse(net.nosam08.enchantmaxxing.labs.LabsConfig.vivid);
         assertEquals(net.nosam08.enchantmaxxing.labs.GlintStyle.DEFAULT, net.nosam08.enchantmaxxing.labs.LabsConfig.glint);
+        assertTrue(net.nosam08.enchantmaxxing.labs.LabsConfig.icon_buttons);
+        assertTrue(c.enchant_tooltips);
+        assertFalse(c.tooltip_name);
+        assertTrue(c.tooltip_description);
+        assertFalse(c.tooltip_max_level);
+        assertTrue(c.tooltip_icon);
         assertEquals(CurseOrderOptions.BOTTOM, c.curse_order);
         assertEquals(0xFFA500, c.hoverColor.getRGB() & 0xFFFFFF);
     }

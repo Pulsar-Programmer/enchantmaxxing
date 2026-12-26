@@ -13,14 +13,14 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.nosam08.enchantmaxxing.labs.LabsConfig;
 
 /** Draws an enchantment's icon, or a plain enchanted book if nothing provides one. */
-final class EnchantmentIcon {
+public final class EnchantmentIcon {
 
     private static final int SIZE = 16;
 
     @Nullable private final Identifier sprite;
     private final List<ItemIconLayer> layers;
 
-    EnchantmentIcon(Holder<Enchantment> enchantment) {
+    public EnchantmentIcon(Holder<Enchantment> enchantment) {
         this.sprite = EnchantmentSprites.sprite(enchantment);
         if (this.sprite != null) {
             this.layers = List.of();
@@ -32,7 +32,7 @@ final class EnchantmentIcon {
     }
 
     /** Both kinds are 16x16, so multiples of 16 keep their pixels crisp. */
-    void draw(GuiGraphicsExtractor context, int x, int y, int size) {
+    public void draw(GuiGraphicsExtractor context, int x, int y, int size) {
         if (this.sprite != null) {
             context.blitSprite(GuiPipeline.TEXTURED, this.sprite, x, y, size, size);
             return;
