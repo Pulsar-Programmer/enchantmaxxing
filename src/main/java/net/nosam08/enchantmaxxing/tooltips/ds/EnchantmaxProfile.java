@@ -7,10 +7,14 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.core.Holder;
 import net.nosam08.enchantmaxxing.Tuple;
+import net.nosam08.enchantmaxxing.checklist.ChecklistPlan;
 import net.nosam08.enchantmaxxing.emm.component_data.EnchantmentButton;
 
 public class EnchantmaxProfile {
     public ArrayList<EnchantmentInstance> profile = new ArrayList<>();
+
+    /** What the player ticked by hand on this item's checklist (#106), by enchantment id. */
+    public final HashMap<String, ChecklistPlan.Mark> marks = new HashMap<>();
 
     /** Empty profile, used when loading from disk. */
     public EnchantmaxProfile(){}

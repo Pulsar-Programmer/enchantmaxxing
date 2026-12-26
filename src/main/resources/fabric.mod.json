@@ -18,7 +18,8 @@
 	"accessWidener": "enchantify.accesswidener",
 	"entrypoints": {
 		"client": [
-			"net.nosam08.enchantmaxxing.EnchantifyClient"
+			"net.nosam08.enchantmaxxing.EnchantifyClient",
+			"net.nosam08.enchantmaxxing.notes.ItemNotesClient"
 		],
 
 		"walksylib": [
@@ -26,7 +27,8 @@
 		]
 	},
 	"mixins": [
-		"enchantify.mixins.json"
+		"enchantify.mixins.json",
+		"itemnotes.mixins.json"
 	],
 	"depends": {
 		"fabricloader": ">=0.16.0",
