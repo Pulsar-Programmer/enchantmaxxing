@@ -20,7 +20,7 @@ import net.nosam08.enchantmaxxing.ui.ButtonComponent;
  */
 public class AfterfuseButton extends EnchantmentButton {
 
-    private static final int DIM = 0xA0202020;
+    protected static final int DIM = 0xA0202020;
 
     private List<Component> replaces = List.of();
 
@@ -31,6 +31,11 @@ public class AfterfuseButton extends EnchantmentButton {
     /** The picks this button would replace; empty when it is free to pick. */
     public void replaces(List<Component> replaces) {
         this.replaces = replaces;
+    }
+
+    /** Whether picking this would replace another pick. */
+    protected boolean dimmed() {
+        return !this.replaces.isEmpty();
     }
 
     /** Matches another button for the same enchantment, so all of its copies look the same. */
@@ -56,7 +61,7 @@ public class AfterfuseButton extends EnchantmentButton {
     @Override
     public void draw(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks, float delta) {
         super.draw(context, mouseX, mouseY, partialTicks, delta);
-        if (!this.replaces.isEmpty() && this.width > 0) {
+        if (dimmed() && this.width > 0) {
             context.fill(this.x, this.y, this.x + this.width, this.y + this.height, DIM);
         }
     }

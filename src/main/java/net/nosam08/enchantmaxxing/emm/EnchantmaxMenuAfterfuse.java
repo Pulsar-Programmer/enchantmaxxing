@@ -61,7 +61,6 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
     private static final int MIN_COLUMN = 26;
     /** Button margins on each side, as {@link EnchantmaxMenu#enchant_level_select} sets them. */
     private static final int BUTTON_MARGIN = 3;
-    private static final int ROW_HEIGHT = 20;
 
     /** Pixels the wheel moves per notch, a little over one row. */
     private static final int SCROLL_STEP = 30;
@@ -94,12 +93,12 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
         }
     }
 
-    /** One button and its level row, which take turns filling {@code width}. */
-    private record Piece(AfterfuseButton button, ParentUIComponent level_row, int width) {
+    /** One button and its level row. Opening the row shrinks the button from {@code width} to {@code open_width}. */
+    private record Piece(AfterfuseButton button, ParentUIComponent level_row, int width, int open_width) {
         void show_levels(boolean show) {
             button.active(!show);
-            button.horizontalSizing(Sizing.fixed(show ? 0 : width));
-            button.margins(show ? Insets.none() : Insets.horizontal(BUTTON_MARGIN));
+            button.horizontalSizing(Sizing.fixed(show ? open_width : width));
+            button.margins(show && open_width == 0 ? Insets.none() : Insets.horizontal(BUTTON_MARGIN));
             level_row.horizontalSizing(show ? Sizing.content() : Sizing.fixed(0));
         }
     }
@@ -137,16 +136,35 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
         return out;
     }
 
+    protected int row_height() {
+        return 20;
+    }
+
+    /** What stays of a button while its levels are open. */
+    protected int open_button_width() {
+        return 0;
+    }
+
+    /** Width a level row needs besides its levels. */
+    protected int level_row_padding() {
+        return 0;
+    }
+
+    /** Width a button needs to show {@code level}. */
+    protected int width_for(Holder<Enchantment> enchantment, int level) {
+        return EnchantmentButton.widthFor(enchantment, level);
+    }
+
     /** The width one enchantment needs for its button (at any level) and, when levels are picked by hand, its level row. */
-    private static int button_width(Enchantment e, Registry<Enchantment> reg, Map<?, Integer> levels) {
+    private int button_width(Enchantment e, Registry<Enchantment> reg, Map<?, Integer> levels) {
         Font font = Minecraft.getInstance().font;
         var holder = reg.wrapAsHolder(e);
         int base = base_level(reg, levels, e);
         int need = 0;
-        int row = 0;
+        int row = open_button_width() + level_row_padding();
         ///The level on the item can be above the usual max, and its button still has to fit.
         for (int lvl = base; lvl <= Math.max(base, holder.value().getMaxLevel()); lvl++) {
-            need = Math.max(need, EnchantmentButton.widthFor(holder, lvl));
+            need = Math.max(need, width_for(holder, lvl));
             row += font.width(Component.translatable("enchantment.level." + lvl)) + 8;
         }
         if (EnchantifyClient.CONFIG.toggle_max_level) row = 0;
@@ -154,7 +172,7 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
     }
 
     /** The narrowest column that fits every cell. A choice needs room for all of its buttons side by side. */
-    private static int column_width(AfterfuseGroup<Enchantment> group, Registry<Enchantment> reg, Map<?, Integer> levels) {
+    private int column_width(AfterfuseGroup<Enchantment> group, Registry<Enchantment> reg, Map<?, Integer> levels) {
         int width = MIN_COLUMN;
         for (var cell : group.cells()) {
             int button = cell.items().stream().mapToInt(e -> button_width(e, reg, levels)).max().orElse(MIN_COLUMN);
@@ -200,7 +218,7 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
                     row.child(built.get(cell));
                     col = cell.end() + 1;
                 } else {
-                    row.child(new BoxComponent(Sizing.fixed(width), Sizing.fixed(ROW_HEIGHT)).color(Color.ofArgb(0)));
+                    row.child(new BoxComponent(Sizing.fixed(width), Sizing.fixed(row_height())).color(Color.ofArgb(0)));
                     col++;
                 }
                 if (col < k) row.child(grid_line());
@@ -244,9 +262,9 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
         return rows;
     }
 
-    private static UIComponent grid_line() {
+    private UIComponent grid_line() {
         int left = (GAP - 1) / 2;
-        return new BoxComponent(Sizing.fixed(1), Sizing.fixed(ROW_HEIGHT))
+        return new BoxComponent(Sizing.fixed(1), Sizing.fixed(row_height()))
             .color(Color.ofArgb(GRID_LINE))
             .margins(Insets.of(0, 0, left, GAP - 1 - left));
     }
@@ -254,7 +272,7 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
     /** A cell: a button for its enchantment, or for a choice small columns of buttons. Outlined when split. */
     private UIComponent cell_component(AfterfuseCell<Enchantment> cell, int bg_index, int column_width, Registry<Enchantment> reg, Map<?, Integer> levels) {
         int width = cell_width(column_width, cell.span());
-        var box = UIContainers.horizontalFlow(Sizing.fixed(width), Sizing.fixed(ROW_HEIGHT));
+        var box = UIContainers.horizontalFlow(Sizing.fixed(width), Sizing.fixed(row_height()));
         box.horizontalAlignment(HorizontalAlignment.CENTER);
         if (cell.split()) {
             box.surface(Surface.outline(LINKED_OUTLINE));
@@ -270,14 +288,14 @@ public class EnchantmaxMenuAfterfuse extends EnchantmaxMenu {
     }
 
     /** One enchantment's button and level row, sharing a fixed width. */
-    private UIComponent slot_component(Enchantment e, AfterfuseCell<Enchantment> cell, int bg_index, int width, Registry<Enchantment> reg, Map<?, Integer> levels) {
-        var box = UIContainers.horizontalFlow(Sizing.fixed(width), Sizing.fixed(ROW_HEIGHT));
+    protected UIComponent slot_component(Enchantment e, AfterfuseCell<Enchantment> cell, int bg_index, int width, Registry<Enchantment> reg, Map<?, Integer> levels) {
+        var box = UIContainers.horizontalFlow(Sizing.fixed(width), Sizing.fixed(row_height()));
         box.horizontalAlignment(HorizontalAlignment.CENTER);
         box.verticalAlignment(VerticalAlignment.CENTER);
         int base = base_level(reg, levels, e);
         var slot = slots.computeIfAbsent(e, x -> new Slot(reg.wrapAsHolder(x), base));
         var head = (ParentUIComponent) enchant_level_select(base, slot.holder, cell.start(), bg_index);
-        var piece = new Piece((AfterfuseButton) head.children().get(0), (ParentUIComponent) head.children().get(1), width - 2 * BUTTON_MARGIN);
+        var piece = new Piece((AfterfuseButton) head.children().get(0), (ParentUIComponent) head.children().get(1), width - 2 * BUTTON_MARGIN, open_button_width());
         piece.show_levels(false);
         slot.pieces.add(piece);
         box.child(head);

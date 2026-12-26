@@ -37,7 +37,7 @@ import net.nosam08.enchantmaxxing.ui.*;
 class AfterfuseMenuTest {
 
     private static Object realMinecraft;
-    private static Mc.Enchants enchants;
+    static Mc.Enchants enchants;
 
     private EnchantifyConfig configBefore;
     private boolean iconsBefore;

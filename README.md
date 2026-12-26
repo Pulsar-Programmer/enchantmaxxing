@@ -98,7 +98,7 @@ Modded enchantments can conflict in long chains, and the X menu then repeats the
 
 Scroll from anywhere on the screen. Swipe sideways, hold Shift, or drag the bar under a well to move a wide group.
 
-That is the Classic menu. The other two [Menu Styles](#enchantmaxxing-menu) split a big tangle into choices instead, sets where everything excludes everything else, so five enchantment mods at once stay readable:
+That is the Classic menu, and Diamond lays them out the same way. The other two [Menu Styles](#enchantmaxxing-menu) split a big tangle into choices instead, sets where everything excludes everything else, so five enchantment mods at once stay readable:
 
 - **DRG** gives each choice its own tile. The enchantments left over share a tile too, joined by gray lines because they all go together.
 - **Star Chart** puts each choice under its own bracket. A tangle that doesn't fit one page gets pages of its own.
@@ -198,9 +198,9 @@ Experiments live in the config's **Labs** category. They are off until you turn 
 
 ## Enchantmaxxing Menu
 
-- **Menu Style** picks the menu X opens. **Classic** is the list of buttons, **DRG** is the [DRG Menu](#drg-menu) and **Star Chart** is the [Star Chart Menu](#star-chart-menu). All three share your Profiles, and opening an item you already configured starts from its current build.
+- **Menu Style** picks the menu X opens. **Classic** is the list of buttons, **Diamond** is the [Diamond Menu](#diamond-menu), **DRG** is the [DRG Menu](#drg-menu) and **Star Chart** is the [Star Chart Menu](#star-chart-menu). All four share your Profiles. In DRG and Star Chart, opening an item you already configured starts from its current build.
 - **Icon Buttons** draws each enchantment in the X menu as its icon, with the name in the tooltip. An enchantment without an icon keeps its name.
-- **Glint** picks how selected enchantments look in the Classic and DRG menus. **Default** is the usual glint, **Purple** is the sweeping glint Minecraft puts on enchanted items, and **Blue Fire** is animated blue flames.
+- **Glint** picks how selected enchantments look in the Classic, Diamond and DRG menus. **Default** is the usual glint, **Purple** is the sweeping glint Minecraft puts on enchanted items, and **Blue Fire** is animated blue flames.
 - **Separate Builds** lets items that are exactly alike each have a build. With two blank diamond swords, press X for a Sharpness build, then again for a Smite build. Hovering either sword lists both, numbered 1/2 and 2/2, and the Y menu has a row for each. Enchant one sword and the build that wants that enchantment goes with it, while the other sword keeps the other build. If both want it the older build goes, and they trade places if a later enchantment shows that was wrong. Once every copy you have on you or in the open container has a build, X replaces the newest.
 
 ## Anvil Ordering
@@ -272,6 +272,16 @@ Tasks are saved per world in `trims.json`, next to `profiles.json`.
 
 Owo Lib is no longer needed from the release after `2.1.0+26.2`: FTT now draws its menus with its own
 built-in UI code, so newer rows show "—" in the Owo Lib column of the Dependency Guide.
+
+# Diamond Menu
+
+Set **Menu Style** in Labs to **Diamond** and X opens the classic menu with a purple diamond for each enchantment, holding its icon and level. Curses are red.
+
+- The name is on a ribbon beside the diamond. Turn on **Icon Buttons** to move it to the tooltip.
+- With **Toggle Max Level** off, clicking a diamond rolls its levels out on the ribbon. Ø takes the enchantment off.
+- With **Do Afterfuse in Menu** on, a ribbon stretches over every column its enchantment goes with.
+
+Everything else works as it does in the classic menu.
 
 # DRG Menu
 

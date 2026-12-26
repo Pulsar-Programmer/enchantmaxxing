@@ -93,7 +93,7 @@ public class EnchantmentButton extends ButtonComponent {
     }
 
     /** Whether this button shows a sprite instead of its name, which then moves to the tooltip. */
-    private boolean iconMode() {
+    protected boolean iconMode() {
         return LabsConfig.icon_buttons && this.hasIcon;
     }
 
@@ -164,8 +164,13 @@ public class EnchantmentButton extends ButtonComponent {
     @Override
     protected void drawBackground(GuiGraphicsExtractor context) {
         super.drawBackground(context);
+        drawFire(context, x(), y(), width(), height());
+    }
+
+    /** Blue Fire, which burns behind the content of a selected button. */
+    protected void drawFire(GuiGraphicsExtractor context, int x, int y, int width, int height) {
         if (enchanted && LabsConfig.glint == GlintStyle.BLUE_FIRE) {
-            BlueFire.draw(context, x(), y(), width(), height(), Util.getMillis() - selectedAt, flameSeed);
+            BlueFire.draw(context, x, y, width, height, Util.getMillis() - selectedAt, flameSeed);
         }
     }
 
@@ -177,16 +182,22 @@ public class EnchantmentButton extends ButtonComponent {
             super.draw(context, mouseX, mouseY, partialTicks, delta);
         }
 
-        if (enchanted && LabsConfig.glint == GlintStyle.PURPLE) {
-            PurpleGlint.draw(context, x(), y(), width(), height());
-        }
+        advanceGlint(delta);
+        drawGlint(context, x(), y(), width(), height());
+    }
+
+    /** Scrolls the default glint; call once a frame. */
+    protected void advanceGlint(float delta) {
         if (LabsConfig.glint != GlintStyle.DEFAULT) return;
         glintOffset += delta * 0.0025; // Speed multiplier
         if (glintOffset > 16.0f) glintOffset -= 16.0f;
+    }
 
-        if (enchanted) {
-            drawEnchantmentGlint(context);
-        }
+    /** The Default or Purple glint, which goes over the content of a selected button. */
+    protected void drawGlint(GuiGraphicsExtractor context, int x, int y, int width, int height) {
+        if (!enchanted) return;
+        if (LabsConfig.glint == GlintStyle.PURPLE) PurpleGlint.draw(context, x, y, width, height);
+        if (LabsConfig.glint == GlintStyle.DEFAULT) drawEnchantmentGlint(context, x, y, width, height);
     }
 
     /** Draws the vanilla button background with the enchantment's sprite, plus the level numeral if any. */
@@ -210,13 +221,7 @@ public class EnchantmentButton extends ButtonComponent {
     }
 
     /** Creates the associated enchantment glint. */
-    private void drawEnchantmentGlint(GuiGraphicsExtractor context) {
-        // Get the button's bounds
-        int x = this.x();
-        int y = this.y();
-        int width = this.width();
-        int height = this.height();
-        
+    private void drawEnchantmentGlint(GuiGraphicsExtractor context, int x, int y, int width, int height) {
         // Draw the scrolling enchantment glint overlay. As of 1.21.6 DrawContext#drawTexture
         // takes a pipeline (a GuiPipeline as of 26.4) instead of a RenderLayer function, and RenderSystem shader-color
         // state was removed in favor of the per-call color argument (the render pipeline overhaul).

@@ -30,6 +30,8 @@ import net.nosam08.enchantmaxxing.config.FttControls;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenuAfterfuse;
+import net.nosam08.enchantmaxxing.emm.diamond.DiamondMenu;
+import net.nosam08.enchantmaxxing.emm.diamond.DiamondMenuAfterfuse;
 import net.nosam08.enchantmaxxing.emm.ds.ArchetypesInsert;
 import net.nosam08.enchantmaxxing.emm.slots.MenuEntries;
 import net.nosam08.enchantmaxxing.emm.stars.StarChartMenu;
@@ -187,7 +189,7 @@ public class EnchantifyClient implements ClientModInitializer {
             }
         }
 
-        if(LabsConfig.menu_style != MenuStyle.CLASSIC){
+        if(LabsConfig.menu_style == MenuStyle.DRG || LabsConfig.menu_style == MenuStyle.STAR_CHART){
             var entries = MenuEntries.of(item);
             if(entries.isEmpty()){
                 return;
@@ -207,14 +209,18 @@ public class EnchantifyClient implements ClientModInitializer {
             //     Enchantify.LOGGER.info(bucketGroup.display());
             // }
 
-            client.gui.setScreen(EnchantmaxMenu.direct(item, instructions));
+            client.gui.setScreen(LabsConfig.menu_style == MenuStyle.DIAMOND
+                ? new DiamondMenu(item, instructions)
+                : EnchantmaxMenu.direct(item, instructions));
         } else {
             var plan = EnchantmaxBuilder.build_afterfuse_plan(item);
             if(plan.groups().isEmpty()){
                 return;
             }
 
-            client.gui.setScreen(new EnchantmaxMenuAfterfuse(item, plan));
+            client.gui.setScreen(LabsConfig.menu_style == MenuStyle.DIAMOND
+                ? new DiamondMenuAfterfuse(item, plan)
+                : new EnchantmaxMenuAfterfuse(item, plan));
         }
 
         
