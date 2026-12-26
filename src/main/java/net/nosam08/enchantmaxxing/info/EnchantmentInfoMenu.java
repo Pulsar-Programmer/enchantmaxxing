@@ -20,7 +20,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -363,7 +363,7 @@ public class EnchantmentInfoMenu extends BaseUIScreen<FlowLayout> {
     /** Roman numeral from the vanilla {@code enchantment.level.N} keys, or the plain number past them. */
     private static String levelName(int level) {
         String key = "enchantment.level." + level;
-        return I18n.exists(key) ? Component.translatable(key).getString() : Integer.toString(level);
+        return Language.getInstance().has(key) ? Component.translatable(key).getString() : Integer.toString(level);
     }
 
     private static String tr(String key) {

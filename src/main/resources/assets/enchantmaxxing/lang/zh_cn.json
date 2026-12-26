@@ -1,0 +1,59 @@
+{
+    "title.enchantify.config": "FTT 设置",
+    "key.category.enchantify.main": "FTT 设置",
+
+    "category.enchantify.general": "常规",
+    "option.enchantify.defaultX": "默认满级附魔物品",
+    "option.enchantify.defaultX.tooltip": "跳过开始满级附魔物品时需要按下的 `X` 按钮。",
+    "option.enchantify.hoverColor": "提示框魔咒颜色",
+    "option.enchantify.hoverColor.tooltip": "物品下方显示的所需魔咒的颜色。",
+    "option.enchantify.is_static": "静态 Enchantmax 备注",
+    "option.enchantify.is_static.tooltip": "决定是否对已附上的魔咒也进行满级规划。",
+
+    "category.enchantify.menu": "菜单",
+    "option.enchantify.do_autofuse": "在菜单中执行 Afterfuse",
+    "option.enchantify.do_autofuse.tooltip": "决定是否启用魔咒修改菜单的 Afterfuse 增强功能。",
+    "option.enchantify.anvil_apply_sound": "应用时播放铁砧音效",
+    "option.enchantify.anvil_apply_sound.tooltip": "决定点击“应用”时是否播放铁砧音效。",
+    "option.enchantify.do_fancy_menu": "精美菜单",
+    "option.enchantify.do_fancy_menu.tooltip": "决定使用精美菜单还是普通菜单。",
+    "option.enchantify.force_combinable": "强制魔咒可合并",
+    "option.enchantify.force_combinable.tooltip": "忽略所有魔咒互斥，使任意魔咒都能叠加（例如所有保护类魔咒）。适用于允许在铁砧上合并、但未通过游戏 canBeCombined 检查的兼容模组。修改了 canBeCombined 的模组会被自动识别，无需开启此项。",
+    "option.enchantify.curse_order": "诅咒排序",
+    "option.enchantify.curse_order.tooltip": "决定诅咒在菜单中的位置。",
+    "option.enchantify.top": "顶部",
+    "option.enchantify.bottom": "底部",
+    "option.enchantify.off": "关闭",
+    "option.enchantify.random": "随机",
+
+    "category.enchantify.anvil": "铁砧优先级",
+    "option.enchantify.do_anvil_notes": "铁砧优先级备注",
+    "option.enchantify.do_anvil_notes.tooltip": "决定是否显示铁砧优先级备注。",
+    "option.enchantify.next_fuse_color": "下一次合并颜色",
+    "option.enchantify.next_fuse_color.tooltip": "铁砧优先级备注的颜色。",
+
+    "key.enchantify.opengui": "打开 Enchantmaxxing 修改菜单",
+    "key.enchantify.ordering": "打开铁砧顺序菜单",
+    "key.enchantify.graph": "打开悬停物品的合并顺序图",
+
+    "option.enchantify.enchantmax.back": "返回",
+    "option.enchantify.enchantmax.apply": "应用",
+    "enchantment.level.0": "Ø",
+
+    "gui.enchantify.profile.none": "无",
+    "gui.enchantify.profile.default": "默认",
+    "gui.enchantify.profile.select": "选择方案",
+    "gui.enchantify.profile.add": "添加方案",
+    "gui.enchantify.profile.save": "保存方案",
+    "gui.enchantify.profile.delete": "删除方案",
+    "gui.enchantify.profile.create": "创建方案",
+
+    "gui.enchantify.calculating": "计算中…",
+    "gui.enchantify.task.cancel": "取消任务",
+    "gui.enchantify.task.view_graph": "查看合并顺序图",
+    "gui.enchantify.task.total_cost": "总等级花费",
+    "gui.enchantify.graph.cost": "花费：%s",
+    "message.enchantify.calculating_order": "正在计算合并顺序…",
+
+    "modmenu.descriptionTranslation.enchantify": "帮助你把物品上的魔咒升到满级的模组。"
+}

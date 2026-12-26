@@ -1,0 +1,38 @@
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.HashSet;
+
+import org.junit.jupiter.api.Test;
+import net.nosam08.enchantmaxxing.config.*;
+
+class ConfigTest {
+
+    @Test
+    void curseOrderOptionsHaveTranslationKeysAndColors() {
+        assertEquals("option.enchantify.top", CurseOrderOptions.TOP.toString());
+        assertEquals("option.enchantify.bottom", CurseOrderOptions.BOTTOM.toString());
+        assertEquals("option.enchantify.off", CurseOrderOptions.OFF.toString());
+        assertEquals("option.enchantify.random", CurseOrderOptions.RANDOM.toString());
+
+        var colors = new HashSet<Integer>();
+        for (var o : CurseOrderOptions.values()) {
+            assertEquals(0, o.getColor() & 0xFF000000, o + " color is plain RGB");
+            colors.add(o.getColor());
+        }
+        assertEquals(CurseOrderOptions.values().length, colors.size(), "each option has its own color");
+    }
+
+    @Test
+    void defaults() {
+        var c = new EnchantifyConfig();
+        assertFalse(c.defaultX);
+        assertTrue(c.toggle_max_level);
+        assertFalse(c.is_static);
+        assertFalse(c.force_combinable);
+        assertFalse(c.do_afterfuse);
+        assertFalse(c.anvil_apply_sound);
+        assertFalse(c.do_fancy_menu);
+        assertEquals(CurseOrderOptions.BOTTOM, c.curse_order);
+        assertEquals(0xFFA500, c.hoverColor.getRGB() & 0xFFFFFF);
+    }
+}
