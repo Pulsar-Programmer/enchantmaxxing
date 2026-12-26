@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -54,7 +55,10 @@ final class ArmorStandComponent extends UIComponent {
         this.stand.chestEquipment = this.armor.apply(EquipmentSlot.CHEST);
         this.stand.legsEquipment = this.armor.apply(EquipmentSlot.LEGS);
         this.stand.feetEquipment = this.armor.apply(EquipmentSlot.FEET);
-        this.hold(this.armor.apply(EquipmentSlot.MAINHAND));
+        this.stand.rightHandItemStack = this.armor.apply(EquipmentSlot.MAINHAND);
+        this.stand.leftHandItemStack = this.armor.apply(EquipmentSlot.OFFHAND);
+        hold(this.stand.rightHandItemState, this.stand.rightHandItemStack, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
+        hold(this.stand.leftHandItemState, this.stand.leftHandItemStack, ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
 
         var rotation = new Quaternionf().rotationXYZ(
             (float) Math.toRadians(this.tilt), (float) Math.toRadians(this.turn), (float) Math.PI);
@@ -66,11 +70,9 @@ final class ArmorStandComponent extends UIComponent {
             this.x, this.y, this.x + this.width, this.y + this.height);
     }
 
-    private void hold(ItemStack tool) {
+    private static void hold(ItemStackRenderState hand, ItemStack tool, ItemDisplayContext context) {
         var client = Minecraft.getInstance();
-        this.stand.rightHandItemStack = tool;
-        client.getItemModelResolver().updateForTopItem(this.stand.rightHandItemState, tool,
-            ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, client.level, null, 0);
+        client.getItemModelResolver().updateForTopItem(hand, tool, context, client.level, null, 0);
     }
 
     @Override

@@ -159,7 +159,7 @@ final class TrimPageMenu extends TrimScreen {
         var material = this.pointed.or(this.material);
         if (this.gear != null) return TrimCatalog.worn(place, this.gear, this.pattern, material);
         var piece = TrimCatalog.isTool(this.pattern) ? TrimPiece.SWORD : TrimPiece.HELMET;
-        if (!piece.tool() && place != EquipmentSlot.MAINHAND) {
+        if (!piece.tool() && place.isArmor()) {
             piece = TrimPiece.armor().stream().filter(armor -> armor.place == place).findFirst().orElseThrow();
         }
         return piece.place != place ? ItemStack.EMPTY

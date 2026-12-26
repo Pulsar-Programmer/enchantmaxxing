@@ -83,6 +83,7 @@ public class TrimPlanTest {
         ticked.set(Step.MATERIAL, false, true);
         var done = new Task(SWORD, LINEAR, GOLD);
         done.markDone();
+        done.onStand(true);
         plan.add(ticked);
         plan.add(done);
         plan.markSeen(SILENCE);
@@ -94,6 +95,8 @@ public class TrimPlanTest {
         assertTrue(loaded.tasks().get(0).has(Step.GEAR, false));
         assertFalse(loaded.tasks().get(0).has(Step.MATERIAL, true));
         assertTrue(loaded.tasks().get(1).isDone());
+        assertTrue(loaded.tasks().get(1).onStand());
+        assertFalse(loaded.tasks().get(0).onStand());
         assertTrue(loaded.isFound(SILENCE));
         assertTrue(loaded.isFound(LINEAR));
     }

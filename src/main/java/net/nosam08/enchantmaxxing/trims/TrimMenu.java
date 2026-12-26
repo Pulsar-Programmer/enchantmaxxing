@@ -4,6 +4,7 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.nosam08.enchantmaxxing.labs.LabsConfig;
 import net.nosam08.enchantmaxxing.trims.TrimPlan.Task;
 import net.nosam08.enchantmaxxing.ui.FlowLayout;
 import net.nosam08.enchantmaxxing.ui.HorizontalAlignment;
@@ -37,14 +38,22 @@ final class TrimMenu extends TrimScreen {
         this.tasks.clearChildren();
         for (var task : this.plan.tasks()) this.tasks.child(this.row(task));
         this.panel.child(this.scroller);
-        this.panel.child(UIComponents.button(Component.translatable("enchantify.trims.new"),
-            button -> this.open(new TrimTaskMenu(this))).margins(Insets.top(4)));
+        var buttons = TrimWidgets.row();
+        buttons.child(UIComponents.button(Component.translatable("enchantify.trims.new"),
+            button -> this.open(new TrimTaskMenu(this))));
+        buttons.child(UIComponents.button(Component.translatable("enchantify.trims.preview"),
+            button -> this.open(new TrimStandMenu(this))).active(!this.plan.tasks().isEmpty()).margins(Insets.left(4)));
+        this.panel.child(buttons.margins(Insets.top(4)));
     }
 
     private UIComponent row(Task task) {
         var row = TrimWidgets.row();
         row.child(TrimWidgets.icon("●", 0xFF40FF40, "enchantify.trims.preview", () -> this.open(new TrimPageMenu(task, this)))
             .margins(Insets.horizontal(2)));
+        if (!LabsConfig.inline) {
+            row.child(TrimWidgets.icon("☑", 0xFF55FF55, "gui.enchantify.task.checklist", () -> this.open(new TrimChecklistMenu(task, this)))
+                .margins(Insets.horizontal(2)));
+        }
         row.child(new TrimTaskRow(task, this));
         row.child(TrimWidgets.icon("✕", 0xFFFF0000, "gui.enchantify.task.cancel", () -> this.change(() -> this.plan.remove(task)))
             .margins(Insets.horizontal(2)));

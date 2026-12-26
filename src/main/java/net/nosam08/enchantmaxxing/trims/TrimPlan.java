@@ -45,6 +45,8 @@ public final class TrimPlan {
         private final Map<Step, Boolean> ticks = new EnumMap<>(Step.class);
         /** True once the trimmed piece was seen, false if you unticked it after that. */
         @Nullable private Boolean done;
+        /** Whether the piece is on the armor stand you dress up. */
+        private boolean onStand = false;
 
         public Task(String gear, String pattern, String material) {
             this.gear = gear;
@@ -89,6 +91,14 @@ public final class TrimPlan {
 
         public void undo() {
             this.done = false;
+        }
+
+        public boolean onStand() {
+            return this.onStand;
+        }
+
+        public void onStand(boolean onStand) {
+            this.onStand = onStand;
         }
     }
 
@@ -162,6 +172,7 @@ public final class TrimPlan {
             json.addProperty("material", task.material);
             task.ticks.forEach((step, has) -> json.addProperty(step.key, has));
             if (task.done != null) json.addProperty("done", task.done);
+            if (task.onStand) json.addProperty("on_stand", true);
             tasks.add(json);
         }
         JsonArray seen = new JsonArray();
@@ -182,7 +193,7 @@ public final class TrimPlan {
      *
      * <pre>{
      *   "tasks": [{"gear": "minecraft:diamond_helmet", "pattern": "minecraft:silence", "material": "minecraft:gold",
-     *              "has_gear": true, "has_material": false, "done": true}],
+     *              "has_gear": true, "has_material": false, "done": true, "on_stand": true}],
      *   "seen": ["minecraft:sentry"],
      *   "found_by_hand": {"minecraft:ward": true}
      * }</pre>
@@ -202,6 +213,7 @@ public final class TrimPlan {
                     if (has != null) task.ticks.put(step, has);
                 }
                 task.done = bool(json.get("done"));
+                task.onStand = Boolean.TRUE.equals(bool(json.get("on_stand")));
                 this.tasks.add(task);
             }
         }

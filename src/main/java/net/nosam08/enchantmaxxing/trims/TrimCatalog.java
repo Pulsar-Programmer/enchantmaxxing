@@ -185,11 +185,16 @@ final class TrimCatalog {
     /** What an armor stand wears to show one trimmed piece with the rest of your armor. */
     static ItemStack worn(EquipmentSlot place, String gear, @Nullable String pattern, String material) {
         if (TrimPiece.of(gear).place == place) return pattern == null ? item(gear) : trimmed(gear, pattern, material);
-        return place == EquipmentSlot.MAINHAND ? ItemStack.EMPTY : Minecraft.getInstance().player.getItemBySlot(place);
+        return !place.isArmor() ? ItemStack.EMPTY : Minecraft.getInstance().player.getItemBySlot(place);
     }
 
     static ItemStack trimmed(Task task) {
         return trimmed(task.gear(), task.pattern(), task.material());
+    }
+
+    /** The piece, its trim and its material. */
+    static List<Component> trimmedTooltip(Task task) {
+        return List.of(item(task.gear()).getHoverName(), patternName(task.pattern()), materialItem(task.material()).getHoverName());
     }
 
     // ---------------------------------------------------------------- your inventory

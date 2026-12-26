@@ -73,7 +73,7 @@ public final class LabsConfig {
             .group(AnvilRulesConfig.group())
             .group(OptionGroup.builder("Checklist")
                 .option(Options.ofBoolean("Inline", () -> inline, false, v -> inline = v)
-                    .description("Checkboxes on the books in the Anvil Ordering Menu.")
+                    .description("Checkboxes on the tasks themselves.")
                     .build())
                 .option(Options.ofBoolean("Autocheck", () -> autocheck, false, v -> autocheck = v)
                     .description("Marks books you already have.")

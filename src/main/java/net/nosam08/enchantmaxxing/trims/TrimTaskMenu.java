@@ -113,7 +113,9 @@ final class TrimTaskMenu extends TrimScreen {
             this.refresh();
         }, this.pointedMaterial, COLUMNS).margins(Insets.top(GAP)));
         choices.child(UIComponents.button(CommonComponents.GUI_DONE, button -> {
-            this.plan.add(new Task(this.gear, this.pattern, this.material));
+            var task = new Task(this.gear, this.pattern, this.material);
+            TrimStand.add(this.plan, task);
+            this.plan.add(task);
             TrimStore.save();
             this.open(this.parent instanceof TrimMenu ? this.parent : new TrimMenu(this.parent));
         }).active(this.pattern != null).margins(Insets.top(GAP)));
