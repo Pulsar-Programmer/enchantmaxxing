@@ -33,8 +33,11 @@ class FlatButton extends ButtonComponent {
         context.fill(this.x, bottom - 2, right, bottom, 0x50000000);
 
         var font = Minecraft.getInstance().font;
-        int text_x = this.x + (this.width - font.width(this.message)) / 2;
-        int text_y = this.y + (this.height - 8) / 2;
-        context.text(font, this.message, text_x, text_y, this.solid ? UpgradeArt.INK : edge, !this.solid);
+        int text_y = this.y + (this.height - this.lines.size() * font.lineHeight + 1) / 2;
+        for(var line : this.lines){
+            int text_x = this.x + (this.width - font.width(line)) / 2;
+            context.text(font, line, text_x, text_y, this.solid ? UpgradeArt.INK : edge, !this.solid);
+            text_y += font.lineHeight;
+        }
     }
 }
