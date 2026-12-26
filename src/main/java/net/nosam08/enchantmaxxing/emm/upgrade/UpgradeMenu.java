@@ -209,21 +209,20 @@ public class UpgradeMenu extends BaseUIScreen<FlowLayout> implements Enchantment
     }
 
     /**
-     * A left click on a diamond pops up its levels. With Toggle Max Level on it is picked at its
-     * highest level right away, so the pop-up is only needed for a lower one. Enchantments with a
-     * single level just switch on and off, and a right click always takes a pick off.
+     * With Toggle Max Level on, or for an enchantment with a single level, a left click switches a
+     * diamond on at its highest level or off again. Otherwise it pops up the levels. A right click
+     * always takes a pick off.
      */
     private void on_click(Option<Holder<Enchantment>> option, BoardLayout.Cell cell, boolean right) {
         if (right) {
             if (option.picked()) this.set_level(option, option.base);
             return;
         }
-        if (option.max == 1) {
+        if (option.max == 1 || EnchantifyClient.CONFIG.toggle_max_level) {
             this.set_level(option, option.picked() ? option.base : option.max);
             return;
         }
-        if (!option.picked() && EnchantifyClient.CONFIG.toggle_max_level) this.set_level(option, option.max);
-        else this.play_click();
+        this.play_click();
         this.levels = new LevelPopup(option, this.anchor(cell), level -> {
             this.set_level(option, level);
             this.close_levels();

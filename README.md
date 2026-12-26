@@ -225,8 +225,8 @@ built-in UI code, so newer rows show "—" in the Owo Lib column of the Dependen
 Set **Menu Style** in Labs to **Diamond** and X opens an upgrade bench. Your item floats on the left with a readout of the build so far; the right side is rows of diamonds.
 
 - Every enchantment is one diamond. Diamonds joined by a bar exclude each other, so picking one drops the others. A `+` between two diamonds means they go together.
-- Click a diamond to pop up its levels, then click the one you want. The red `✕` there takes the enchantment off again, and so does a right-click on the diamond.
-- With **Toggle Max Level** on, the click also picks the highest level right away, so you only need the pop-up to go lower. Enchantments with a single level just switch on and off.
+- With **Toggle Max Level** on, a click switches a diamond on at its highest level, and another click switches it off.
+- With it off, a click pops up the levels. Click the one you want, or the red `✕` to take the enchantment off. A right-click on the diamond takes it off too.
 - Gray means it's already on the item.
 - The squares along the top are your Profiles: None, Default (the star), then one per saved Profile. `+` saves the current picks as a new one; the blue `✔` and red `✕` save over or delete the active one.
 
@@ -238,9 +238,9 @@ Set **Menu Style** in Labs to **Star Chart** and X opens a star chart. Each ench
 
 ![The star chart menu](https://raw.githubusercontent.com/Pulsar-Programmer/enchantmaxxing/main/docs/star-chart.png)
 
-- Drag around the circle to max the item out in one go. Every ray the mouse passes lights up as far out as the mouse is, so stay on the rim or outside it for the highest levels and closer in for lower ones. A drag skips curses and anything that clashes with what you already chose.
+- Drag around the circle to max the item out in one go. Every ray the mouse passes lights up as far out as the mouse is, so with **Toggle Max Level** off, closer in means lower levels. Dragging over something that clashes with an earlier pick swaps to it. Curses are skipped.
 - Click an icon for its highest level. Click it again to clear it.
-- Click a point on a ray, or drag along it, for an exact level. The mouse wheel changes it by one, and a right click clears it.
+- With **Toggle Max Level** on, each ray has one point, the highest level. Turn it off to click a point, or drag along a ray, for an exact level; the mouse wheel then changes it by one. A right click clears it.
 - Enchantments that exclude each other are joined by a bracket. Clicking one replaces the other.
 - Blue points are levels the item already has.
 - Books have two pages. Scroll over empty space or use the arrows.

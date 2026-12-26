@@ -101,7 +101,7 @@ public class StarChartComponent extends UIComponent {
         this.chart = chart;
         this.holders = holders;
         this.onChange = onChange;
-        this.drag = new ChartDrag(chart, this::choose);
+        this.drag = new ChartDrag(this::choose);
         this.wasComplete = chart.complete();
     }
 
@@ -227,7 +227,11 @@ public class StarChartComponent extends UIComponent {
         if (amount == 0 || !this.isTop(mouseX, mouseY)) return false;
         Hit hit = this.chartLayout().hit(mouseX, mouseY);
         if (hit == null) this.turnPage(amount > 0 ? -1 : 1);
-        else this.choose(hit.ray(), hit.ray().star.level() + (amount > 0 ? 1 : -1));
+        else {
+            Star star = hit.ray().star;
+            int step = star.maxOnly ? star.max : 1;
+            this.choose(hit.ray(), star.level() + (amount > 0 ? step : -step));
+        }
         return true;
     }
 
@@ -319,7 +323,7 @@ public class StarChartComponent extends UIComponent {
         }
 
         // One mark per level, thinned out when a modded enchantment has very many.
-        int every = (int) Math.max(1, Math.ceil(3.0 * star.max / (at.rim - ChartLayout.INNER)));
+        int every = star.maxOnly ? star.max : (int) Math.max(1, Math.ceil(3.0 * star.max / (at.rim - ChartLayout.INNER)));
         for (int i = star.max; i >= 1; i -= every) {
             double radius = at.radius(star, i) * grow;
             int color;

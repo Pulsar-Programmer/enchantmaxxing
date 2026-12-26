@@ -97,7 +97,8 @@ public class StarChartMenu extends BaseUIScreen<FlowLayout> implements Enchantme
             case BOTTOM -> StarChart.Curses.BOTTOM;
             default -> StarChart.Curses.MIXED;
         };
-        return new StarChart(seeds, (a, b) -> EnchantmaxBuilder.actually_exclusive(this.holders.get(a), this.holders.get(b)), curses);
+        return new StarChart(seeds, (a, b) -> EnchantmaxBuilder.actually_exclusive(this.holders.get(a), this.holders.get(b)), curses,
+            EnchantifyClient.CONFIG.toggle_max_level);
     }
 
     /** Lights a star by id, skipping enchantments and levels this item can't take. */

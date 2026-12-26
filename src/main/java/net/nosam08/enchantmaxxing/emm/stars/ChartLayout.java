@@ -30,6 +30,8 @@ public final class ChartLayout {
     private static final double FAMILY_GAP = 0.6;
     /** How far to the side of a ray the mouse still counts as on it. */
     private static final double REACH = 7;
+    /** How far inside its beginning a ray still counts. */
+    private static final double SLACK = 3;
 
     /** A rectangle the names have to stay out of, such as a corner button bar. */
     public record Box(int x, int y, int width, int height) {
@@ -194,14 +196,18 @@ public final class ChartLayout {
     /** The level nearest to the mouse along a ray, wherever the mouse is. */
     public int levelAt(Ray ray, double mouseX, double mouseY) {
         double along = (mouseX - this.cx) * ray.cos + (mouseY - this.cy) * ray.sin;
-        long level = Math.round((along - INNER) / (this.rim - INNER) * ray.star.max);
-        return (int) Math.max(0, Math.min(ray.star.max, level));
+        return this.level(ray.star, along);
     }
 
     /** The level at the mouse's distance from the item, whichever way round it is. */
     public int levelOut(Star star, double mouseX, double mouseY) {
         double out = Math.hypot(mouseX - this.cx, mouseY - this.cy);
-        long level = Math.round((out - INNER) / (this.rim - INNER) * star.max);
+        return this.level(star, out);
+    }
+
+    private int level(Star star, double radius) {
+        if (star.maxOnly) return radius >= INNER - SLACK ? star.max : 0;
+        long level = Math.round((radius - INNER) / (this.rim - INNER) * star.max);
         return (int) Math.max(0, Math.min(star.max, level));
     }
 
@@ -248,7 +254,7 @@ public final class ChartLayout {
         double dx = mouseX - this.cx, dy = mouseY - this.cy;
         for (Ray ray : this.rays) {
             double along = dx * ray.cos + dy * ray.sin;
-            if (along < INNER - 3 || along > this.rim + REACH) continue;
+            if (along < INNER - SLACK || along > this.rim + REACH) continue;
             double beside = Math.abs(dx * ray.sin - dy * ray.cos);
             if (beside < nearest) {
                 nearest = beside;

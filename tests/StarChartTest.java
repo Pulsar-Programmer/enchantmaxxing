@@ -33,7 +33,7 @@ class StarChartTest {
     private static StarChart trident() {
         return new StarChart(
             List.of(seed("loyalty", 0, 3), seed("impaling", 2, 5), seed("riptide", 0, 3), seed("channeling", 0, 1), new Seed("vanishing", 0, 1, true)),
-            rivals("riptide|loyalty", "riptide|channeling"), Curses.BOTTOM);
+            rivals("riptide|loyalty", "riptide|channeling"), Curses.BOTTOM, false);
     }
 
     @Test
@@ -88,7 +88,7 @@ class StarChartTest {
         var layout = ChartLayout.of(bottom.getFirst(), 480, 270, s -> 60, List.of());
         assertEquals(1.0, layout.rays.getFirst().sin, 1e-6, "the curse points straight down");
 
-        var top = new StarChart(List.of(seed("a", 0, 1), new Seed("curse", 0, 1, true), seed("b", 0, 1)), NONE, Curses.TOP);
+        var top = new StarChart(List.of(seed("a", 0, 1), new Seed("curse", 0, 1, true), seed("b", 0, 1)), NONE, Curses.TOP, false);
         var topLayout = ChartLayout.of(top.pages().getFirst(), 480, 270, s -> 60, List.of());
         assertEquals("curse", topLayout.rays.getFirst().star.id);
         assertEquals(-1.0, topLayout.rays.getFirst().sin, 1e-6);
@@ -99,7 +99,7 @@ class StarChartTest {
         var seeds = IntStream.range(0, 60).mapToObj(i -> seed("e" + i, 0, 1 + i % 5)).toList();
         // Families of four: e0-e3, e4-e7, ...
         BiPredicate<String, String> fours = (a, b) -> Integer.parseInt(a.substring(1)) / 4 == Integer.parseInt(b.substring(1)) / 4;
-        var chart = new StarChart(seeds, fours, Curses.BOTTOM);
+        var chart = new StarChart(seeds, fours, Curses.BOTTOM, false);
         assertEquals(60, chart.pages().stream().mapToInt(p -> p.stars().size()).sum());
         for (var page : chart.pages()) {
             assertTrue(page.stars().size() <= StarChart.PAGE_SIZE);
@@ -112,7 +112,7 @@ class StarChartTest {
         for (int[] screen : new int[][] { { 320, 240 }, { 427, 240 }, { 480, 270 }, { 640, 360 }, { 960, 540 } }) {
             for (int count = 1; count <= StarChart.PAGE_SIZE; count++) {
                 var seeds = IntStream.range(0, count).mapToObj(i -> seed("e" + i, 0, 5)).toList();
-                var chart = new StarChart(seeds, NONE, Curses.BOTTOM);
+                var chart = new StarChart(seeds, NONE, Curses.BOTTOM, false);
                 var layout = ChartLayout.of(chart.pages().getFirst(), screen[0], screen[1], s -> 110, List.of());
                 var labels = layout.rays.stream().map(r -> r.label).toList();
                 String where = count + " stars at " + screen[0] + "x" + screen[1];
@@ -133,7 +133,7 @@ class StarChartTest {
     @Test
     void clickingALevelMarkFindsThatLevel() {
         var seeds = IntStream.range(0, StarChart.PAGE_SIZE).mapToObj(i -> seed("e" + i, 0, 1 + i % 5)).toList();
-        var chart = new StarChart(seeds, NONE, Curses.BOTTOM);
+        var chart = new StarChart(seeds, NONE, Curses.BOTTOM, false);
         for (int[] screen : new int[][] { { 320, 240 }, { 427, 240 }, { 640, 360 } }) {
             var layout = ChartLayout.of(chart.pages().getFirst(), screen[0], screen[1], s -> 90, List.of());
             for (var ray : layout.rays) {
@@ -157,7 +157,7 @@ class StarChartTest {
     }
 
     private static ChartDrag drag(StarChart chart) {
-        return new ChartDrag(chart, (ray, level) -> chart.choose(ray.star, level));
+        return new ChartDrag((ray, level) -> chart.choose(ray.star, level));
     }
 
     /** Presses at an angle and drags round the item at a steady distance, a few degrees at a time. */
@@ -173,22 +173,19 @@ class StarChartTest {
     @Test
     void draggingAllTheWayRoundMaxesTheItem() {
         for (double turn : new double[] { 2 * Math.PI, -2 * Math.PI }) {
-            var chart = trident();
+            var chart = new StarChart(List.of(seed("loyalty", 0, 3), seed("impaling", 2, 5), seed("channeling", 0, 1),
+                new Seed("vanishing", 0, 1, true)), NONE, Curses.BOTTOM, false);
             var at = icons(chart);
             var start = at.rays.stream().filter(r -> r.star.id.equals("loyalty")).findFirst().orElseThrow();
             sweep(drag(chart), at, at.rim, start.angle, turn);
-            assertEquals(3, chart.star("loyalty").goal());
-            assertEquals(5, chart.star("impaling").goal());
-            assertEquals(1, chart.star("channeling").goal());
-            assertFalse(chart.star("riptide").chosen(), "never swaps out a rival it already lit");
-            assertFalse(chart.star("vanishing").chosen(), "never picks up a curse");
             assertTrue(chart.complete());
+            assertFalse(chart.star("vanishing").chosen(), "never picks up a curse");
         }
     }
 
     @Test
     void draggingCloserInLightsLowerLevels() {
-        var chart = new StarChart(List.of(seed("a", 0, 5), seed("b", 0, 5), seed("c", 0, 5)), NONE, Curses.BOTTOM);
+        var chart = new StarChart(List.of(seed("a", 0, 5), seed("b", 0, 5), seed("c", 0, 5)), NONE, Curses.BOTTOM, false);
         var at = icons(chart);
         // From empty sky just before the first ray, past the first two, and on until just short of the third.
         double from = at.rays.get(0).angle - 0.5;
@@ -200,7 +197,7 @@ class StarChartTest {
 
     @Test
     void draggingAcrossTheItemLightsNothingElse() {
-        var chart = new StarChart(IntStream.range(0, 8).mapToObj(i -> seed("e" + i, 0, 3)).toList(), NONE, Curses.BOTTOM);
+        var chart = new StarChart(IntStream.range(0, 8).mapToObj(i -> seed("e" + i, 0, 3)).toList(), NONE, Curses.BOTTOM, false);
         var at = icons(chart);
         var ray = at.rays.get(0);
         var drag = drag(chart);
@@ -236,7 +233,7 @@ class StarChartTest {
     void iconsNeverOverlapAndStayOnScreen() {
         for (int[] screen : new int[][] { { 320, 240 }, { 427, 240 }, { 480, 270 }, { 640, 360 }, { 960, 540 } }) {
             for (int count = 1; count <= StarChart.PAGE_SIZE; count++) {
-                var chart = new StarChart(IntStream.range(0, count).mapToObj(i -> seed("e" + i, 0, 5)).toList(), NONE, Curses.BOTTOM);
+                var chart = new StarChart(IntStream.range(0, count).mapToObj(i -> seed("e" + i, 0, 5)).toList(), NONE, Curses.BOTTOM, false);
                 var labels = ChartLayout.ofIcons(chart.pages().getFirst(), screen[0], screen[1], List.of()).rays.stream().map(r -> r.label).toList();
                 String where = count + " stars at " + screen[0] + "x" + screen[1];
                 for (int i = 0; i < labels.size(); i++) {
@@ -251,5 +248,31 @@ class StarChartTest {
                 }
             }
         }
+    }
+
+    @Test
+    void draggingOverARivalSwapsToIt() {
+        var chart = new StarChart(List.of(seed("sharpness", 0, 5), seed("smite", 0, 5), seed("looting", 0, 3)),
+            rivals("sharpness|smite"), Curses.BOTTOM, false);
+        var at = icons(chart);
+        double from = at.rays.get(0).angle;
+        assertEquals("smite", at.rays.get(1).star.id);
+        sweep(drag(chart), at, at.rim, from, at.rays.get(1).angle + 0.1 - from);
+        assertFalse(chart.star("sharpness").chosen());
+        assertEquals(5, chart.star("smite").goal());
+    }
+
+    @Test
+    void maxOnlyRaysHaveOnePoint() {
+        var chart = new StarChart(List.of(seed("a", 0, 5), seed("b", 2, 5)), NONE, Curses.BOTTOM, true);
+        var at = icons(chart);
+        for (var ray : at.rays) {
+            for (double out = ChartLayout.INNER; out <= at.rim; out++) {
+                assertEquals(5, at.hit(at.x(ray, out), at.y(ray, out)).level(), "anywhere on the ray is the highest level");
+            }
+        }
+        sweep(drag(chart), at, ChartLayout.INNER + 10, at.rays.get(0).angle, 2 * Math.PI);
+        assertEquals(5, chart.star("a").goal());
+        assertEquals(5, chart.star("b").goal());
     }
 }

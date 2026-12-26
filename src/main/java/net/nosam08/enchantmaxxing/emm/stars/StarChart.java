@@ -29,15 +29,18 @@ public final class StarChart {
         public final int base;
         public final int max;
         public final boolean curse;
+        /** Only its highest level can be picked by hand, so its ray has one point. */
+        public final boolean maxOnly;
         final List<Star> rivals = new ArrayList<>();
         int family = -1;
         int goal = 0;
 
-        Star(Seed seed) {
+        Star(Seed seed, boolean maxOnly) {
             this.id = seed.id();
             this.base = seed.base();
             this.max = seed.max();
             this.curse = seed.curse();
+            this.maxOnly = maxOnly;
         }
 
         /** The chosen level, or 0 when nothing beyond the item's own level is chosen. */
@@ -76,11 +79,12 @@ public final class StarChart {
     /**
      * @param seeds in the order they should appear
      * @param rivals whether two enchantment ids refuse to be on the same item
+     * @param maxOnly whether rays have one point, the highest level (Toggle Max Level)
      */
-    public StarChart(List<Seed> seeds, BiPredicate<String, String> rivals, Curses curses) {
+    public StarChart(List<Seed> seeds, BiPredicate<String, String> rivals, Curses curses, boolean maxOnly) {
         for (Seed seed : seeds) {
             if (this.byId.containsKey(seed.id())) continue;
-            Star star = new Star(seed);
+            Star star = new Star(seed, maxOnly);
             this.stars.add(star);
             this.byId.put(star.id, star);
         }
@@ -202,14 +206,6 @@ public final class StarChart {
         star.goal = goal;
         if (goal > 0) for (Star rival : star.rivals) rival.goal = 0;
         return true;
-    }
-
-    /**
-     * Whether a drag passing over this star may light it. Sweeping round the chart never replaces a
-     * rival that is already part of the build, and never picks up a curse.
-     */
-    public boolean canSweep(Star star) {
-        return !star.curse && !star.eclipsed();
     }
 
     public void clear() {
