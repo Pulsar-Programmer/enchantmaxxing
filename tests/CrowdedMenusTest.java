@@ -29,7 +29,7 @@ class CrowdedMenusTest {
     void tilesHoldTheirDiamondsAndNeverOverlap() {
         var board = board(12, 5, 3, 2, 2, 9, 13, 3, 1, 1, 1);
         for (int width = 90; width < 500; width += 7) {
-            var layout = BoardLayout.of(board, width);
+            var layout = BoardLayout.of(board, width, true);
             assertEquals(board.tiers().size(), layout.rows.stream().map(BoardLayout.Row::tier).distinct().count());
             for (var row : layout.rows) {
                 assertEquals(board.tiers().get(row.tier()).options.size(), row.cells().size());
@@ -51,7 +51,7 @@ class CrowdedMenusTest {
 
     @Test
     void everyLineOfTilesReachesBothEdges() {
-        var layout = BoardLayout.of(board(12, 5, 3, 2, 2, 9, 1, 1, 1), 278);
+        var layout = BoardLayout.of(board(12, 5, 3, 2, 2, 9, 1, 1, 1), 278, true);
         for (var row : layout.rows) {
             var line = layout.rows.stream().filter(other -> other.y() == row.y()).toList();
             assertEquals(2, line.stream().mapToInt(BoardLayout.Row::x).min().orElseThrow());
@@ -64,8 +64,17 @@ class CrowdedMenusTest {
     }
 
     @Test
+    void withoutAfterfuseTheRowsStayAsTheyAre() {
+        var layout = BoardLayout.of(board(12, 5, 3, 1, 1), 278, false);
+        for (var row : layout.rows) {
+            assertEquals(6, row.cells().getFirst().x());
+            assertEquals(1, layout.rows.stream().filter(other -> other.y() == row.y()).count(), "a line to itself");
+        }
+    }
+
+    @Test
     void vanillaBoardsKeepTheirRows() {
-        var layout = BoardLayout.of(board(6, 3, 1), 278);
+        var layout = BoardLayout.of(board(6, 3, 1), 278, true);
         assertEquals(List.of(0, 1, 2), layout.rows.stream().map(BoardLayout.Row::tier).toList());
         for (var row : layout.rows) assertEquals(6, row.cells().getFirst().x());
         assertEquals(6 + 34 + 20, layout.rows.getFirst().cells().get(1).x());

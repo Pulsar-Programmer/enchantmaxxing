@@ -146,7 +146,7 @@ public class StarChartComponent extends UIComponent {
             this.layoutKeepClear = List.copyOf(this.keepClear);
             var stars = this.chart.pages().get(this.page);
             this.shortNames.clear();
-            this.mixed = this.icons && !stars.stars().stream().allMatch(this::hasIcon);
+            this.mixed = this.icons && EnchantifyClient.CONFIG.do_afterfuse && !stars.stars().stream().allMatch(this::hasIcon);
             if (!this.icons) this.layout = ChartLayout.of(stars, this.width, this.height, this::widestName, this.layoutKeepClear);
             else if (!this.mixed) this.layout = ChartLayout.ofIcons(stars, this.width, this.height, this.layoutKeepClear);
             else this.layout = this.mixedLayout(stars);
@@ -308,7 +308,7 @@ public class StarChartComponent extends UIComponent {
         Note note = hit != null && this.mixed ? this.note(hit) : null;
         for (Ray ray : at.rays) {
             if (note != null && ray != hit.ray() && note.box.overlaps(ray.label)) continue;
-            if (this.icons && this.hasIcon(ray.star)) this.drawIcon(context, ray, hit, grow);
+            if (this.icons && (!this.mixed || this.hasIcon(ray.star))) this.drawIcon(context, ray, hit, grow);
             else this.drawName(context, at, ray, hit, grow);
         }
         if (note != null) this.drawNote(context, note);

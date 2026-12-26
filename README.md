@@ -283,9 +283,9 @@ Set **Menu Style** in Labs to **DRG** and X opens an upgrade bench, after the ge
 - Gray means it's already on the item.
 - The squares along the top are your Profiles: None, Default (the star), then one per saved Profile. `+` saves the current picks as a new one; the blue `✔` and red `✕` save over or delete the active one.
 
-Diamonds show the **Enchantment Icons** set picked in Labs, or a few letters for an enchantment without an icon. Point at one for its full name.
+Diamonds show the **Enchantment Icons** set picked in Labs, or an enchanted book with a few letters of the name for an enchantment without an icon. Point at one for its full name.
 
-When mods fill the board up, each choice becomes a tile with its diamonds close together, and small tiles share a line.
+When mods fill the board up and **Do Afterfuse in Menu** is on, each choice becomes a tile with its diamonds close together, and small tiles share a line.
 
 # Star Chart Menu
 
@@ -300,4 +300,4 @@ Set **Menu Style** in Labs to **Star Chart** and X opens a star chart. Each ench
 - Blue points are levels the item already has.
 - Books and heavily modded items take several pages, one dot each. Scroll over empty space, click a dot or use the arrows. A dot is gold when its page has picks, and red when the enchantment under the mouse would replace one of them.
 
-Enchantments without an icon, as in most mods, show their name instead. Turn **Icon Buttons** off in Labs to see names for all of them, as in the picture.
+Enchantments without an icon, as in most mods, show an enchanted book, or their name when **Do Afterfuse in Menu** is on. Turn **Icon Buttons** off in Labs to see names for all of them, as in the picture.

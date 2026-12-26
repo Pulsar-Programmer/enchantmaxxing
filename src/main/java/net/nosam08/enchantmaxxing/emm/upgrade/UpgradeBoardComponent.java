@@ -47,7 +47,7 @@ class UpgradeBoardComponent extends UIComponent {
 
     private final UpgradeBoard<Holder<Enchantment>> board;
     private final Listener listener;
-    /** What stands in for the icons that are missing. */
+    /** Letters that tell enchantments without an icon apart. One on its own has its name beside it instead. */
     private final Map<Option<Holder<Enchantment>>, String> codes = new HashMap<>();
     private BoardLayout layout;
 
@@ -64,17 +64,18 @@ class UpgradeBoardComponent extends UIComponent {
         this.board = board;
         this.listener = listener;
         for (var tier : board.tiers()) {
+            if (tier.options.size() == 1) continue;
             var plain = tier.options.stream().filter(o -> !EnchantmentIcon.exists(o.key)).toList();
             var codes = ShortNames.codes(plain.stream().map(o -> name(o).getString()).toList());
             for (var option : plain) this.codes.put(option, codes.get(name(option).getString()));
         }
-        this.layout = BoardLayout.of(board, 0);
+        this.layout = BoardLayout.of(board, 0, false);
     }
 
     /** Width is settled before height, so the rows can wrap to the real width here. */
     @Override
     protected int determineVerticalContentSize() {
-        this.layout = BoardLayout.of(this.board, this.width);
+        this.layout = BoardLayout.of(this.board, this.width, EnchantifyClient.CONFIG.do_afterfuse);
         return this.layout.height;
     }
 

@@ -59,8 +59,9 @@ public final class BoardLayout {
         return width - STRIP_X - 7;
     }
 
-    public static BoardLayout of(UpgradeBoard<?> board, int width) {
-        if (PackedBoard.crowded(board)) return PackedBoard.of(board, width);
+    /** @param afterfuse whether a board that mods have filled up may be packed into tiles */
+    public static BoardLayout of(UpgradeBoard<?> board, int width, boolean afterfuse) {
+        if (afterfuse && PackedBoard.crowded(board)) return PackedBoard.of(board, width);
         int room = width - PAD - RIGHT_PAD;
         int gap = Math.max(MIN_GAP, Math.min(MAX_GAP, (room - 5 * DIAMOND_W) / 4));
         int per_line = Math.max(1, (room + gap) / (DIAMOND_W + gap));

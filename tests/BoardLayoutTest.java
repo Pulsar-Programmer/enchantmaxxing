@@ -24,13 +24,13 @@ class BoardLayoutTest {
 
     @Test
     void levelsNeverGetDiamondsOfTheirOwn() {
-        var layout = BoardLayout.of(board(3), 278);
+        var layout = BoardLayout.of(board(3), 278, false);
         assertEquals(List.of(3, 1), layout.rows.stream().map(row -> row.cells().size()).toList());
     }
 
     @Test
     void fiveRivalsFitTheNarrowestPanel() {
-        var rivals = BoardLayout.of(board(5), 278).rows.get(0).cells();
+        var rivals = BoardLayout.of(board(5), 278, false).rows.get(0).cells();
         assertEquals(1, rivals.stream().map(BoardLayout.Cell::y).distinct().count(), "all on one line");
         assertEquals(List.of(false, true, true, true, true), rivals.stream().map(BoardLayout.Cell::linked).toList());
         assertTrue(rivals.get(4).x() + W <= 278);
@@ -39,7 +39,7 @@ class BoardLayoutTest {
     @Test
     void longRowsWrapInsteadOfRunningOff() {
         for (int width = 90; width < 500; width += 7) {
-            var layout = BoardLayout.of(board(7), width);
+            var layout = BoardLayout.of(board(7), width, false);
             int bottom = 0;
             for (var row : layout.rows) {
                 assertTrue(row.y() >= bottom, "rows don't overlap");
@@ -55,7 +55,7 @@ class BoardLayoutTest {
 
     @Test
     void clicksFindTheDiamondUnderThem() {
-        var layout = BoardLayout.of(board(3), 300);
+        var layout = BoardLayout.of(board(3), 300, false);
         for (var row : layout.rows) {
             for (var cell : row.cells()) {
                 assertEquals(cell, layout.at(cell.x() + W / 2.0, cell.y() + H / 2.0));

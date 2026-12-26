@@ -94,7 +94,7 @@ final class UpgradeArt {
      * An enchantment's diamond with its icon; a picked one glows and a ruled out one is dimmed. The
      * Labs glint plays inside a picked one too.
      *
-     * @param code what to write when there is no icon
+     * @param code letters to put beside the book when there is no icon
      * @param dim how much a ruled out one is dimmed
      * @param age milliseconds since it was picked
      */
@@ -152,25 +152,28 @@ final class UpgradeArt {
         context.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, w, h, color);
     }
 
-    /** The enchantment's glyph centred on a diamond, or a few letters when it has none (modded ones). */
-    static void glyph(GuiGraphicsExtractor context, Holder<Enchantment> enchantment, String code, int x, int y, int fallbackColor) {
+    /**
+     * The enchantment's glyph centred on a diamond. One without an icon (modded ones) is an enchanted
+     * book, with a few letters beside it to tell it from the others.
+     */
+    static void glyph(GuiGraphicsExtractor context, Holder<Enchantment> enchantment, String code, int x, int y, int codeColor) {
         EnchantmentIcon glyph = GLYPHS.computeIfAbsent(enchantment.getRegisteredName(), id -> new EnchantmentIcon(enchantment));
-        if (glyph.found()) {
-            glyph.draw(context, x + (BoardLayout.DIAMOND_W - GLYPH) / 2, y + (BoardLayout.DIAMOND_H - GLYPH) / 2, GLYPH);
-        } else {
-            centered(context, Component.literal(code), x, y, fallbackColor);
+        boolean lettered = !glyph.found() && !code.isEmpty();
+        int left = lettered ? x + 3 : x + (BoardLayout.DIAMOND_W - GLYPH) / 2;
+        glyph.draw(context, left, y + (BoardLayout.DIAMOND_H - GLYPH) / 2, GLYPH);
+        if (!lettered) return;
+        Font font = Minecraft.getInstance().font;
+        int tx = x + BoardLayout.DIAMOND_W - 3 - font.width(code), ty = y + (BoardLayout.DIAMOND_H - 7) / 2;
+        // The letters reach over the edge of the book, so they need an outline.
+        for (int[] by : new int[][] { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } }) {
+            context.text(font, code, tx + by[0], ty + by[1], INK, false);
         }
+        context.text(font, code, tx, ty, codeColor, false);
     }
 
     /** A level as a roman numeral, through the game's own translation keys. */
     static Component numeral(int level) {
         return level > 10 ? Component.literal(Integer.toString(level)) : Component.translatable("enchantment.level." + level);
-    }
-
-    /** Text in the middle of a diamond. */
-    static void centered(GuiGraphicsExtractor context, Component text, int x, int y, int color) {
-        Font font = Minecraft.getInstance().font;
-        context.text(font, text, x + (BoardLayout.DIAMOND_W - font.width(text) + 1) / 2, y + (BoardLayout.DIAMOND_H - 7) / 2, color, false);
     }
 
     /** Cuts text that is too long for its spot, ending it in "…". */
