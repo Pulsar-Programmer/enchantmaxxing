@@ -14,19 +14,19 @@ import net.nosam08.enchantmaxxing.ui.UIComponent;
 /** A checkbox to press, drawn like the checklist's. */
 final class TrimCheck extends UIComponent {
 
-    private final boolean on;
+    private final Status status;
     private final Runnable toggle;
 
-    TrimCheck(boolean on, Runnable toggle) {
+    TrimCheck(Status status, Runnable toggle) {
         super(Sizing.fixed(CheckBox.SIZE), Sizing.fixed(CheckBox.SIZE));
-        this.on = on;
+        this.status = status;
         this.toggle = toggle;
         this.cursorStyle(CursorStyle.HAND);
     }
 
     @Override
     public void draw(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks, float delta) {
-        CheckBox.draw(context, this.x, this.y, this.on ? Status.READY : Status.NEEDED, false);
+        CheckBox.draw(context, this.x, this.y, this.status, false);
     }
 
     @Override

@@ -71,7 +71,7 @@ public final class FttControls {
                 .option(keybind("Open Enchantment Viewer", VIEWER,
                     "Shows the enchantments of the item you are hovering, or all of them."))
                 .option(keybind("Open Trim Maxxing", TRIMS,
-                    "Plans the trims for your armor. Turn on Trim Maxxing in Labs first."))
+                    "Plans the trims for your gear."))
                 .build())
             .build();
     }

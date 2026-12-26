@@ -19,7 +19,7 @@ public final class LabsConfig {
     /** Shows repair costs after maxing in the order graph. */
     public static boolean repair_guidance = false;
 
-    /** Marks a book's box partial by itself once the book is found (inventory, containers, villagers). */
+    /** Marks a box partial by itself once its book or trim item is found (inventory, containers, villagers). */
     public static boolean autocheck = false;
 
     /** Bright colors for the merge groups in the Anvil Ordering Menu, in place of the muted ones. */
@@ -42,9 +42,6 @@ public final class LabsConfig {
 
     /** Plans anvil orders under the limit and work penalty set in {@link AnvilRulesConfig}. */
     public static boolean anvil_rules = false;
-
-    /** Enables the Trim Maxxing menu and its key (#26). */
-    public static boolean trims = false;
 
     private LabsConfig() {}
 
@@ -76,7 +73,7 @@ public final class LabsConfig {
                     .description("Checkboxes on the tasks themselves.")
                     .build())
                 .option(Options.ofBoolean("Autocheck", () -> autocheck, false, v -> autocheck = v)
-                    .description("Marks books you already have.")
+                    .description("Marks what you already have.")
                     .build())
                 .build())
             .group(OptionGroup.builder("Enchantment Viewer")
@@ -88,11 +85,6 @@ public final class LabsConfig {
                     .build())
                 .build())
             .group(ItemNotesConfig.group())
-            .group(OptionGroup.builder("Trim Maxxing")
-                .option(Options.ofBoolean("Trim Maxxing", () -> trims, false, v -> trims = v)
-                    .description("Tasks for the trims on your gear.")
-                    .build())
-                .build())
             .build();
     }
 }

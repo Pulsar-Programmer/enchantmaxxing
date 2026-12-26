@@ -229,15 +229,17 @@ Pick the note's color with **Item Note Color** in the same section. Notes stay o
 
 # Trim Maxxing
 
-Final Tinted Touch is meant to be the ultimate gear planner, and gear is not finished until it looks the part. X and Y plan its enchantments; J plans its trims, the same way. Turn on **Trim Maxxing** in **Labs** first.
+Final Tinted Touch is meant to be the ultimate gear planner, and gear is not finished until it looks the part. X and Y plan its enchantments; J plans its trims, the same way.
 
 Press J for your trim tasks. **New Task** makes one: pick a piece of gear, a trim and a material, then Done. The armor stand wears it with the rest of your armor; point at a trim or a material to see it before you pick it. Press J while pointing at a piece of gear, or with armor in your hand, to start with that piece.
 
-A task looks like one in the Anvil Ordering Menu: the gear and its template in one box, the material around it. Click the ☑ beside it for its checklist. With **Inline** on in Labs, the same setting the enchantment checklist uses, the checkboxes are above the items instead: click a box or its item to check it off. What is checked turns gray, and so does the box around it once it has all it needs. FTT checks items off by itself too: gear and materials while you carry enough of them, a template once it has been in your inventory or a container you opened, and the whole task once you have the trimmed piece. What you check or uncheck by hand stays that way.
+A task looks like one in the Anvil Ordering Menu: the gear and its template in one box, the material around it. Click the ☑ beside it for its checklist. With **Inline** on in Labs, the same setting the enchantment checklist uses, the checkboxes are above the items instead: click a box or its item. Left-click marks it ready and right-click marks it partial, with the same yellow bar the enchantment checklist has. What is ready turns gray, and so does the box around it once it has all it needs.
 
-Point at a template to see where to find it and how likely it is. Right-click it for its page, with everything else found there and what copying it takes. J over a template opens the same page.
+FTT spots gear, templates and materials in your inventory and remembers the ones in containers you open. The checklist says where each one is, **Inventory** or **Chest**, and with **Autocheck** on in Labs they get the yellow bar by themselves. The green check stays yours to give, except that a task finishes on its own once you have the trimmed piece. If several tasks need the same thing, they are supplied from the top of the list.
 
-Click the circle next to a task to preview it on an armor stand, and drag the stand to turn and tilt it or scroll to zoom. Click the ✕ to cancel a task.
+Point at a template to see where to find it and how likely it is. The circle next to a task opens its page, with everything else found there and what copying it takes. J over a template in your inventory opens the same page.
+
+The page shows the task on an armor stand too. Drag the stand to turn and tilt it or scroll to zoom. Click the ✕ to cancel a task.
 
 **Preview** opens an armor stand to dress up in your tasks. Click a piece to put it on or take it off. It wears one piece in each place and holds a tool in each hand, and it is remembered for next time.
 

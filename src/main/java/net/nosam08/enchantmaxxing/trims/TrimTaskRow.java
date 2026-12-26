@@ -7,7 +7,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.nosam08.enchantmaxxing.aom.MergePair;
 import net.nosam08.enchantmaxxing.checklist.CheckBox;
-import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Status;
 import net.nosam08.enchantmaxxing.labs.LabsConfig;
 import net.nosam08.enchantmaxxing.trims.TrimPlan.Task;
 import net.nosam08.enchantmaxxing.ui.CursorStyle;
@@ -33,7 +32,7 @@ final class TrimTaskRow extends FlowLayout {
 
     TrimTaskRow(Task task, TrimScreen screen) {
         super(Sizing.content(), Sizing.content(), Algorithm.HORIZONTAL);
-        var items = TrimNeed.of(screen.plan, task).stream().map(need -> this.item(need, screen)).toList();
+        var items = TrimNeed.of(screen, task).stream().map(need -> this.item(need, screen)).toList();
         var order = new MergePair(new MergePair(items.get(0), items.get(1)), items.get(2));
         this.child(order);
         if (!this.inline) return;
@@ -47,9 +46,10 @@ final class TrimTaskRow extends FlowLayout {
         item.tooltip(need.tooltip);
         item.margins(Insets.both(1, 0));
         this.needs.put(item, need);
-        Runnable page = need.pattern == null ? null : () -> screen.open(new TrimPageMenu(need.pattern, screen));
-        if (this.inline) return TrimWidgets.onClick(item, () -> screen.change(need::toggle), page);
-        return page == null ? item : TrimWidgets.onClick(item, page, page);
+        if (this.inline) return need.clickable(item);
+        if (need.pattern == null) return item;
+        Runnable page = () -> screen.open(new TrimPageMenu(need.pattern, screen));
+        return TrimWidgets.onClick(item, page, page);
     }
 
     private void gray(UIComponent component) {
@@ -61,7 +61,7 @@ final class TrimTaskRow extends FlowLayout {
 
     private boolean checked(UIComponent component) {
         return component instanceof ParentUIComponent group
-            ? group.children().stream().allMatch(this::checked) : this.needs.get(component).checked();
+            ? group.children().stream().allMatch(this::checked) : this.needs.get(component).row.done();
     }
 
     @Override
@@ -69,10 +69,9 @@ final class TrimTaskRow extends FlowLayout {
         super.draw(context, mouseX, mouseY, partialTicks, delta);
         if (!this.inline) return;
         this.needs.forEach((item, need) -> {
-            boolean checked = need.checked();
-            if (checked) need.gray(context, item.x(), item.y());
+            if (need.row.done()) need.gray(context, item.x(), item.y());
             CheckBox.draw(context, item.x() + (item.width() - CheckBox.SIZE + 1) / 2, this.y,
-                checked ? Status.READY : Status.NEEDED, false);
+                need.row.status(), false);
         });
     }
 

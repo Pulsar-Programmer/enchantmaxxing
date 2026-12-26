@@ -1,5 +1,7 @@
 package net.nosam08.enchantmaxxing.trims;
 
+import java.util.Map;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.gui.screens.Screen;
@@ -7,6 +9,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.nosam08.enchantmaxxing.config.FttControls;
+import net.nosam08.enchantmaxxing.trims.TrimPlan.Step;
 import net.nosam08.enchantmaxxing.ui.BaseUIScreen;
 import net.nosam08.enchantmaxxing.ui.FlowLayout;
 import net.nosam08.enchantmaxxing.ui.HorizontalAlignment;
@@ -29,6 +32,8 @@ abstract class TrimScreen extends BaseUIScreen<FlowLayout> {
     protected final TrimPlan plan = TrimStore.PLAN;
     protected final FlowLayout panel = TrimWidgets.column();
     @Nullable protected final Screen parent;
+    /** What you have on you, as last shown. */
+    protected Map<Step, Map<String, Integer>> carried = Map.of();
     private String shown = "";
     private int ticks = 0;
 
@@ -63,6 +68,7 @@ abstract class TrimScreen extends BaseUIScreen<FlowLayout> {
 
     protected void refresh() {
         this.panel.clearChildren();
+        this.carried = TrimSightings.carried(this.plan);
         this.fill();
         this.shown = this.plan.toJson().toString();
     }
@@ -77,7 +83,8 @@ abstract class TrimScreen extends BaseUIScreen<FlowLayout> {
     @Override
     public void tick() {
         super.tick();
-        if (++this.ticks % REFRESH == 0 && !this.plan.toJson().toString().equals(this.shown)) this.refresh();
+        if (++this.ticks % REFRESH == 0 && (!this.plan.toJson().toString().equals(this.shown)
+            || !TrimSightings.carried(this.plan).equals(this.carried))) this.refresh();
     }
 
     protected void open(Screen screen) {

@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
+import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Status;
 import net.nosam08.enchantmaxxing.ui.Color;
 import net.nosam08.enchantmaxxing.ui.CursorStyle;
 import net.nosam08.enchantmaxxing.ui.FlowLayout;
@@ -43,7 +44,7 @@ final class TrimWidgets {
     /** A checkbox with a name. */
     static UIComponent toggle(String key, boolean on, Runnable action) {
         var toggle = row();
-        toggle.child(new TrimCheck(on, action));
+        toggle.child(new TrimCheck(on ? Status.READY : Status.NEEDED, action));
         toggle.child(link(Component.translatable(key), WHITE, action).margins(Insets.left(4)));
         return toggle;
     }

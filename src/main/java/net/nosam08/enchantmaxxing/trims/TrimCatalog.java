@@ -7,8 +7,6 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -32,7 +30,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.equipment.trim.ArmorTrim;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
-import net.nosam08.enchantmaxxing.trims.TrimPlan.Step;
 import net.nosam08.enchantmaxxing.trims.TrimPlan.Task;
 
 /**
@@ -197,46 +194,11 @@ final class TrimCatalog {
         return List.of(item(task.gear()).getHoverName(), patternName(task.pattern()), materialItem(task.material()).getHoverName());
     }
 
-    // ---------------------------------------------------------------- your inventory
-
-    /** Your inventory, armor included. */
-    private static Stream<ItemStack> inventory() {
-        var inventory = Minecraft.getInstance().player.getInventory();
-        return IntStream.range(0, inventory.getContainerSize()).mapToObj(inventory::getItem);
-    }
-
-    private static int count(Item item) {
-        return inventory().filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
-    }
-
-    static boolean carries(String gear) {
-        return count(item(gear).getItem()) > 0;
-    }
-
-    /** Whether you carry a task's gear with its trim on. */
-    static boolean carriesTrimmed(Task task) {
-        var gear = item(task.gear()).getItem();
-        return inventory().anyMatch(stack -> {
-            var trim = stack.get(DataComponents.TRIM);
-            return trim != null && stack.is(gear) && trim.pattern().getRegisteredName().equals(task.pattern())
-                && trim.material().getRegisteredName().equals(task.material());
-        });
-    }
-
-    /** Whether your inventory has what a step asks for. Tasks that need the same thing are supplied in order. */
-    static boolean carries(TrimPlan plan, Task task, Step step) {
-        return switch (step) {
-            case GEAR -> carriesAtLeast(item(task.gear()), plan.turn(task, Task::gear));
-            case MATERIAL -> carriesAtLeast(materialItem(task.material()), plan.turn(task, Task::material));
-        };
-    }
-
-    private static boolean carriesAtLeast(ItemStack stack, int count) {
-        return !stack.isEmpty() && count(stack.getItem()) >= count;
-    }
-
-    static boolean has(TrimPlan plan, Task task, Step step) {
-        return task.has(step, carries(plan, task, step));
+    /** Whether this is a task's gear with its trim on. */
+    static boolean isTrimmed(ItemStack stack, Task task) {
+        var trim = stack.get(DataComponents.TRIM);
+        return trim != null && stack.is(item(task.gear()).getItem()) && trim.pattern().getRegisteredName().equals(task.pattern())
+            && trim.material().getRegisteredName().equals(task.material());
     }
 
     // ---------------------------------------------------------------- where to find

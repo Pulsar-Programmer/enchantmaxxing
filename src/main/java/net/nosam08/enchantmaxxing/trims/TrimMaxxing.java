@@ -9,18 +9,16 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.world.item.ItemStack;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.config.FttControls;
 import net.nosam08.enchantmaxxing.info.viewers.RecipeViewers;
-import net.nosam08.enchantmaxxing.labs.LabsConfig;
 import net.nosam08.enchantmaxxing.mixins.HandledScreenAccessor;
 
-/** Trim Maxxing (issue #26): its key, and spotting templates in your inventory and the containers you open. */
+/** Trim Maxxing (issue #26): its key, and when to look for what your tasks need. */
 public final class TrimMaxxing {
 
-    /** Ticks between looks for templates. */
+    /** Ticks between looks. */
     private static final int INTERVAL = 10;
     private static int ticks = 0;
 
@@ -31,7 +29,7 @@ public final class TrimMaxxing {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> TrimStore.load());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (FttControls.trims().consumeClick()) open(client, null);
-            if (LabsConfig.trims && client.player != null && ++ticks % INTERVAL == 0) look(client);
+            if (client.player != null && ++ticks % INTERVAL == 0) TrimSightings.look(client, TrimStore.PLAN);
         });
         ScreenEvents.BEFORE_INIT.register((client, opened, width, height) -> {
             if (!(opened instanceof AbstractContainerScreen<?>)) return;
@@ -43,7 +41,7 @@ public final class TrimMaxxing {
 
     /** Starts a task for the gear being pointed at, opens the page of a template, or else shows your tasks. */
     private static void open(Minecraft client, @Nullable Screen parent) {
-        if (!LabsConfig.trims || client.player == null) return;
+        if (client.player == null) return;
         TrimCatalog.clearCache();
         boolean pointing = parent instanceof AbstractContainerScreen<?> container
             && (!container.getMenu().getCarried().isEmpty() || ((HandledScreenAccessor) container).enchantify$getHoveredSlot() != null);
@@ -61,22 +59,5 @@ public final class TrimMaxxing {
         if (TrimCatalog.gearId(item) != null) return new TrimTaskMenu(item, parent);
         var pattern = TrimCatalog.templatePattern(item);
         return pattern != null ? new TrimPageMenu(pattern, parent) : new TrimMenu(parent);
-    }
-
-    /** The open menu includes your inventory, and with nothing open it is your inventory. */
-    private static void look(Minecraft client) {
-        // The creative tabs list every template there is.
-        if (client.gui.screen() instanceof CreativeModeInventoryScreen) return;
-        boolean news = false;
-        for (var task : TrimStore.PLAN.tasks()) {
-            if (task.isDone() || !TrimCatalog.carriesTrimmed(task) || !task.markDone()) continue;
-            TrimStore.PLAN.markSeen(task.pattern());
-            news = true;
-        }
-        for (var stack : client.player.containerMenu.getItems()) {
-            var pattern = TrimCatalog.templatePattern(stack);
-            if (pattern != null) news |= TrimStore.PLAN.markSeen(pattern);
-        }
-        if (news) TrimStore.save();
     }
 }

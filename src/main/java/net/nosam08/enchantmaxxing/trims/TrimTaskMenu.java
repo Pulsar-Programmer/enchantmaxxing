@@ -1,5 +1,7 @@
 package net.nosam08.enchantmaxxing.trims;
 
+import java.util.Map;
+
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.gui.screens.Screen;
@@ -7,6 +9,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import net.nosam08.enchantmaxxing.trims.TrimPlan.Step;
 import net.nosam08.enchantmaxxing.trims.TrimPlan.Task;
 import net.nosam08.enchantmaxxing.ui.FlowLayout;
 import net.nosam08.enchantmaxxing.ui.Insets;
@@ -66,7 +69,8 @@ final class TrimTaskMenu extends TrimScreen {
         if (this.pattern != null && TrimCatalog.isTool(this.pattern) != piece.tool()) this.pattern = null;
         this.piece = piece;
         var gear = TrimCatalog.gear(piece);
-        this.gear = gear.stream().filter(TrimCatalog::carries).findFirst().orElse(gear.getLast());
+        var carried = TrimSightings.carried(this.plan).getOrDefault(Step.GEAR, Map.of());
+        this.gear = gear.stream().filter(carried::containsKey).findFirst().orElse(gear.getLast());
     }
 
     @Override
