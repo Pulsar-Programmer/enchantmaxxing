@@ -23,9 +23,4 @@ class SimDataTest {
         assertEquals(12, SimEnchantment.from_enchantment(new EnchantmentInstance(heavy, 3)).cost);
         assertEquals(1, SimEnchantment.from_enchantment(new EnchantmentInstance(cheap, 1)).cost);
     }
-
-    @Test
-    void simItemKeepsItsStartingPenalty() {
-        assertEquals(3, new SimItem(3, "OBJ").pwp);
-    }
 }

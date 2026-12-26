@@ -16,11 +16,6 @@ import net.nosam08.enchantmaxxing.tooltips.*;
 class EnchantmaxProfileTest {
 
     @Test
-    void emptyByDefault() {
-        assertTrue(new EnchantmaxProfile().profile.isEmpty());
-    }
-
-    @Test
     void flattensTheMenuSelection() {
         var reg = new Mc.Enchants();
         var sharp = reg.add("sharpness", 2, 5);

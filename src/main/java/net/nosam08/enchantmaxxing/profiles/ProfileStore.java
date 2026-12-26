@@ -90,14 +90,33 @@ public class ProfileStore {
         current_dir = world_dir(client);
         lookup = client.getConnection().registryAccess();
         load();
+        // The books the checklists (#106) have seen live in the same per-world folder.
+        net.nosam08.enchantmaxxing.checklist.ChecklistStore.load();
     }
 
     /** Called on disconnect: flushes profiles and forgets the world context. */
     public static void on_disconnect() {
         save();
+        // Flush the checklist (#106) while the world folder is still known, then forget it.
+        net.nosam08.enchantmaxxing.checklist.ChecklistStore.save();
         current_dir = null;
         lookup = null;
         Enchantips.ACTIVE_TASKS.clear();
+        net.nosam08.enchantmaxxing.checklist.Checklist.clear();
+    }
+
+    /** The current world's save folder, or null when not in a world. Shared with
+     * {@link net.nosam08.enchantmaxxing.checklist.ChecklistStore}. */
+    public static Path world_dir() {
+        return current_dir;
+    }
+
+    /** Queues {@code bytes} to be written to {@code fileName} in the current world's folder on the
+     * background IO thread (after any writes already queued). No-op when not in a world. */
+    public static void write_async(String fileName, byte[] bytes) {
+        final Path dir = current_dir;
+        if (dir == null) return;
+        IO.execute(() -> write(dir, fileName, bytes));
     }
 
     private static Path file() {
@@ -127,6 +146,9 @@ public class ProfileStore {
                 profile.add(p);
             }
             task.add("profile", profile);
+            if (!entry.getValue().marks.isEmpty()) {
+                task.add("ticks", net.nosam08.enchantmaxxing.checklist.Checklist.marks_to_json(entry.getValue()));
+            }
 
             // Persist the solved combine order so it isn't recomputed (an expensive DP) next launch.
             var solved = net.nosam08.enchantmaxxing.aom.actors.AnvilOrdering.peek(entry.getKey(), entry.getValue());
@@ -144,15 +166,15 @@ public class ProfileStore {
         // Snapshot path + bytes now, then hand the blocking write off-thread.
         final Path dir = current_dir;
         final byte[] bytes = GSON.toJson(root).getBytes(StandardCharsets.UTF_8);
-        IO.execute(() -> write(dir, bytes));
+        IO.execute(() -> write(dir, "profiles.json", bytes));
     }
 
-    private static void write(Path dir, byte[] bytes) {
+    private static void write(Path dir, String fileName, byte[] bytes) {
         try {
             Files.createDirectories(dir);
-            Files.write(dir.resolve("profiles.json"), bytes);
+            Files.write(dir.resolve(fileName), bytes);
         } catch (IOException e) {
-            EnchantifyClient.LOGGER.error("Failed to save enchant profiles", e);
+            EnchantifyClient.LOGGER.error("Failed to save " + fileName, e);
         }
     }
 
@@ -189,6 +211,8 @@ public class ProfileStore {
                         enchantments.get(ResourceKey.create(Registries.ENCHANTMENT, id));
                     ref.ifPresent(reference -> profile.profile.add(new EnchantmentInstance(reference, level)));
                 }
+
+                net.nosam08.enchantmaxxing.checklist.Checklist.marks_from_json(task.get("ticks"), profile);
 
                 if (!profile.profile.isEmpty()) {
                     ItemStackKey key = new ItemStackKey(stack);

@@ -35,6 +35,7 @@
     "key.enchantify.opengui": "Відкрити меню зміни Enchantmaxxing",
     "key.enchantify.ordering": "Відкрити меню порядку на ковадлі",
     "key.enchantify.graph": "Відкрити граф порядку для предмета під курсором",
+    "key.enchantify.viewer": "Відкрити перелік чар",
 
     "option.enchantify.enchantmax.back": "Назад",
     "option.enchantify.enchantmax.apply": "Застосувати",
@@ -56,6 +57,7 @@
     "gui.enchantify.calculating": "Обчислення…",
     "gui.enchantify.task.cancel": "Скасувати завдання",
     "gui.enchantify.task.view_graph": "Показати граф порядку",
+    "gui.enchantify.task.checklist": "Список",
     "gui.enchantify.task.total_cost": "Загальна вартість у рівнях",
     "gui.enchantify.graph.cost": "Вартість: %s",
     "message.enchantify.calculating_order": "Обчислення порядку…",

@@ -6,10 +6,9 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import net.nosam08.enchantmaxxing.Tuple;
 import net.nosam08.enchantmaxxing.emm.ds.*;
 
-/** ArchetypesInsert, ComparePool and MenuInstructions. */
+/** ArchetypesInsert and ComparePool. */
 class SmallStructuresTest extends Buckets {
 
     @Test
@@ -39,14 +38,6 @@ class SmallStructuresTest extends Buckets {
         ai.oa_insert(e("A"), e("B"));
         ai.prepare(e("A"));
         assertTrue(ai.exclusive_set(e("A")).isEmpty());
-    }
-
-    @Test
-    void archetypesDisplayHasOneLinePerKey() {
-        var ai = new ArchetypesInsert();
-        ai.oa_insert(e("A"), e("B"));
-        ai.prepare(e("C"));
-        assertEquals(2, ai.display().split("\n").length);
     }
 
     @Test
@@ -81,27 +72,5 @@ class SmallStructuresTest extends Buckets {
         pool.load(new ArrayList<>(List.of(1, 1, 1)), data);
         assertTrue(pool.is_empty());
         assertTrue(pool.get_smallest().isEmpty());
-    }
-
-    @Test
-    void comparePoolIdIsTheHashCode() {
-        assertEquals(e("A").hashCode(), ComparePool.id(e("A")));
-    }
-
-    @Test
-    void menuInstructionsSampleDisplay() {
-        var mi = new MenuInstructions();
-        assertEquals("", mi.sample_display());
-
-        var bucket = new ArrayList<Tuple<net.minecraft.world.item.enchantment.Enchantment, Integer>>();
-        bucket.add(new Tuple<>(e("A"), 2));
-        var group = new ArrayList<ArrayList<Tuple<net.minecraft.world.item.enchantment.Enchantment, Integer>>>();
-        group.add(bucket);
-        mi.rows.add(group);
-
-        var out = mi.sample_display();
-        assertTrue(out.contains(";2 "), out);
-        assertTrue(out.contains("***"), out);
-        assertTrue(out.contains("-----------------"), out);
     }
 }

@@ -1,55 +1,57 @@
 package net.nosam08.enchantmaxxing.aom.graph;
 
-import net.nosam08.enchantmaxxing.ui.BaseUIScreen;
-import net.nosam08.enchantmaxxing.ui.UIComponents;
-import net.nosam08.enchantmaxxing.ui.UIContainers;
-import net.nosam08.enchantmaxxing.ui.FlowLayout;
-import net.nosam08.enchantmaxxing.ui.ScrollContainer;
-import net.nosam08.enchantmaxxing.ui.Color;
-import net.nosam08.enchantmaxxing.ui.HorizontalAlignment;
-import net.nosam08.enchantmaxxing.ui.Insets;
-import net.nosam08.enchantmaxxing.ui.Sizing;
-import net.nosam08.enchantmaxxing.ui.Surface;
-import net.nosam08.enchantmaxxing.ui.VerticalAlignment;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.network.chat.Component;
+import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.aom.AnvilMenu;
 import net.nosam08.enchantmaxxing.aom.ds.OrderString;
+import net.nosam08.enchantmaxxing.aom.repair.RepairSection;
 import net.nosam08.enchantmaxxing.emm.component_data.BucketGroupScroller;
+import net.nosam08.enchantmaxxing.labs.GraphChecklist;
+import net.nosam08.enchantmaxxing.labs.LabsConfig;
+import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
+import net.nosam08.enchantmaxxing.ui.BaseUIScreen;
+import net.nosam08.enchantmaxxing.ui.Color;
+import net.nosam08.enchantmaxxing.ui.FlowLayout;
+import net.nosam08.enchantmaxxing.ui.HorizontalAlignment;
+import net.nosam08.enchantmaxxing.ui.Insets;
+import net.nosam08.enchantmaxxing.ui.LabelComponent;
+import net.nosam08.enchantmaxxing.ui.ScrollContainer;
+import net.nosam08.enchantmaxxing.ui.Sizing;
+import net.nosam08.enchantmaxxing.ui.Surface;
+import net.nosam08.enchantmaxxing.ui.UIComponent;
+import net.nosam08.enchantmaxxing.ui.UIComponents;
+import net.nosam08.enchantmaxxing.ui.UIContainers;
+import net.nosam08.enchantmaxxing.ui.VerticalAlignment;
 
 /**
- * Detail view for a single AOM task: shows the combine order as a top-down graph so you can see
- * what to combine next and the whole shape of the task. Opened from the circle button on a task
- * row; closes back to the {@link AnvilMenu}.
+ * The anvil order of one AOM task as a graph: what to merge first, and what with. Labs "Technical
+ * AOM Graph" surrounds it with the numbers behind the order ({@link TechnicalDetails}). Opened from
+ * the circle button on a task row or the graph key; closes back to the {@link AnvilMenu}.
  */
 public class TaskGraphMenu extends BaseUIScreen<FlowLayout> {
 
-    private final ItemStack subject;
     private final OrderString order;
+    private final EnchantmaxProfile profile;
+    private final StepFocus focus = new StepFocus();
 
-    /** Horizontal scroller around the graph; ticked so its viewport tracks the window width. */
+    @SuppressWarnings("unused")
     private BucketGroupScroller<GraphContainer> h_scroll;
 
-    public TaskGraphMenu(ItemStack subject, OrderString order) {
-        this.subject = subject;
+    public TaskGraphMenu(OrderString order, EnchantmaxProfile profile) {
         this.order = order;
+        this.profile = profile;
     }
 
-    /** Keeps the horizontal viewport sized to the current window. */
+    /** Builds the layout fresh for the current window size (side by side when it fits, stacked when not). */
     @Override
-    public void tick() {
-        super.tick();
-        if (this.h_scroll != null) {
-            this.h_scroll.tick(this.width);
-        }
+    protected void init() {
+        this.uiRoot = null;
+        super.init();
     }
 
-    /** Trackpad horizontal swipes pan the graph (matching the AnvilMenu task rows). Shift + wheel
-     * is already routed to the horizontal scroller by the UI layer's own event dispatch, so we only
-     * forward the horizontal axis here to avoid double-scrolling. */
+    /** Trackpad horizontal swipes pan a wide graph. Shift + wheel already reaches the scroller. */
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        if (this.h_scroll != null && net.nosam08.enchantmaxxing.EnchantifyClient.hasShiftDown()) {
+        if (this.h_scroll != null && horizontalAmount != 0 && EnchantifyClient.hasShiftDown()) {
             this.h_scroll.onMouseScroll(mouseX, mouseY, horizontalAmount);
         }
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
@@ -61,58 +63,82 @@ public class TaskGraphMenu extends BaseUIScreen<FlowLayout> {
     }
 
     @Override
-    protected void build(FlowLayout rootComponent) {
-        rootComponent
-            .surface(Surface.VANILLA_TRANSLUCENT)
-            .horizontalAlignment(HorizontalAlignment.CENTER)
-            .verticalAlignment(VerticalAlignment.TOP);
+    protected void build(FlowLayout root) {
+        root.surface(Surface.VANILLA_TRANSLUCENT);
+        root.horizontalAlignment(HorizontalAlignment.CENTER);
+        root.verticalAlignment(VerticalAlignment.CENTER);
 
-        OrderNode tree = OrderNode.parse(order);
-        OrderNode.layout(tree);
+        PlanItems items = PlanItems.of(this.order);
+        boolean technical = LabsConfig.technical_graph && !items.plan.steps.isEmpty();
+        var checklist = LabsConfig.inline ? new GraphChecklist(items.plan, this.order, this.profile) : null;
+        int inner = (int) (this.width * 0.94) - 16;
 
-        // Header: the item's name as the title, with the affordability-coloured cost right below it.
-        int player_level = this.minecraft != null && this.minecraft.player != null
-            ? this.minecraft.player.experienceLevel : 0;
-        int cost_color = 0xFF000000 | (player_level >= order.cost ? 0x80FF20 : 0xFF6060);
-
-        FlowLayout header = UIContainers.verticalFlow(Sizing.content(), Sizing.content());
-        header.child(UIComponents.label(subject.getHoverName()).color(Color.ofArgb(0xFFFFFFFF)).shadow(true));
-        header.child(UIComponents.label(Component.translatable("gui.enchantify.graph.cost", order.cost))
-            .color(Color.ofArgb(cost_color)).shadow(true).margins(Insets.top(2)));
-        header.horizontalAlignment(HorizontalAlignment.CENTER);
-        header.verticalAlignment(VerticalAlignment.CENTER);
-        header.margins(Insets.bottom(6));
-
-        // The graph can be wider than the screen, so wrap it in a shift-scroll horizontal scroller
-        // (same pattern as the task rows in AnvilMenu) nested inside the vertical scroller. Without
-        // shift held the horizontal scroller declines the event so the vertical one handles it.
-        GraphContainer graph = GraphContainer.of(tree);
-
+        GraphContainer graph = GraphContainer.of(items, this.focus, checklist, technical);
         this.h_scroll = BucketGroupScroller.bucket_group_scroller(graph);
         this.h_scroll.scrollbarThiccness(4).scrollbar(ScrollContainer.Scrollbar.vanilla());
-        this.h_scroll.horizontalAlignment(HorizontalAlignment.CENTER);
-        this.h_scroll.verticalAlignment(VerticalAlignment.CENTER);
-        this.h_scroll.tick(this.width); // size the viewport now to avoid a 0-width first frame
+        this.h_scroll.horizontalSizing(Sizing.fixed(Math.max(60, Math.min(graph.full_width, inner))));
 
-        // Content-sized scroller (so the outer panel can centre it horizontally). Sizing.expand()
-        // makes it take the height *remaining* after the header — Sizing.fill() would be 100% of the
-        // panel and overflow past the bottom, cutting off the lowest graph rows.
-        var scroller = UIContainers.verticalScroll(Sizing.content(), Sizing.expand(), this.h_scroll)
+        FlowLayout window = UIContainers.verticalFlow(Sizing.fill(94), Sizing.fill(94));
+        window.surface(Surface.PANEL);
+        window.padding(Insets.of(7, 6, 8, 8));
+        window.horizontalAlignment(HorizontalAlignment.LEFT);
+        window.verticalAlignment(VerticalAlignment.TOP);
+
+        window.child(this.title());
+        UIComponent body = this.h_scroll;
+        if (technical) {
+            var details = new TechnicalDetails(items, this.focus);
+            int level = this.minecraft != null && this.minecraft.player != null ? this.minecraft.player.experienceLevel : 0;
+            window.child(details.stats(level));
+            window.child(details.ladder());
+            body = this.technical_body(details, graph.full_width, inner);
+        }
+
+        UIComponent scroll_content = body;
+        if (LabsConfig.repair_guidance) {
+            FlowLayout content = UIContainers.verticalFlow(Sizing.content(), Sizing.content());
+            content.child(body);
+            content.child(RepairSection.of(items));
+            scroll_content = content;
+        }
+
+        var scroller = UIContainers.verticalScroll(Sizing.fill(), Sizing.expand(), scroll_content)
             .scrollbarThiccness(4)
             .scrollbar(ScrollContainer.Scrollbar.vanilla());
         scroller.horizontalAlignment(HorizontalAlignment.CENTER);
-        scroller.verticalAlignment(VerticalAlignment.CENTER);
+        scroller.verticalAlignment(VerticalAlignment.TOP);
+        scroller.margins(Insets.top(5));
+        window.child(scroller);
 
-        FlowLayout padder = UIContainers.verticalFlow(Sizing.fill(90), Sizing.fill(90));
-        padder.child(header);
-        padder.child(scroller);
-        padder.padding(Insets.of(8));
-        padder.surface(Surface.DARK_PANEL);
-        padder.horizontalAlignment(HorizontalAlignment.CENTER);
-        padder.verticalAlignment(VerticalAlignment.TOP);
-        padder.margins(Insets.vertical(5));
+        root.child(window);
+    }
 
-        rootComponent.child(padder);
+    /** Graph and steps side by side when both fit, otherwise the steps go under the graph. */
+    private FlowLayout technical_body(TechnicalDetails details, int graph_width, int inner) {
+        boolean side_by_side = graph_width + 10 + TechnicalDetails.table_width() + 8 <= inner;
+        FlowLayout section = UIContainers.verticalFlow(Sizing.content(), Sizing.content());
+        section.child(this.h_scroll);
+        section.child(details.legend());
+        section.margins(side_by_side ? Insets.right(10) : Insets.bottom(6));
+
+        FlowLayout body = side_by_side
+            ? UIContainers.horizontalFlow(Sizing.content(), Sizing.content())
+            : UIContainers.verticalFlow(Sizing.content(), Sizing.content());
+        body.child(section);
+        body.child(details.table());
+        body.verticalAlignment(VerticalAlignment.TOP);
+        return body;
+    }
+
+    private UIComponent title() {
+        FlowLayout row = UIContainers.horizontalFlow(Sizing.content(), Sizing.content());
+        row.verticalAlignment(VerticalAlignment.CENTER);
+        row.child(UIComponents.item(this.order.object).showOverlay(true).setTooltipFromStack(true));
+        LabelComponent name = UIComponents.label(this.order.object.getHoverName()).color(Color.ofArgb(GraphStyle.TITLE));
+        name.margins(Insets.left(5));
+        row.child(name);
+        row.margins(Insets.bottom(5));
+        return row;
     }
 
     /** Escape / close returns to the task list rather than the game. */

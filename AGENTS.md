@@ -12,6 +12,14 @@
 - Respect the code that is already there: when adding a feature, change existing files only where the new code has to connect to them.
 - Put all tests in the top-level `tests/` folder, never next to the code in `src/`.
 
+# Subtraction
+
+- Design by subtraction. Before adding something to the interface, look for what can be removed, and ship the least that works.
+- Show, don't explain. Use an icon, a color or a single word ("Villager", not "Not found yet: buy it from a villager").
+- Keep instructions out of the game: no hint lines, no "left-click to..." tooltips, no sentences describing a state. Explain how a feature works in the README instead; that is what it is for.
+- Reuse Minecraft's own words and translation keys where they exist.
+- Put experimental features behind a flag in the config's Labs category (`labs/LabsConfig.java`), off by default.
+
 # README
 
 - The README has a Slop Line. Everything above it belongs to the maintainer, and everything below it is written by AI.

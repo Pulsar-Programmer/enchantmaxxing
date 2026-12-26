@@ -35,6 +35,7 @@
     "key.enchantify.opengui": "打开 Enchantmaxxing 修改菜单",
     "key.enchantify.ordering": "打开铁砧顺序菜单",
     "key.enchantify.graph": "打开悬停物品的合并顺序图",
+    "key.enchantify.viewer": "打开魔咒查看器",
 
     "option.enchantify.enchantmax.back": "返回",
     "option.enchantify.enchantmax.apply": "应用",
@@ -56,6 +57,7 @@
     "gui.enchantify.calculating": "计算中…",
     "gui.enchantify.task.cancel": "取消任务",
     "gui.enchantify.task.view_graph": "查看合并顺序图",
+    "gui.enchantify.task.checklist": "清单",
     "gui.enchantify.task.total_cost": "总等级花费",
     "gui.enchantify.graph.cost": "花费：%s",
     "message.enchantify.calculating_order": "正在计算合并顺序…",

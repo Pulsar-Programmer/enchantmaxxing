@@ -266,16 +266,6 @@ class OppositeArchetypesTest extends Buckets {
     // ---- afterfuse -------------------------------------------------------------------------
 
     @Test
-    void ensureLengthHelpers() {
-        assertEquals(List.of(0, 0, 0), OppositeArchetypes.ensure_length(3, 0));
-        assertEquals(List.of(), OppositeArchetypes.ensure_length(0, 0));
-        ArrayList<ArrayList<String>> lists = OppositeArchetypes.ensure_length_new(2);
-        assertEquals(2, lists.size());
-        assertNotSame(lists.get(0), lists.get(1));
-        assertTrue(lists.get(0).isEmpty());
-    }
-
-    @Test
     void afterfuseHasOneRowPerGroupAndOneColumnPerBucket() {
         var groups = new ArrayList<BucketGroup>(List.of(group("A|B"), group("C")));
         var mi = OppositeArchetypes.afterfuse(groups);

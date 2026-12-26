@@ -7,27 +7,29 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.KeyMapping;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.resources.Identifier;
 import net.nosam08.enchantmaxxing.aom.AnvilMenu;
+import net.nosam08.enchantmaxxing.checklist.ChecklistDetector;
+import net.nosam08.enchantmaxxing.commands.CfttCommand;
 import net.nosam08.enchantmaxxing.config.EnchantifyConfig;
+import net.nosam08.enchantmaxxing.config.FttControls;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
 import net.nosam08.enchantmaxxing.emm.ds.ArchetypesInsert;
 import net.nosam08.enchantmaxxing.emm.stars.StarChartMenu;
+import net.nosam08.enchantmaxxing.info.EnchantmentViewer;
 import net.nosam08.enchantmaxxing.mixins.HandledScreenAccessor;
 import net.nosam08.enchantmaxxing.profiles.ProfileStore;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
@@ -53,14 +55,6 @@ public class EnchantifyClient implements ClientModInitializer {
      */
     public static EnchantifyConfig CONFIG = new EnchantifyConfig();
 
-    /**
-     * Controls-screen category for this mod's keybinds. As of 1.21.9 KeyMapping takes a
-     * KeyMapping.Category (identified by an Identifier) instead of a translation-key String.
-     * Its label resolves to "key.category.enchantify.main" — see the lang file.
-     */
-    public static final KeyMapping.Category KEY_CATEGORY =
-        new KeyMapping.Category(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
-
     // Registered in onInitializeClient rather than in static initializers, so that reading
     // EnchantifyClient.CONFIG (as the unit tests do) doesn't need a running Minecraft client.
     public static KeyMapping MAXXING;
@@ -68,26 +62,9 @@ public class EnchantifyClient implements ClientModInitializer {
     public static KeyMapping GRAPH;
 
     private static void registerKeyMappings() {
-        MAXXING = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-            "key.enchantify.opengui",
-            InputConstants.Type.KEYBOARD,
-            InputConstants.KEY_X,
-            KEY_CATEGORY
-        )); //does OWO Lib have something to make this better?
-
-        ORDERING = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-            "key.enchantify.ordering",
-            InputConstants.Type.KEYBOARD,
-            InputConstants.KEY_Y,
-            KEY_CATEGORY
-        ));
-
-        GRAPH = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-            "key.enchantify.graph",
-            InputConstants.Type.KEYBOARD,
-            InputConstants.UNKNOWN.getValue(), // unbound by default — assign it in Controls
-            KEY_CATEGORY
-        ));
+        MAXXING = FttControls.openMenu();
+        ORDERING = FttControls.ordering();
+        GRAPH = FttControls.graph();
     }
 
     public static ArchetypesInsert GLOBAL_ARCHETYPES;
@@ -146,6 +123,14 @@ public class EnchantifyClient implements ClientModInitializer {
             GLOBAL_ARCHETYPES = EnchantmaxBuilder.global_archetypes(entries);
         });
 
+        // /cftt <enchantment> [level]: creative-mode shortcut that enchants the held item.
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, _buildContext) -> CfttCommand.register(dispatcher));
+
+        // Ticks the item checklists off from chests and villager trades as they are opened.
+        ChecklistDetector.register();
+
+        EnchantmentViewer.register();
+
         // Load this world's saved profiles once joined; flush them on disconnect.
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> ProfileStore.on_join(client));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ProfileStore.on_disconnect());
@@ -174,7 +159,7 @@ public class EnchantifyClient implements ClientModInitializer {
             client.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.translatable("message.enchantify.calculating_order"), false);
             return;
         }
-        client.gui.setScreen(new net.nosam08.enchantmaxxing.aom.graph.TaskGraphMenu(order.object, order));
+        client.gui.setScreen(new net.nosam08.enchantmaxxing.aom.graph.TaskGraphMenu(order, profile));
     }
 
     /** This is called when the Enchantmaxxing Menu Key is pressed. */

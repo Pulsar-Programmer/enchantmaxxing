@@ -35,6 +35,7 @@
     "key.enchantify.opengui": "Otevřít nabídku úprav Enchantmaxxing",
     "key.enchantify.ordering": "Otevřít nabídku pořadí na kovadlině",
     "key.enchantify.graph": "Otevřít graf pořadí pro předmět pod kurzorem",
+    "key.enchantify.viewer": "Otevřít prohlížeč očarování",
 
     "option.enchantify.enchantmax.back": "Zpět",
     "option.enchantify.enchantmax.apply": "Použít",
@@ -56,6 +57,7 @@
     "gui.enchantify.calculating": "Výpočet…",
     "gui.enchantify.task.cancel": "Zrušit úkol",
     "gui.enchantify.task.view_graph": "Zobrazit graf pořadí",
+    "gui.enchantify.task.checklist": "Kontrolní seznam",
     "gui.enchantify.task.total_cost": "Celková cena v úrovních",
     "gui.enchantify.graph.cost": "Cena: %s",
     "message.enchantify.calculating_order": "Výpočet pořadí…",
