@@ -1,0 +1,16 @@
+package net.nosam08.enchantmaxxing.info;
+
+/** The built-in enchantment icon sets, picked in Labs. The config screen shows these names. */
+public enum IconSet {
+    /** Detailed little scenes. */
+    ICON_SET_1("enchantment_set_1"),
+    /** One bold symbol each, like status effect icons. */
+    ICON_SET_2("enchantment_set_2");
+
+    /** Where the set lives under {@code textures/gui/sprites/}. */
+    final String folder;
+
+    IconSet(String folder) {
+        this.folder = folder;
+    }
+}

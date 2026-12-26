@@ -77,10 +77,12 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
 
     /** The pieces needed to programmatically select an enchantment at a chosen level. */
     private static class EnchantSlot {
+        final Holder<Enchantment> enchantment;
         final EnchantmentButton button;
         final int base_level;
         final ParentUIComponent level_row;
-        EnchantSlot(EnchantmentButton button, int base_level, ParentUIComponent level_row) {
+        EnchantSlot(Holder<Enchantment> enchantment, EnchantmentButton button, int base_level, ParentUIComponent level_row) {
+            this.enchantment = enchantment;
             this.button = button;
             this.base_level = base_level;
             this.level_row = level_row;
@@ -169,6 +171,17 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         // Floats over the bottom-right corner; its dropdown grows upward out of the bar.
         rootComponent.child(profile_selector());
 
+    }
+
+    /** The enchantment whose button is under the mouse, or {@code null}. */
+    public Holder<Enchantment> hovered_enchantment(){
+        return enchant_index.values().stream().filter(slot -> slot.button.hovered()).findFirst()
+            .map(slot -> slot.enchantment).orElse(null);
+    }
+
+    /** Whether a new profile's name is being typed. */
+    public boolean is_naming(){
+        return naming_row != null;
     }
 
     /** Builds the bottom menu specifying the options. */
@@ -312,7 +325,7 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         .horizontalAlignment(HorizontalAlignment.CENTER);
 
         // Index this enchantment so a loaded profile can re-select it without a real mouse click.
-        enchant_index.put(enchantment.getRegisteredName(), new EnchantSlot(btn, level, horizontal));
+        enchant_index.put(enchantment.getRegisteredName(), new EnchantSlot(enchantment, btn, level, horizontal));
 
         return head;
     }
