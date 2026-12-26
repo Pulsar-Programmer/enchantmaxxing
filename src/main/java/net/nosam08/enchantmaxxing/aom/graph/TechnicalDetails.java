@@ -199,10 +199,12 @@ final class TechnicalDetails {
                     context.fill(left, top, right, bottom, 0x40FFD84A);
                     context.fill(left, top, right, top + 1, GraphStyle.GOLD);
                     context.fill(left, bottom - 1, right, bottom, GraphStyle.GOLD);
+                    context.fill(left, top + 1, left + 1, bottom - 1, GraphStyle.GOLD);
+                    context.fill(right - 1, top + 1, right, bottom - 1, GraphStyle.GOLD);
                 } else if (step % 2 == 0) {
                     context.fill(left, top, right, bottom, GraphStyle.ROW_ALT);
                 }
-                if (node != null && node.too_expensive()) {
+                if (focus.step() != step && node != null && node.too_expensive()) {
                     context.fill(left, top, left + 1, bottom, GraphStyle.RED);
                 }
             });
