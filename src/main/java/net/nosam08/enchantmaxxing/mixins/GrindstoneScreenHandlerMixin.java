@@ -9,7 +9,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraft.world.item.ItemStack;
-import net.nosam08.enchantmaxxing.notes.ItemNotes;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 
 /**
@@ -34,12 +33,6 @@ public class GrindstoneScreenHandlerMixin {
         // the corresponding tasks.
         clearTaskFor(grindstone, GrindstoneMenu.INPUT_SLOT);
         clearTaskFor(grindstone, GrindstoneMenu.ADDITIONAL_SLOT);
-
-        // The item note follows the item through the grindstone; when two items are combined,
-        // the top one's note is kept.
-        ItemStack noted = grindstone.getSlot(GrindstoneMenu.INPUT_SLOT).getItem();
-        if (noted.isEmpty()) noted = grindstone.getSlot(GrindstoneMenu.ADDITIONAL_SLOT).getItem();
-        ItemNotes.move(noted.copy(), stack.copy());
     }
 
     private void clearTaskFor(GrindstoneMenu grindstone, int slotIndex) {

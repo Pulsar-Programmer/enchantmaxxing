@@ -36,8 +36,6 @@
     "key.enchantify.ordering": "Open Anvil Ordering Menu",
     "key.enchantify.graph": "Open Order Graph for Hovered Item",
 
-    "option.enchantify.noteColor": "Item Note Color",
-    "option.enchantify.noteColor.tooltip": "The color of notes added to items with /citemnote, shown in the item's tooltip.",
     "command.enchantify.itemnote.set": "Added a note to %s.",
     "command.enchantify.itemnote.cleared": "Removed the note from %s.",
     "command.enchantify.itemnote.none": "%s has no note.",

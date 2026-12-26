@@ -34,6 +34,5 @@ class ConfigTest {
         assertFalse(c.do_fancy_menu);
         assertEquals(CurseOrderOptions.BOTTOM, c.curse_order);
         assertEquals(0xFFA500, c.hoverColor.getRGB() & 0xFFFFFF);
-        assertEquals(0x55FFFF, c.noteColor.getRGB() & 0xFFFFFF);
     }
 }

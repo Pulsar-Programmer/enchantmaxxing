@@ -4,8 +4,9 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import net.nosam08.enchantmaxxing.notes.ItemNotes;
+import net.nosam08.enchantmaxxing.notes.ItemNotesConfig;
 
-/** Line wrapping for /citemnote notes in tooltips. */
+/** Item notes: line wrapping in tooltips and the note color setting. */
 class ItemNotesTest {
 
     private static void assertWraps(String note, int width, List<String> expected) {
@@ -40,5 +41,11 @@ class ItemNotesTest {
     @Test
     void collapsesExtraSpaces() {
         assertWraps("  spaced    out  ", 40, List.of("spaced out"));
+    }
+
+    @Test
+    void noteColorDefaultsToLightAqua() {
+        assertEquals(0x55FFFF, ItemNotesConfig.DEFAULT_NOTE_COLOR);
+        assertEquals(0x55FFFF, ItemNotesConfig.noteColor.getRGB() & 0xFFFFFF);
     }
 }

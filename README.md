@@ -129,7 +129,7 @@ Leave yourself a reminder on any item. Hold it in your main hand and type `/cite
 - `/citemnote set <text>` adds or replaces it (up to 256 characters).
 - `/citemnote clear` removes it.
 
-Pick the note's color with **Item Note Color** in the config. Notes stay on your side only: nothing about the item changes, and other players never see them. They are saved per world and per server in `config/ftt/sp/<world>/notes.json` and `config/ftt/mp/<server>/notes.json`, next to your live maxxing jobs. A note follows its item through the anvil, the enchanting table and the grindstone, and wear doesn't affect it. Two items that are exactly alike (same enchantments, name and work penalty) share one note.
+Pick the note's color with **Item Note Color**, in the config's Item Notes category. Notes stay on your side only: nothing about the item changes, and other players never see them. They are saved per world and per server in `config/ftt/itemnotes/sp/<world>.json` and `config/ftt/itemnotes/mp/<server>.json`. A note follows its item through the anvil, the enchanting table and the grindstone, and wear doesn't affect it. Two items that are exactly alike (same enchantments, name and work penalty) share one note.
 
 # Owo Lib
 

@@ -15,7 +15,6 @@ import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
-import net.nosam08.enchantmaxxing.notes.ItemNotes;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 
 @Mixin(AbstractContainerMenu.class)
@@ -57,7 +56,6 @@ public class ScreenHandlerMixin {
         if (enchantments.isEmpty()) return;
 
         Enchantips.shift_active_task(strippedKey, enchantments, current);
-        ItemNotes.move(ItemNotes.before_enchanting(current), current);
     }
 
     /** Handles quick-moving the anvil output. Vanilla empties the output stack before
@@ -75,6 +73,5 @@ public class ScreenHandlerMixin {
         ItemStack result = output.getItem();
         var added = Enchantips.added_enchantments(input, result);
         Enchantips.shift_active_task(input.copy(), added, result.copy());
-        ItemNotes.move(input.copy(), result.copy());
     }
 }

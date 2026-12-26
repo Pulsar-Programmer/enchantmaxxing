@@ -1,4 +1,4 @@
-package net.nosam08.enchantmaxxing.commands;
+package net.nosam08.enchantmaxxing.notes;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
@@ -10,7 +10,6 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.nosam08.enchantmaxxing.notes.ItemNotes;
 
 /**
  * {@code /citemnote} — attach a personal text note to the item in your main hand.
