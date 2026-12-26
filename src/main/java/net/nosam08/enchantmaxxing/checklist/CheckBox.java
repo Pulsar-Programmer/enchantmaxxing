@@ -47,14 +47,17 @@ public final class CheckBox extends UIComponent {
     /** Makes {@code target} tick this line: left click for ready, right click for partial. */
     public static void clickable(UIComponent target, EnchantmaxProfile profile, Row row, Runnable refresh) {
         target.cursorStyle(CursorStyle.HAND);
-        target.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
-            boolean right = click.button() == InputConstants.MOUSE_BUTTON_RIGHT;
-            if (!right && click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
-            Checklist.toggle(profile, row.need(), right ? Status.PARTIAL : Status.READY);
-            Minecraft.getInstance().player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 1.0F);
-            refresh.run();
-            return true;
-        });
+        target.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> click(click, profile, row, refresh));
+    }
+
+    /** Ticks this line for one click. Returns false for buttons that do nothing. */
+    public static boolean click(MouseButtonEvent click, EnchantmaxProfile profile, Row row, Runnable refresh) {
+        boolean right = click.button() == InputConstants.MOUSE_BUTTON_RIGHT;
+        if (!right && click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
+        Checklist.toggle(profile, row.need(), right ? Status.PARTIAL : Status.READY);
+        Minecraft.getInstance().player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 1.0F);
+        refresh.run();
+        return true;
     }
 
     @Override

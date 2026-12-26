@@ -178,7 +178,7 @@ public class EnchantifyClient implements ClientModInitializer {
             client.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.translatable("message.enchantify.calculating_order"), false);
             return;
         }
-        client.gui.setScreen(new net.nosam08.enchantmaxxing.aom.graph.TaskGraphMenu(order.object, order));
+        client.gui.setScreen(new net.nosam08.enchantmaxxing.aom.graph.TaskGraphMenu(order, profile));
     }
 
     /** This is called when the Enchantmaxxing Menu Key is pressed. */
