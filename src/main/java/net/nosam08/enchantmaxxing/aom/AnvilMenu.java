@@ -29,11 +29,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.nosam08.enchantmaxxing.aom.actors.AnvilOrdering;
 import net.nosam08.enchantmaxxing.aom.ds.OrderString;
+import net.nosam08.enchantmaxxing.builds.BuildBook;
 import net.nosam08.enchantmaxxing.checklist.ChecklistMenu;
 import net.nosam08.enchantmaxxing.emm.component_data.BucketGroupScroller;
 import net.nosam08.enchantmaxxing.labs.InlineChecklist;
 import net.nosam08.enchantmaxxing.labs.LabsConfig;
-import net.nosam08.enchantmaxxing.tooltips.Enchantips;
 import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 
@@ -75,7 +75,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
     /** Count of active tasks whose order isn't cached yet (still being computed in the background). */
     private int still_loading() {
         int n = 0;
-        for (var entry : Enchantips.ACTIVE_TASKS.entrySet()) {
+        for (var entry : BuildBook.all()) {
             if (AnvilOrdering.cached(entry.getKey(), entry.getValue()) == null) n++;
         }
         return n;
@@ -128,7 +128,9 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
     public ArrayList<UIComponent> tasks(){
         ArrayList<UIComponent> active_tasks = new ArrayList<>();
         loading_count = 0;
-        Enchantips.ACTIVE_TASKS.forEach((ItemStackKey k, EnchantmaxProfile v) -> {
+        BuildBook.all().forEach(entry -> {
+            var k = entry.getKey();
+            var v = entry.getValue();
             var ordering = AnvilOrdering.request(k, v);
             if (ordering != null) {
                 active_tasks.add(task(k, v, ordering));
@@ -157,7 +159,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
 
     public UIComponent task(ItemStackKey k, EnchantmaxProfile profile, OrderString order){
 
-        var x_button = x_button(k, minecraft);
+        var x_button = x_button(k, profile, minecraft);
 
         var graph_button = graph_button(order, profile, minecraft);
 
@@ -193,7 +195,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
     }
 
     ///Creates the button that can delete the task.
-    public static UIComponent x_button(ItemStackKey k, Minecraft minecraft){
+    public static UIComponent x_button(ItemStackKey k, EnchantmaxProfile profile, Minecraft minecraft){
         LabelComponent label = UIComponents.label(Component.literal("✕"));
         label.color(Color.ofArgb(0xFFFFFFFF)); // White
         label.shadow(true);
@@ -211,7 +213,7 @@ public class AnvilMenu extends BaseUIScreen<FlowLayout>  {
         label.mouseDown().subscribe((MouseButtonEvent click, boolean dbl) -> {
             var key = k;
             if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) { // Left click
-                Enchantips.ACTIVE_TASKS.remove(key);
+                BuildBook.remove_build(key, profile);
                 net.nosam08.enchantmaxxing.profiles.ProfileStore.save();
                 minecraft.gui.setScreen(null);
                 minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 1.0F);

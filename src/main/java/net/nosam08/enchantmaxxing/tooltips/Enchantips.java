@@ -12,18 +12,19 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.network.chat.Component;
 import net.nosam08.enchantmaxxing.EnchantifyClient;
+import net.nosam08.enchantmaxxing.builds.BuildBook;
+import net.nosam08.enchantmaxxing.builds.BuildShift;
 import net.nosam08.enchantmaxxing.tooltips.ds.EnchantmaxProfile;
 import net.nosam08.enchantmaxxing.tooltips.ds.ItemStackKey;
 
 /** Manager and creator of the Enchantment Tooltips. */
 public class Enchantips {
-    public static HashMap<ItemStackKey, EnchantmaxProfile> ACTIVE_TASKS = new HashMap<>(); //maybe move to Client mod init?
+    /** Active builds by item. Identical items share a key and can each have a build (#88), see {@link BuildBook}. */
+    public static HashMap<ItemStackKey, ArrayList<EnchantmaxProfile>> ACTIVE_TASKS = new HashMap<>(); //maybe move to Client mod init?
     
     /** Starts the tooltips calculation based on the selected enchantments and their chosen levels. */
     public static void start_tooltips(ItemStack item, EnchantmaxProfile selected_enchantments){
-        var key = new ItemStackKey(item);
-        net.nosam08.enchantmaxxing.checklist.Checklist.carry_over(ACTIVE_TASKS.get(key), selected_enchantments);
-        ACTIVE_TASKS.put(key, selected_enchantments);
+        BuildBook.start(item, selected_enchantments);
         net.nosam08.enchantmaxxing.profiles.ProfileStore.save();
     }
 
@@ -84,38 +85,14 @@ public class Enchantips {
 
     /** Shifts the active task by removing what was combined with it. */
     public static void shift_active_task(ItemStack item, ArrayList<EnchantmentInstance> enchantments, ItemStack result){
-        var key = new ItemStackKey(item);
-        var task = ACTIVE_TASKS.remove(key);
-        // key.read(); System.out.println("Old key!");
-        // if(task == null) System.out.println("When shifting tasks, ORIGINAL is null!");
-        if(task == null) return;
-        for (EnchantmentInstance entry : enchantments) {
-            task.profile.removeIf((EnchantmentInstance profile_entry) -> {
-                if(!entry.enchantment().getRegisteredName().equals(profile_entry.enchantment().getRegisteredName())) return false;
-                if(entry.level() >= profile_entry.level()){
-                    //then override
-                    return true;
-                }
-                return false;
-            });
-        }
-        // task.profile.forEach((var x) -> System.out.println("current task:" + x.enchantment.getRegisteredName() + " " + x.level)); //need to consider WP for Keys
-        // item.enchant(enchantment.enchantment, enchantment.level);
-        if(task.profile.isEmpty()){ //task hit zero: drop it instead of re-adding
-            net.nosam08.enchantmaxxing.profiles.ProfileStore.save();
-            return;
-        }
-        var new_key = new ItemStackKey(result);
-        // new_key.read(); System.out.println("New key!");
-        ACTIVE_TASKS.put(new_key, task);
+        BuildShift.shift(item, enchantments, result);
         net.nosam08.enchantmaxxing.profiles.ProfileStore.save();
     }
 
     /** Grinding strips every (non-curse) enchantment off the item, so its active task no
      * longer applies: drop the task entirely. */
     public static void grindstone_task(ItemStack item){
-        var key = new ItemStackKey(item);
-        if (ACTIVE_TASKS.remove(key) == null) return;
+        if (!BuildShift.grind(item)) return;
         net.nosam08.enchantmaxxing.profiles.ProfileStore.save();
     }
 

@@ -179,6 +179,7 @@ Experiments live in the config's **Labs** category. They are off until you turn 
 
 - **Icon Buttons** draws each enchantment in the X menu as its icon, with the name in the tooltip. An enchantment without an icon shows as an enchanted book.
 - **Glint** picks how selected enchantments look in the X menu. **Default** is the usual glint, **Purple** is the sweeping glint Minecraft puts on enchanted items, and **Blue Fire** is animated blue flames.
+- **Separate Builds** lets items that are exactly alike each have a build. With two blank diamond swords, press X for a Sharpness build, then again for a Smite build. Hovering either sword lists both, numbered 1/2 and 2/2, and the Y menu has a row for each. Enchant one sword and the build that wants that enchantment goes with it, while the other sword keeps the other build. If both want it the older build goes, and they trade places if a later enchantment shows that was wrong. Once every copy you have on you or in the open container has a build, X replaces the newest.
 
 ## Anvil Ordering
 

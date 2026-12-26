@@ -19,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.nosam08.enchantmaxxing.builds.BuildBook;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Mark;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Need;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Row;
@@ -162,8 +163,8 @@ public final class Checklist {
                 if (prev == null || prev < level) {
                     into.put(id, level);
                     // Fresh evidence beats an old untick.
-                    for (EnchantmaxProfile profile : Enchantips.ACTIVE_TASKS.values()) {
-                        unticked[0] |= profile.marks.remove(id, Mark.NEED);
+                    for (var task : BuildBook.all()) {
+                        unticked[0] |= task.getValue().marks.remove(id, Mark.NEED);
                     }
                     changed[0] = true;
                 }
@@ -179,7 +180,7 @@ public final class Checklist {
      * sightings stay, since the villager still sells it.
      */
     public static void consumed(Collection<EnchantmentInstance> applied, ItemStack result) {
-        EnchantmaxProfile profile = Enchantips.ACTIVE_TASKS.get(new ItemStackKey(result));
+        EnchantmaxProfile profile = BuildBook.newest_build(new ItemStackKey(result));
         boolean unticked = false;
         boolean forgotten = false;
         for (EnchantmentInstance inst : applied) {

@@ -31,6 +31,9 @@ public final class LabsConfig {
     /** Draws each enchantment button in the Enchantmaxxing Menu as its sprite instead of its name. */
     public static boolean icon_buttons = false;
 
+    /** Lets items that are exactly alike each have a build of their own (#88). */
+    public static boolean separate_builds = false;
+
     /** Shows the Enchantment Viewer smaller, with pages in icons rather than words. */
     public static boolean condensed = false;
 
@@ -54,6 +57,9 @@ public final class LabsConfig {
                     .build())
                 .option(Options.ofEnum("Glint", () -> glint, GlintStyle.DEFAULT, v -> glint = v, GlintStyle.class)
                     .description("The look of selected enchantments.")
+                    .build())
+                .option(Options.ofBoolean("Separate Builds", () -> separate_builds, false, v -> separate_builds = v)
+                    .description("A build for each identical item.")
                     .build())
                 .build())
             .group(OptionGroup.builder("Anvil Ordering")
