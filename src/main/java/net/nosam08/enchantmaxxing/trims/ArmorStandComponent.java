@@ -7,17 +7,19 @@ import org.joml.Vector3f;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.nosam08.enchantmaxxing.ui.CursorStyle;
 import net.nosam08.enchantmaxxing.ui.Sizing;
 import net.nosam08.enchantmaxxing.ui.UIComponent;
 
-/** An armor stand wearing the given armor. Drag it to turn and tilt it. */
+/** An armor stand with the given gear. Drag it to turn and tilt it. */
 final class ArmorStandComponent extends UIComponent {
 
     private static final float DEGREES_PER_PIXEL = 1.5f;
@@ -47,6 +49,7 @@ final class ArmorStandComponent extends UIComponent {
         this.stand.chestEquipment = this.armor.apply(EquipmentSlot.CHEST);
         this.stand.legsEquipment = this.armor.apply(EquipmentSlot.LEGS);
         this.stand.feetEquipment = this.armor.apply(EquipmentSlot.FEET);
+        this.hold(this.armor.apply(EquipmentSlot.MAINHAND));
 
         var rotation = new Quaternionf().rotationXYZ(
             (float) Math.toRadians(this.tilt), (float) Math.toRadians(this.turn), (float) Math.PI);
@@ -54,6 +57,13 @@ final class ArmorStandComponent extends UIComponent {
         var middle = new Vector3f(0, 1, 0).rotate(rotation).negate();
         context.entity(this.stand, Math.min(this.width / WIDE, this.height / TALL), middle, rotation, null,
             this.x, this.y, this.x + this.width, this.y + this.height);
+    }
+
+    private void hold(ItemStack tool) {
+        var client = Minecraft.getInstance();
+        this.stand.rightHandItemStack = tool;
+        client.getItemModelResolver().updateForTopItem(this.stand.rightHandItemState, tool,
+            ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, client.level, null, 0);
     }
 
     @Override

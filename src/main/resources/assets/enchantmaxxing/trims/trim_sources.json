@@ -1,0 +1,120 @@
+{
+    "structures": {
+        "pillager_outpost": {
+            "name": "Pillager Outpost", "dimension": "overworld", "icon": "minecraft:crossbow",
+            "biomes": ["minecraft:plains", "minecraft:desert", "minecraft:savanna", "minecraft:snowy_plains", "minecraft:taiga",
+                       "minecraft:meadow", "minecraft:grove", "minecraft:snowy_slopes", "minecraft:frozen_peaks",
+                       "minecraft:jagged_peaks", "minecraft:cherry_grove"]
+        },
+        "woodland_mansion": {
+            "name": "Woodland Mansion", "dimension": "overworld", "icon": "minecraft:totem_of_undying",
+            "biomes": ["minecraft:dark_forest", "minecraft:pale_garden"]
+        },
+        "jungle_temple": {
+            "name": "Jungle Temple", "dimension": "overworld", "icon": "minecraft:mossy_cobblestone",
+            "biomes": ["minecraft:jungle", "minecraft:bamboo_jungle"]
+        },
+        "shipwreck": {
+            "name": "Shipwreck", "dimension": "overworld", "icon": "minecraft:oak_boat",
+            "biomes": ["minecraft:ocean", "minecraft:deep_ocean", "minecraft:warm_ocean", "minecraft:lukewarm_ocean",
+                       "minecraft:cold_ocean", "minecraft:frozen_ocean", "minecraft:beach", "minecraft:snowy_beach"]
+        },
+        "desert_pyramid": {
+            "name": "Desert Pyramid", "dimension": "overworld", "icon": "minecraft:chiseled_sandstone",
+            "biomes": ["minecraft:desert"]
+        },
+        "trail_ruins": {
+            "name": "Trail Ruins", "dimension": "overworld", "icon": "minecraft:brush",
+            "biomes": ["minecraft:taiga", "minecraft:snowy_taiga", "minecraft:old_growth_pine_taiga",
+                       "minecraft:old_growth_spruce_taiga", "minecraft:old_growth_birch_forest", "minecraft:jungle"]
+        },
+        "ancient_city": {
+            "name": "Ancient City", "dimension": "overworld", "icon": "minecraft:sculk_shrieker",
+            "biomes": ["minecraft:deep_dark"]
+        },
+        "ocean_monument": {
+            "name": "Ocean Monument", "dimension": "overworld", "icon": "minecraft:prismarine",
+            "biomes": ["minecraft:deep_ocean", "minecraft:deep_cold_ocean", "minecraft:deep_lukewarm_ocean",
+                       "minecraft:deep_frozen_ocean"]
+        },
+        "bastion_remnant": {
+            "name": "Bastion Remnant", "dimension": "the_nether", "icon": "minecraft:gilded_blackstone",
+            "biomes": ["minecraft:nether_wastes", "minecraft:crimson_forest", "minecraft:warped_forest",
+                       "minecraft:soul_sand_valley"]
+        },
+        "nether_fortress": {
+            "name": "Nether Fortress", "dimension": "the_nether", "icon": "minecraft:nether_bricks",
+            "biomes": ["minecraft:nether_wastes", "minecraft:crimson_forest", "minecraft:warped_forest",
+                       "minecraft:soul_sand_valley", "minecraft:basalt_deltas"]
+        },
+        "stronghold": {
+            "name": "Stronghold", "dimension": "overworld", "icon": "minecraft:ender_eye",
+            "biomes": []
+        },
+        "end_city": {
+            "name": "End City", "dimension": "the_end", "icon": "minecraft:purpur_block",
+            "biomes": ["minecraft:end_highlands"]
+        },
+        "trial_chambers": {
+            "name": "Trial Chambers", "dimension": "overworld", "icon": "minecraft:trial_key",
+            "biomes": []
+        },
+        "igloo": {
+            "name": "Igloo", "dimension": "overworld", "icon": "minecraft:snow_block",
+            "biomes": ["minecraft:snowy_plains", "minecraft:snowy_taiga", "minecraft:snowy_slopes"]
+        },
+        "mineshaft": {
+            "name": "Mineshaft", "dimension": "overworld", "icon": "minecraft:rail",
+            "biomes": []
+        }
+    },
+
+    "patterns": {
+        "minecraft:sentry":    { "kind": "armor", "duplicate_with": "minecraft:cobblestone",
+                                 "found_in": [{ "structure": "pillager_outpost", "how": "Chest", "chance": "25%" }] },
+        "minecraft:vex":       { "kind": "armor", "duplicate_with": "minecraft:cobblestone",
+                                 "found_in": [{ "structure": "woodland_mansion", "how": "Chests", "chance": "50%" }] },
+        "minecraft:wild":      { "kind": "armor", "duplicate_with": "minecraft:mossy_cobblestone",
+                                 "found_in": [{ "structure": "jungle_temple", "how": "Chests", "chance": "33.3%" }] },
+        "minecraft:coast":     { "kind": "armor", "duplicate_with": "minecraft:cobblestone",
+                                 "found_in": [{ "structure": "shipwreck", "how": "Chests", "chance": "16.7%" }] },
+        "minecraft:dune":      { "kind": "armor", "duplicate_with": "minecraft:sandstone",
+                                 "found_in": [{ "structure": "desert_pyramid", "how": "Chests", "chance": "14.3%" }] },
+        "minecraft:wayfinder": { "kind": "armor", "duplicate_with": "minecraft:terracotta",
+                                 "found_in": [{ "structure": "trail_ruins", "how": "Suspicious gravel (rare)", "chance": "8.3%" }] },
+        "minecraft:raiser":    { "kind": "armor", "duplicate_with": "minecraft:terracotta",
+                                 "found_in": [{ "structure": "trail_ruins", "how": "Suspicious gravel (rare)", "chance": "8.3%" }] },
+        "minecraft:shaper":    { "kind": "armor", "duplicate_with": "minecraft:terracotta",
+                                 "found_in": [{ "structure": "trail_ruins", "how": "Suspicious gravel (rare)", "chance": "8.3%" }] },
+        "minecraft:host":      { "kind": "armor", "duplicate_with": "minecraft:terracotta",
+                                 "found_in": [{ "structure": "trail_ruins", "how": "Suspicious gravel (rare)", "chance": "8.3%" }] },
+        "minecraft:ward":      { "kind": "armor", "duplicate_with": "minecraft:cobbled_deepslate",
+                                 "found_in": [{ "structure": "ancient_city", "how": "Chests", "chance": "about 5%" }] },
+        "minecraft:silence":   { "kind": "armor", "duplicate_with": "minecraft:cobbled_deepslate",
+                                 "found_in": [{ "structure": "ancient_city", "how": "Chests", "chance": "1.2%" }] },
+        "minecraft:tide":      { "kind": "armor", "duplicate_with": "minecraft:prismarine",
+                                 "found_in": [{ "structure": "ocean_monument", "how": "Elder Guardian drop", "chance": "20%" }] },
+        "minecraft:snout":     { "kind": "armor", "duplicate_with": "minecraft:blackstone",
+                                 "found_in": [{ "structure": "bastion_remnant", "how": "Chests", "chance": "8.3%" }] },
+        "minecraft:rib":       { "kind": "armor", "duplicate_with": "minecraft:netherrack",
+                                 "found_in": [{ "structure": "nether_fortress", "how": "Chests", "chance": "6.7%" }] },
+        "minecraft:eye":       { "kind": "armor", "duplicate_with": "minecraft:end_stone",
+                                 "found_in": [{ "structure": "stronghold", "how": "Library chest", "chance": "100%" },
+                                              { "structure": "stronghold", "how": "Altar chest", "chance": "10%" }] },
+        "minecraft:spire":     { "kind": "armor", "duplicate_with": "minecraft:purpur_block",
+                                 "found_in": [{ "structure": "end_city", "how": "Chests", "chance": "6.7%" }] },
+        "minecraft:flow":      { "kind": "armor", "duplicate_with": "minecraft:breeze_rod",
+                                 "found_in": [{ "structure": "trial_chambers", "how": "Ominous vault", "chance": "22.5%" }] },
+        "minecraft:bolt":      { "kind": "armor", "duplicate_with": "minecraft:copper_block",
+                                 "found_in": [{ "structure": "trial_chambers", "how": "Vault", "chance": "6.3%" }] },
+
+        "tooltrims:linear":    { "kind": "tool", "duplicate_with": "minecraft:terracotta",
+                                 "found_in": [{ "structure": "trail_ruins" }, { "structure": "mineshaft" }] },
+        "tooltrims:tracks":    { "kind": "tool", "duplicate_with": "minecraft:cobblestone",
+                                 "found_in": [{ "structure": "pillager_outpost" }, { "structure": "woodland_mansion" }] },
+        "tooltrims:charge":    { "kind": "tool", "duplicate_with": "minecraft:cobbled_deepslate",
+                                 "found_in": [{ "structure": "ancient_city" }] },
+        "tooltrims:frost":     { "kind": "tool", "duplicate_with": "minecraft:snow_block",
+                                 "found_in": [{ "structure": "igloo" }] }
+    }
+}

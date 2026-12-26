@@ -229,15 +229,17 @@ Pick the note's color with **Item Note Color** in the same section. Notes stay o
 
 # Trim Maxxing
 
-Turn on **Trim Maxxing** in **Labs**, then press J to plan the trims for your armor.
+Turn on **Trim Maxxing** in **Labs**, then press J to plan your armor trims. Pressing J while pointing at a template or a trimmed piece in an inventory or chest opens that trim's page.
 
-The armor stand wears whatever you have on, with netherite standing in for missing pieces, plus the trims you pick. Drag it to turn and tilt it.
+**To-do** lists the trims you still want, with the materials each one needs. Click a template or a material to tick it off, or right-click a row to open the trim's page. FTT ticks templates by itself when it sees one in your inventory or in a container you open, and remembers them after you use them up. Materials are ticked while you carry enough of them. Anything you tick or untick by hand stays that way. **Found** shows or hides the trims you have found.
 
-Click a template to put it on the whole set, and again to take it off; click a material to recolor it. To work on one piece, click it on the right first, and click it again to go back to the whole set. White outlines show what is picked.
+**Trims** shows every trim there is. A check means found and a star means it is on your to-do list. Click one for its page, or right-click it to add it to the list or take it off. The page shows where the template is found and how likely it is, what else is found there and what copying it takes.
 
-Hover a template to see where it is found and how likely each chest, vault or mob is to have it. A check on a template means you have found it: FTT notices templates in your inventory and in any container you open, and remembers them after you use them up. Right-click a template to change its check yourself. A check on a piece means you are wearing it with that very trim.
+**Loadouts** are whole outfits. Pick trims, materials and the armor to show them on; the armor stand icon means whatever you are wearing, with netherite standing in for missing pieces. A click changes the whole set. To work on one piece, click it on the right first, and click it again to go back to the whole set. Under the pieces are the materials to bring, which you can tick too. Every trim in a loadout goes on your to-do list, and a check on a piece means you are wearing it with that very trim. With the Tool Trims mod installed, loadouts have tool slots as well.
 
-Trims from data packs and mods show up too. To say where one is found, add the lang key `trim_pattern.<namespace>.<path>.source` in a resource pack; the same key rewords the vanilla ones.
+Drag the armor stand to turn and tilt it.
+
+Trims from data packs and mods show up too. To say where one is found, add `assets/<namespace>/trims/trim_sources.json` to a resource pack, laid out like [the one FTT ships](src/main/resources/assets/enchantmaxxing/trims/trim_sources.json). Entries with the same id replace FTT's.
 
 The plan is saved per world in `trims.json`, next to `profiles.json`.
 
