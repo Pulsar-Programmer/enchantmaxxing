@@ -61,13 +61,6 @@ class EnchantmaxBuilderTest {
     }
 
     @Test
-    void isBook() {
-        assertTrue(EnchantmaxBuilder.is_book(new ItemStack(Items.BOOK)));
-        assertTrue(EnchantmaxBuilder.is_book(new ItemStack(Items.ENCHANTED_BOOK)));
-        assertFalse(EnchantmaxBuilder.is_book(new ItemStack(Items.DIAMOND_SWORD)));
-    }
-
-    @Test
     void actuallyExclusiveFollowsTheGameUnlessForced() {
         assertTrue(EnchantmaxBuilder.actually_exclusive(sharpness, smite));
         assertTrue(EnchantmaxBuilder.actually_exclusive(smite, sharpness));

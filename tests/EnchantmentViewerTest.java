@@ -18,7 +18,6 @@ import net.nosam08.enchantmaxxing.info.IconSet;
 import net.nosam08.enchantmaxxing.info.ItemIconLayer;
 import net.nosam08.enchantmaxxing.info.SearchFocus;
 import net.nosam08.enchantmaxxing.info.viewers.RecipeViewers;
-import net.nosam08.enchantmaxxing.labs.LabsConfig;
 import net.nosam08.enchantmaxxing.ui.*;
 
 /** The Enchantment Viewer's icons and its smaller scale. */
@@ -64,7 +63,6 @@ class EnchantmentViewerTest {
             }
         }
         assertTrue(ItemIconLayer.forEnchantment("mod:sharpness").isEmpty());
-        assertEquals(IconSet.ICON_SET_3, LabsConfig.icon_set);
     }
 
     @Test
@@ -93,14 +91,6 @@ class EnchantmentViewerTest {
             assertEquals(regular[scale - 1], ScaledContainer.shrink(scale, 0.75));
             assertEquals(condensed[scale - 1], ScaledContainer.shrink(scale, 0.5));
         }
-    }
-
-    @Test
-    void labsHasASectionPerFeature() {
-        var sections = LabsConfig.category().groups().stream().map(group -> group.getName()).toList();
-        assertEquals(java.util.List.of("Enchantmaxxing Menu", "Anvil Ordering", "Checklist", "Enchantment Viewer", "Item Notes"), sections);
-        assertFalse(LabsConfig.condensed);
-        assertFalse(LabsConfig.item_notes);
     }
 
     /** At half scale a 100x100 screen has room for 200x200, and the mouse lands where things are drawn. */

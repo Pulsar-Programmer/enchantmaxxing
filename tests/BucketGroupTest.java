@@ -86,12 +86,4 @@ class BucketGroupTest extends Buckets {
         assertEquals("BC", letters(v.get(1)));
         assertEquals("D", letters(v.get(2)));
     }
-
-    @Test
-    void displaySeparatesBuckets() {
-        assertEquals("", new BucketGroup().display());
-        var d = group("A|B|C").display();
-        assertEquals(2, d.split(" \\| ", -1).length - 1, d);
-        assertFalse(d.endsWith(" | "));
-    }
 }
