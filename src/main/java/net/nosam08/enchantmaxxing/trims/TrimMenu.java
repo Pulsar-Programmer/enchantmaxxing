@@ -38,7 +38,7 @@ final class TrimMenu extends TrimScreen {
         for (var task : this.plan.tasks()) this.tasks.child(this.row(task));
         this.panel.child(this.scroller);
         this.panel.child(UIComponents.button(Component.translatable("enchantify.trims.new"),
-            button -> this.open(new TrimTaskMenu(null, null, this))).margins(Insets.top(4)));
+            button -> this.open(new TrimTaskMenu(this))).margins(Insets.top(4)));
     }
 
     private UIComponent row(Task task) {

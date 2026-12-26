@@ -57,9 +57,9 @@ final class TrimWidgets {
         return icon;
     }
 
-    static UIComponent materials(String picked, Consumer<String> pick, int columns) {
+    static UIComponent materials(String picked, Consumer<String> pick, Pointed pointed, int columns) {
         return grid(TrimCatalog.materials().keySet().stream().map(material -> new TrimCell(TrimCatalog.materialItem(material))
-            .picked(material.equals(picked)).onLeft(() -> pick.accept(material))).toList(), columns);
+            .picked(material.equals(picked)).onLeft(() -> pick.accept(material)).pointing(pointed, material)).toList(), columns);
     }
 
     static FlowLayout row() {

@@ -55,6 +55,13 @@ final class TrimCell extends UIComponent {
         return this;
     }
 
+    /** Makes this the pointed choice while the mouse is on it. */
+    TrimCell pointing(Pointed pointed, String value) {
+        this.mouseEnter().subscribe(() -> pointed.enter(value));
+        this.mouseLeave().subscribe(() -> pointed.leave(value));
+        return this;
+    }
+
     TrimCell onRight(Runnable right) {
         this.right = right;
         return this;

@@ -26,6 +26,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -132,12 +133,6 @@ final class TrimCatalog {
         return null;
     }
 
-    @Nullable
-    static String trimPattern(ItemStack stack) {
-        var trim = stack.get(DataComponents.TRIM);
-        return trim == null ? null : trim.pattern().getRegisteredName();
-    }
-
     static ItemStack item(@Nullable String name) {
         var id = name == null ? null : Identifier.tryParse(name);
         return id == null || !BuiltInRegistries.ITEM.containsKey(id)
@@ -185,6 +180,12 @@ final class TrimCatalog {
         var color = holder(Registries.TRIM_MATERIAL, material);
         if (trim != null && color != null) stack.set(DataComponents.TRIM, new ArmorTrim(color, trim));
         return stack;
+    }
+
+    /** What an armor stand wears to show one trimmed piece with the rest of your armor. */
+    static ItemStack worn(EquipmentSlot place, String gear, @Nullable String pattern, String material) {
+        if (TrimPiece.of(gear).place == place) return pattern == null ? item(gear) : trimmed(gear, pattern, material);
+        return place == EquipmentSlot.MAINHAND ? ItemStack.EMPTY : Minecraft.getInstance().player.getItemBySlot(place);
     }
 
     static ItemStack trimmed(Task task) {

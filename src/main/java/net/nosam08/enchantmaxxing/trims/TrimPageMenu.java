@@ -35,6 +35,8 @@ final class TrimPageMenu extends TrimScreen {
     /** The gear of the task this previews, or null for the trim itself. */
     @Nullable private final String gear;
     private String material = "minecraft:gold";
+    /** The material under the mouse, shown before it is picked. */
+    private final Pointed pointed = new Pointed();
 
     private final ArmorStandComponent stand = new ArmorStandComponent(this::shown);
     /** The scrolling column on the left. Kept, so refilling it doesn't lose the scroll position. */
@@ -64,6 +66,7 @@ final class TrimPageMenu extends TrimScreen {
     @Override
     protected void fill() {
         this.facts.clearChildren();
+        this.pointed.clear();
         this.fillFacts();
         var row = TrimWidgets.row();
         row.child(this.scroller);
@@ -91,10 +94,10 @@ final class TrimPageMenu extends TrimScreen {
         this.facts.child(TrimWidgets.materials(this.material, material -> {
             this.material = material;
             this.refresh();
-        }, COLUMNS).margins(Insets.top(GAP)));
+        }, this.pointed, COLUMNS).margins(Insets.top(GAP)));
         if (this.gear == null && !(this.parent instanceof TrimTaskMenu)) {
             this.facts.child(UIComponents.button(Component.translatable("enchantify.trims.new"),
-                button -> this.open(new TrimTaskMenu(null, this.pattern, this.parent))).margins(Insets.top(GAP)));
+                button -> this.open(new TrimTaskMenu(this.pattern, this.parent))).margins(Insets.top(GAP)));
         }
     }
 
@@ -153,17 +156,13 @@ final class TrimPageMenu extends TrimScreen {
     }
 
     private ItemStack shown(EquipmentSlot place) {
-        if (this.gear != null && TrimPiece.of(this.gear).place == place) {
-            return TrimCatalog.trimmed(this.gear, this.pattern, this.material);
-        }
-        if (this.gear != null) {
-            return place == EquipmentSlot.MAINHAND ? ItemStack.EMPTY : this.minecraft.player.getItemBySlot(place);
-        }
+        var material = this.pointed.or(this.material);
+        if (this.gear != null) return TrimCatalog.worn(place, this.gear, this.pattern, material);
         var piece = TrimCatalog.isTool(this.pattern) ? TrimPiece.SWORD : TrimPiece.HELMET;
         if (!piece.tool() && place != EquipmentSlot.MAINHAND) {
             piece = TrimPiece.armor().stream().filter(armor -> armor.place == place).findFirst().orElseThrow();
         }
         return piece.place != place ? ItemStack.EMPTY
-            : TrimCatalog.trimmed(BASE + piece.name().toLowerCase(Locale.ROOT), this.pattern, this.material);
+            : TrimCatalog.trimmed(BASE + piece.name().toLowerCase(Locale.ROOT), this.pattern, material);
     }
 }

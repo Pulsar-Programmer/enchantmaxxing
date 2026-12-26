@@ -15,6 +15,7 @@ import net.nosam08.enchantmaxxing.EnchantifyClient;
 import net.nosam08.enchantmaxxing.config.FttControls;
 import net.nosam08.enchantmaxxing.info.viewers.RecipeViewers;
 import net.nosam08.enchantmaxxing.labs.LabsConfig;
+import net.nosam08.enchantmaxxing.mixins.HandledScreenAccessor;
 
 /** Trim Maxxing (issue #26): its key, and spotting templates in your inventory and the containers you open. */
 public final class TrimMaxxing {
@@ -40,19 +41,26 @@ public final class TrimMaxxing {
         });
     }
 
-    /** Opens the page of the template or trim being pointed at, a new task for bare gear, or else your tasks. */
+    /** Starts a task for the gear being pointed at, opens the page of a template, or else shows your tasks. */
     private static void open(Minecraft client, @Nullable Screen parent) {
         if (!LabsConfig.trims || client.player == null) return;
         TrimCatalog.clearCache();
-        client.gui.setScreen(screen(parent == null ? ItemStack.EMPTY : EnchantifyClient.detect_hovered_item(client), parent));
+        boolean pointing = parent instanceof AbstractContainerScreen<?> container
+            && (!container.getMenu().getCarried().isEmpty() || ((HandledScreenAccessor) container).enchantify$getHoveredSlot() != null);
+        client.gui.setScreen(pointing ? pointed(EnchantifyClient.detect_hovered_item(client), parent)
+            : parent == null ? held(client.player.getMainHandItem()) : new TrimMenu(parent));
     }
 
-    private static Screen screen(ItemStack item, @Nullable Screen parent) {
-        var pattern = TrimCatalog.templatePattern(item);
-        if (pattern == null) pattern = TrimCatalog.trimPattern(item);
-        if (pattern != null) return new TrimPageMenu(pattern, parent);
+    /** Armor in your hand starts a task. Tools don't: you hold those all the time. */
+    private static Screen held(ItemStack item) {
         var gear = TrimCatalog.gearId(item);
-        return gear != null ? new TrimTaskMenu(gear, null, parent) : new TrimMenu(parent);
+        return gear != null && !TrimPiece.of(gear).tool() ? new TrimTaskMenu(item, null) : new TrimMenu(null);
+    }
+
+    private static Screen pointed(ItemStack item, Screen parent) {
+        if (TrimCatalog.gearId(item) != null) return new TrimTaskMenu(item, parent);
+        var pattern = TrimCatalog.templatePattern(item);
+        return pattern != null ? new TrimPageMenu(pattern, parent) : new TrimMenu(parent);
     }
 
     /** The open menu includes your inventory, and with nothing open it is your inventory. */
