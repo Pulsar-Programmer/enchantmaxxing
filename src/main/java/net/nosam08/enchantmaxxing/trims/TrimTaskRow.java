@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.nosam08.enchantmaxxing.aom.MergePair;
@@ -13,6 +14,7 @@ import net.nosam08.enchantmaxxing.checklist.CheckBox;
 import net.nosam08.enchantmaxxing.checklist.ChecklistPlan.Status;
 import net.nosam08.enchantmaxxing.trims.TrimPlan.Step;
 import net.nosam08.enchantmaxxing.trims.TrimPlan.Task;
+import net.nosam08.enchantmaxxing.ui.CursorStyle;
 import net.nosam08.enchantmaxxing.ui.FlowLayout;
 import net.nosam08.enchantmaxxing.ui.Insets;
 import net.nosam08.enchantmaxxing.ui.ParentUIComponent;
@@ -22,13 +24,12 @@ import net.nosam08.enchantmaxxing.ui.UIComponent;
 import net.nosam08.enchantmaxxing.ui.UIComponents;
 
 /**
- * A trim task as an anvil order: the gear, its template and the material, each with its checkbox on
- * it. Like in the inline checklist, a group turns gray once everything in it is checked.
+ * A trim task as an anvil order: the gear, its template and the material, each with its checkbox
+ * right above, where it doesn't cover the item. A group turns gray once everything in it is checked.
  */
 final class TrimTaskRow extends FlowLayout {
 
-    /** Laid over the items of a finished group. The same gray as the group, so only the items fade. */
-    private static final int FADE = Surface.GRAY & 0xFFFFFF | 0xB0000000;
+    private static final int GAP = 1;
 
     private final UIComponent order;
     /** Each item's check. */
@@ -53,6 +54,8 @@ final class TrimTaskRow extends FlowLayout {
 
         this.order = new MergePair(new MergePair(gear, template), material);
         this.child(this.order);
+        this.padding(Insets.vertical(CheckBox.SIZE + GAP)); // Below as well, to keep the order level with the symbols beside it.
+        this.cursorStyle(CursorStyle.HAND);
         this.gray(this.order);
     }
 
@@ -85,18 +88,15 @@ final class TrimTaskRow extends FlowLayout {
     @Override
     public void draw(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks, float delta) {
         super.draw(context, mouseX, mouseY, partialTicks, delta);
-        this.fade(context, this.order);
         this.checks.forEach((item, check) -> CheckBox.draw(context, item.x() + (item.width() - CheckBox.SIZE + 1) / 2,
-            item.y() + (item.height() - CheckBox.SIZE + 1) / 2, check.getAsBoolean() ? Status.READY : Status.NEEDED, false));
+            this.y, check.getAsBoolean() ? Status.READY : Status.NEEDED, false));
     }
 
-    private void fade(GuiGraphicsExtractor context, UIComponent component) {
-        if (!(component instanceof ParentUIComponent group)) return;
-        for (var child : group.children()) {
-            this.fade(context, child);
-            if (!(child instanceof ParentUIComponent) && this.done(group)) {
-                context.fill(child.x(), child.y(), child.x() + child.width(), child.y() + child.height(), FADE);
-            }
-        }
+    /** A click on a checkbox counts as one on the item below it. */
+    @Override
+    public boolean onMouseDown(MouseButtonEvent click, boolean doubled) {
+        if (click.y() >= this.y + CheckBox.SIZE + GAP) return super.onMouseDown(click, doubled);
+        return this.checks.keySet().stream()
+            .anyMatch(item -> click.x() >= item.x() && click.x() < item.x() + item.width() && item.onMouseDown(click, doubled));
     }
 }

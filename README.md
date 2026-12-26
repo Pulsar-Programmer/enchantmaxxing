@@ -233,11 +233,11 @@ Final Tinted Touch is meant to be the ultimate gear planner, and gear is not fin
 
 Press J for your trim tasks. **New Task** makes one: pick a piece of gear, a trim and a material, then Done. The armor stand wears it with the rest of your armor; point at a trim or a material to see it before you pick it. Press J while pointing at a piece of gear, or with armor in your hand, to start with that piece.
 
-A task looks like one in the Anvil Ordering Menu: the gear and its template in one box, the material around it. Everything has a checkbox on it. Click an item to check it off, and once a box has all it needs it turns gray. FTT checks items off by itself too: gear and materials while you carry enough of them, a template once it has been in your inventory or a container you opened, and the whole task once you have the trimmed piece. What you check or uncheck by hand stays that way.
+A task looks like one in the Anvil Ordering Menu: the gear and its template in one box, the material around it. Everything has a checkbox above it. Click the box or the item to check it off, and once a box has all it needs it turns gray. FTT checks items off by itself too: gear and materials while you carry enough of them, a template once it has been in your inventory or a container you opened, and the whole task once you have the trimmed piece. What you check or uncheck by hand stays that way.
 
 Point at a template to see where to find it and how likely it is. Right-click it for its page, with everything else found there and what copying it takes. J over a template opens the same page.
 
-Click the circle next to a task to preview it on an armor stand, and drag the stand to turn and tilt it. Click the ✕ to cancel a task.
+Click the circle next to a task to preview it on an armor stand, and drag the stand to turn and tilt it or scroll to zoom. Click the ✕ to cancel a task.
 
 With the [Tool Trims](https://modrinth.com/mod/tool-trims-mod) mod installed, swords, tools, spears, bows, crossbows, tridents and maces can have tasks as well. Trims from data packs and other mods show up too. To say where one is found, add `assets/<namespace>/trims/trim_sources.json` to a resource pack, laid out like [the one FTT ships](src/main/resources/assets/enchantmaxxing/trims/trim_sources.json). Entries with the same id replace FTT's.
 
