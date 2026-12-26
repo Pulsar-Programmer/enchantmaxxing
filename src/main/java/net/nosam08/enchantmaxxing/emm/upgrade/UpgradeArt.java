@@ -14,9 +14,10 @@ import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.nosam08.enchantmaxxing.info.EnchantmentSprites;
 
 /**
- * Colors, sprites and small drawing helpers of the diamond upgrade screen. The sprites are plain
+ * Colors, sprites and small drawing helpers of the diamond upgrade screen. The frame sprites are
  * white shapes tinted here, so a resource pack can replace the shapes and keep the colors. They live
  * in {@code assets/enchantmaxxing/textures/gui/sprites/upgrade/}.
  */
@@ -101,21 +102,14 @@ final class UpgradeArt {
     }
 
     /** The enchantment's glyph centred on a diamond, or its initials when it has none (modded ones). */
-    static void glyph(GuiGraphicsExtractor context, Holder<Enchantment> enchantment, int x, int y, int color) {
-        Optional<Identifier> glyph = GLYPHS.computeIfAbsent(enchantment.getRegisteredName(), UpgradeArt::find_glyph);
+    static void glyph(GuiGraphicsExtractor context, Holder<Enchantment> enchantment, int x, int y, int fallbackColor) {
+        Optional<Identifier> glyph = GLYPHS.computeIfAbsent(enchantment.getRegisteredName(),
+            id -> Optional.ofNullable(EnchantmentSprites.sprite(enchantment)));
         if (glyph.isPresent()) {
-            blit(context, glyph.get(), x + (BoardLayout.DIAMOND_W - GLYPH) / 2, y + (BoardLayout.DIAMOND_H - GLYPH) / 2, GLYPH, GLYPH, color);
+            blit(context, glyph.get(), x + (BoardLayout.DIAMOND_W - GLYPH) / 2, y + (BoardLayout.DIAMOND_H - GLYPH) / 2, GLYPH, GLYPH, WHITE);
         } else {
-            centered(context, Component.literal(initials(enchantment.value().description().getString())), x, y, color);
+            centered(context, Component.literal(initials(enchantment.value().description().getString())), x, y, fallbackColor);
         }
-    }
-
-    private static Optional<Identifier> find_glyph(String id) {
-        int colon = id.indexOf(':');
-        String namespace = colon < 0 ? "minecraft" : id.substring(0, colon);
-        Identifier sprite = sprite("glyph/" + namespace + "/" + id.substring(colon + 1));
-        var texture = Identifier.fromNamespaceAndPath(sprite.getNamespace(), "textures/gui/sprites/" + sprite.getPath() + ".png");
-        return Minecraft.getInstance().getResourceManager().getResource(texture).map(found -> sprite);
     }
 
     /** "Vein Miner" is "VM", "Telekinesis" is "Te". */

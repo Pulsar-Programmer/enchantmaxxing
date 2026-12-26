@@ -118,7 +118,7 @@ The list is alive. Apply an enchantment at the anvil and it crosses itself off; 
 - Gray means it's already on the item.
 - The squares along the top are your Profiles: None, Default (the star), then one per saved Profile. `+` saves the current picks as a new one; the blue `✔` and red `✕` save over or delete the active one.
 
-Opening an item you already configured starts from its current build. Modded enchantments show their initials; a resource pack can add a 16x16 white icon at `assets/enchantmaxxing/textures/gui/sprites/upgrade/glyph/<namespace>/<enchantment>.png`.
+Opening an item you already configured starts from its current build. Diamonds use the **Enchantment Icons** set selected in Labs and show initials when an icon is missing. Resource packs can supply an icon at `assets/enchantify/textures/gui/sprites/enchantment/<namespace>/<enchantment>.png`.
 
 # Cheapest Anvil Order
 

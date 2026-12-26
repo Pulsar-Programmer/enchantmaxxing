@@ -11,9 +11,11 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.ItemStack;
@@ -200,7 +202,7 @@ public class UpgradeMenu extends BaseUIScreen<FlowLayout> {
     }
 
     private void apply() {
-        this.minecraft.player.playSound(EnchantifyClient.CONFIG.anvil_apply_sound ? SoundEvents.ANVIL_USE : SoundEvents.ENCHANTMENT_TABLE_USE, 1.0F, 1.0F);
+        this.play_sound(EnchantifyClient.CONFIG.anvil_apply_sound ? SoundEvents.ANVIL_USE : SoundEvents.ENCHANTMENT_TABLE_USE, 1.0F);
         this.minecraft.gui.setScreen(null);
         Enchantips.start_tooltips(this.item, this.to_profile());
     }
@@ -286,7 +288,7 @@ public class UpgradeMenu extends BaseUIScreen<FlowLayout> {
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
-    /** A pick rings like an amethyst, higher for higher levels; taking one off is a plain click. */
+    /** A pick plays the enchantment sound, higher for higher levels; taking one off is a plain click. */
     private void on_change(Option<Holder<Enchantment>> option) {
         if (!option.picked()) {
             this.play_click();
@@ -294,11 +296,15 @@ public class UpgradeMenu extends BaseUIScreen<FlowLayout> {
         }
         this.showcase.flash();
         float pitch = 0.8f + 0.8f * option.level() / option.max;
-        this.minecraft.player.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, pitch);
+        this.play_sound(SoundEvents.ENCHANTMENT_TABLE_USE, pitch);
     }
 
     private void play_click() {
-        this.minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 1.0F);
+        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
+    }
+
+    private void play_sound(SoundEvent sound, float pitch) {
+        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(sound), pitch, 1.0F));
     }
 
     private void refresh_loadouts() {

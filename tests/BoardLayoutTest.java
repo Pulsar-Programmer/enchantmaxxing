@@ -15,6 +15,8 @@ import net.nosam08.enchantmaxxing.emm.upgrade.BoardLayout;
 import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeBoard;
 import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeBoard.Option;
 import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeBoard.Tier;
+import net.nosam08.enchantmaxxing.info.EnchantmentSprites;
+import net.nosam08.enchantmaxxing.info.IconSet;
 
 /** Where the diamonds go, and which one a click lands on. */
 class BoardLayoutTest {
@@ -75,13 +77,17 @@ class BoardLayoutTest {
     /** Every enchantment the bundled defaults can pick has a glyph of its own. */
     @Test
     void defaultEnchantmentsHaveGlyphs() throws IOException {
-        var root = Path.of(System.getProperty("ftt.projectDir")).resolve("src/main/resources/assets/enchantmaxxing");
-        var defaults = JsonParser.parseString(Files.readString(root.resolve("defaults.json"))).getAsJsonObject();
+        var assets = Path.of(System.getProperty("ftt.projectDir")).resolve("src/main/resources/assets");
+        var defaults = JsonParser.parseString(Files.readString(assets.resolve("enchantmaxxing/defaults.json"))).getAsJsonObject();
         var missing = new TreeSet<String>();
         for (var item : defaults.entrySet()) {
             for (var e : item.getValue().getAsJsonObject().getAsJsonArray("enchants")) {
                 var id = e.getAsJsonObject().get("id").getAsString();
-                if (!Files.exists(root.resolve("textures/gui/sprites/upgrade/glyph/" + id.replace(':', '/') + ".png"))) missing.add(id);
+                for (var set : IconSet.values()) {
+                    var sprite = EnchantmentSprites.candidates(id, set).getLast();
+                    var path = assets.resolve(sprite.getNamespace()).resolve("textures/gui/sprites/" + sprite.getPath() + ".png");
+                    if (!Files.exists(path)) missing.add(set + " " + id);
+                }
             }
         }
         assertEquals(new TreeSet<String>(), missing);
