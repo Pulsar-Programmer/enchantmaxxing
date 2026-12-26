@@ -64,8 +64,6 @@ final class UpgradeArt {
         GLYPHS.clear();
     }
 
-    // ---------------------------------------------------------------- diamonds
-
     /** A filled diamond with a light top edge and a dark bottom edge. */
     static void diamond(GuiGraphicsExtractor context, int x, int y, int color) {
         blit(context, FILL, x, y, BoardLayout.DIAMOND_W, BoardLayout.DIAMOND_H, color);
@@ -108,8 +106,6 @@ final class UpgradeArt {
         context.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, w, h, color);
     }
 
-    // ---------------------------------------------------------------- what goes inside them
-
     /** The enchantment's glyph centred on a diamond, or its initials when it has none (modded ones). */
     static void glyph(GuiGraphicsExtractor context, Holder<Enchantment> enchantment, int x, int y, int color) {
         Optional<Identifier> glyph = GLYPHS.computeIfAbsent(enchantment.getRegisteredName(), UpgradeArt::find_glyph);
@@ -144,7 +140,6 @@ final class UpgradeArt {
 
     /** A level as a roman numeral, through the game's own translation keys. */
     static Component numeral(int level) {
-        // Vanilla only names levels up to 10; past that the raw key would show.
         return level > 10 ? Component.literal(Integer.toString(level)) : Component.translatable("enchantment.level." + level);
     }
 
@@ -178,8 +173,6 @@ final class UpgradeArt {
         lines.add(line.toString());
         return lines;
     }
-
-    // ---------------------------------------------------------------- panels and colors
 
     /** A flat dark panel with an orange bar along its top. */
     static void panel(GuiGraphicsExtractor context, int x, int y, int w, int h) {

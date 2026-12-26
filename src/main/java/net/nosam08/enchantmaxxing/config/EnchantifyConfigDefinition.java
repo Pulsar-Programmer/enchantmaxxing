@@ -50,8 +50,6 @@ public class EnchantifyConfigDefinition implements WalksyLibConfig {
             .option(bool("Anvil Apply Sound",
                 () -> cfg.anvil_apply_sound, def.anvil_apply_sound, v -> cfg.anvil_apply_sound = v,
                 "Determines whether to use the Anvil sound when clicking apply to your item."))
-            // Saved under this name. It used to be "Fancy Menu", which did nothing and was saved as off
-            // for everyone, so the new name lets the new screen start switched on.
             .option(bool("Diamond Upgrade Menu",
                 () -> cfg.do_fancy_menu, def.do_fancy_menu, v -> cfg.do_fancy_menu = v,
                 "Pick enchantments from rows of diamonds, like an upgrade screen. Turn off for the classic menu."))

@@ -146,7 +146,6 @@ public final class UpgradeBoard<K> {
         while (!left.isEmpty()) {
             K next = left.get(0);
             if (out.isEmpty()) {
-                // Start with whichever has the most partners, so a pair isn't split by a loner.
                 long best = -1;
                 for (K key : left) {
                     long partners = left.stream().filter(o -> o != key && !clash.test(key, o)).count();

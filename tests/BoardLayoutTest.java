@@ -29,7 +29,6 @@ class BoardLayoutTest {
 
     @Test
     void fiveDiamondsFitTheNarrowestPanel() {
-        // 278 is the panel width UpgradeMenu asks for on small windows.
         var layout = BoardLayout.of(board(5, 5, 5), 278);
         var track = layout.rows.get(1).cells();
         assertEquals(List.of(1, 2, 3, 4, 5), track.stream().map(BoardLayout.Cell::level).toList());

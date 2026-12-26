@@ -70,26 +70,21 @@ public class UpgradeMenu extends BaseUIScreen<FlowLayout> {
         this.item = item;
         this.board = build_board(item, groups);
 
-        // Reopening an item that is already being worked on starts from its current build.
         var task = Enchantips.ACTIVE_TASKS.get(new ItemStackKey(item));
         if (task != null) {
             for (EnchantmentInstance goal : task.profile) this.select(goal.enchantment().getRegisteredName(), goal.level());
         }
     }
 
-    // ---------------------------------------------------------------- the board
-
     /** One tier per bucket group. Rows with a real choice come first, then the level tracks; curses follow the config. */
     static UpgradeBoard<Holder<Enchantment>> build_board(ItemStack item, List<BucketGroup> groups) {
         Registry<Enchantment> registry = EnchantmaxBuilder.all_enchantments();
         var levels = EnchantmaxBuilder.levels_map(item);
         var order = EnchantifyClient.CONFIG.curse_order;
-        // Buckets are hash sets, so sort by registry order: the screen looks the same every time.
         Comparator<Enchantment> by_registry = Comparator.comparingInt(registry::getId);
 
         var tiers = new ArrayList<Tier<Holder<Enchantment>>>();
         for (BucketGroup group : groups) {
-            // An enchantment can sit in several buckets of its group; it still gets one diamond.
             var members = new LinkedHashSet<Enchantment>();
             group.inner.forEach(bucket -> members.addAll(bucket.inner));
             var keys = members.stream().sorted(by_registry).map(registry::wrapAsHolder).toList();
@@ -122,8 +117,6 @@ public class UpgradeMenu extends BaseUIScreen<FlowLayout> {
             }
         }
     }
-
-    // ---------------------------------------------------------------- layout
 
     @Override
     protected FlowLayout createRoot() {
@@ -196,8 +189,6 @@ public class UpgradeMenu extends BaseUIScreen<FlowLayout> {
         return footer;
     }
 
-    // ---------------------------------------------------------------- actions
-
     private EnchantmaxProfile to_profile() {
         var profile = new EnchantmaxProfile();
         for (var option : this.board.picked()) profile.profile.add(new EnchantmentInstance(option.key, option.level()));
@@ -224,8 +215,6 @@ public class UpgradeMenu extends BaseUIScreen<FlowLayout> {
     private void play_click() {
         this.minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 1.0F);
     }
-
-    // ---------------------------------------------------------------- loadouts (profiles)
 
     private void refresh_loadouts() {
         var slots = new ArrayList<LoadoutBar.Slot>();

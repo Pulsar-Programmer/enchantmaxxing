@@ -65,8 +65,6 @@ class UpgradeBoardComponent extends UIComponent {
         return this.board.tiers().get(cell.tier()).options.get(cell.option());
     }
 
-    // ---------------------------------------------------------------- input
-
     @Override
     public void updateHover(double mouseX, double mouseY, boolean reachable) {
         super.updateHover(mouseX, mouseY, reachable);
@@ -88,13 +86,12 @@ class UpgradeBoardComponent extends UIComponent {
         if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             int level = target.pip() > 0 ? target.pip() : target.cell().level();
             if (level == 0) {
-                // The whole diamond: on at the highest level, or off.
                 if (option.picked()) this.board.clear(option);
                 else this.board.pick(option, option.max);
             } else if (level > option.base) {
                 this.board.toggle(option, level);
             } else {
-                this.board.clear(option); // A level the item already has: back to where it started.
+                this.board.clear(option);
             }
         } else if (click.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
             this.board.lower(option);
@@ -107,8 +104,6 @@ class UpgradeBoardComponent extends UIComponent {
         }
         return true;
     }
-
-    // ---------------------------------------------------------------- details
 
     /** One line about the diamond under the mouse. */
     record Detail(String text, int color) {}
@@ -127,7 +122,6 @@ class UpgradeBoardComponent extends UIComponent {
         lines.add(new Detail(EnchantmaxMenu.enchantment_text(option.key, level).getString(),
             option.key.is(EnchantmentTags.CURSE) ? UpgradeArt.CURSE_BRIGHT : UpgradeArt.WHITE));
 
-        // Description mods all use this key, so their text shows up here by itself.
         String description = "enchantment." + option.key.getRegisteredName().replace(':', '.') + ".desc";
         if (Language.getInstance().has(description)) {
             lines.add(new Detail(Component.translatable(description).getString(), UpgradeArt.TEXT_DIM));
@@ -152,8 +146,6 @@ class UpgradeBoardComponent extends UIComponent {
         return option.key.value().description();
     }
 
-    // ---------------------------------------------------------------- drawing
-
     @Override
     public void draw(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks, float delta) {
         this.bursts.replaceAll((option, ticks) -> ticks - delta);
@@ -167,13 +159,11 @@ class UpgradeBoardComponent extends UIComponent {
         var picked = tier.picked();
         int top = this.y + row.y();
 
-        // The strip behind the row; it warms up while the mouse is on it.
         boolean hot = this.hit != null && this.hit.cell().tier() == row.tier();
         context.fill(this.x + 2, top - 2, this.x + this.width - 7, top + row.height(), hot ? 0x26E8912D : UpgradeArt.STRIPE);
 
         this.draw_label(context, row, tier, picked);
 
-        // The white tier diamond wears the glyph of what's picked, or a faded one while it's open.
         int badge_x = this.x + BoardLayout.PAD, badge_y = top + BoardLayout.LABEL_H;
         var shown = picked.isEmpty() ? tier.options.get(0) : picked.get(0);
         if (!picked.isEmpty() || shown.finished()) {
@@ -184,7 +174,6 @@ class UpgradeBoardComponent extends UIComponent {
             UpgradeArt.glyph(context, shown.key, badge_x, badge_y, UpgradeArt.TEXT_DIM);
         }
 
-        // Bars first, so the diamonds sit on top of their ends.
         Cell previous = null;
         for (Cell cell : row.cells()) {
             if (cell.linked() && previous != null) this.draw_link(context, tier, previous, cell);
@@ -204,7 +193,6 @@ class UpgradeBoardComponent extends UIComponent {
                 .map(o -> EnchantmaxMenu.enchantment_text(o.key, o.level()).getString()).collect(Collectors.joining(" + ")));
             color = UpgradeArt.GOLD;
         } else {
-            // Same marks as between the diamonds: "+" goes together, "/" is one or the other.
             var names = new StringBuilder();
             for (int i = 0; i < tier.options.size(); i++) {
                 if (i > 0) names.append(this.board.conflict(tier.options.get(i - 1), tier.options.get(i)) ? " / " : " + ");
@@ -258,7 +246,6 @@ class UpgradeBoardComponent extends UIComponent {
         }
 
         if (this.board.blocked(option) && !owned) {
-            // Ruled out by another pick: goes dark, but a click still swaps to it.
             int edge = hot ? color : UpgradeArt.mix(color, UpgradeArt.LOCKED, 0.4f);
             UpgradeArt.hollow(context, cx, cy, edge);
             ink = edge;

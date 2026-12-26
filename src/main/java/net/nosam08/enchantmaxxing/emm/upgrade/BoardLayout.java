@@ -31,7 +31,6 @@ public final class BoardLayout {
         boolean contains(double mx, double my) {
             double dx = Math.abs(mx - (this.x + DIAMOND_W / 2.0));
             double dy = Math.abs(my - (this.y + DIAMOND_H / 2.0));
-            // Follow the slanted ends, so the corners between two diamonds belong to neither.
             return dy <= DIAMOND_H / 2.0 && dx <= DIAMOND_W / 2.0 - dy;
         }
     }
@@ -52,7 +51,6 @@ public final class BoardLayout {
 
     public static BoardLayout of(UpgradeBoard<?> board, int width) {
         int room = width - CHOICES_X - RIGHT_PAD;
-        // Wide panels stretch the bars, so five diamonds (most vanilla maximums) reach across.
         int gap = Math.max(MIN_GAP, Math.min(MAX_GAP, (room - 5 * DIAMOND_W) / 4));
         int per_line = Math.max(1, (room + gap) / (DIAMOND_W + gap));
         var rows = new ArrayList<Row>();
@@ -95,7 +93,6 @@ public final class BoardLayout {
                 if (cell.contains(mx, my)) return new Hit(cell, 0);
                 int max = board.tiers().get(cell.tier).options.get(cell.option).max;
                 if (cell.level != 0 || max < 2 || max > MAX_PIPS) continue;
-                // Each pip owns its whole step, a pixel taller than it looks: they are small targets.
                 double px = mx - (pips_x(cell, max) - 1), py = my - (pips_y(cell) - 1);
                 if (px >= 0 && py >= 0 && px < max * PIP_STEP && py < PIP + 2) return new Hit(cell, (int) (px / PIP_STEP) + 1);
             }

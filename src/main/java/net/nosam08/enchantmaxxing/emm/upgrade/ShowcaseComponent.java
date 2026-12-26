@@ -132,7 +132,6 @@ class ShowcaseComponent extends UIComponent {
         int cx = this.x + this.width / 2, cy = (top + bottom) / 2;
 
         context.enableScissor(this.x, top, this.x + this.width, bottom);
-        // Rings drift outward from behind the item, fading as they go.
         int reach = Math.max(24, room * 2 / 3);
         for (int i = 0; i < 4; i++) {
             float t = ((this.time / 160f) + i / 4f) % 1f;
@@ -177,13 +176,11 @@ class ShowcaseComponent extends UIComponent {
                 return;
             }
             var option = build.get(i);
-            // One-level enchantments have no numeral to show, so they get a plain mark.
             Component value = option.max > 1 ? UpgradeArt.numeral(option.level()) : Component.literal("+");
             boolean picked = option.picked();
             int color = !picked ? UpgradeArt.OWNED : option.key.is(EnchantmentTags.CURSE) ? UpgradeArt.CURSE_BRIGHT : UpgradeArt.GOLD;
             int value_x = right - 3 - font.width(value);
             context.text(font, value, value_x, y, color, true);
-            // An upgrade over what the item already has: "II > V", the old level dimmed.
             int name_room = value_x - left - 10;
             if (picked && option.base > 0) {
                 Component from = Component.empty().append(UpgradeArt.numeral(option.base)).append(" > ");

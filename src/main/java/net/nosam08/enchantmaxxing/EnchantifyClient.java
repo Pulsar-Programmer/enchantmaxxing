@@ -101,7 +101,6 @@ public class EnchantifyClient implements ClientModInitializer {
                 if (screen instanceof net.minecraft.client.gui.screens.ChatScreen || screen instanceof net.minecraft.client.gui.screens.DeathScreen) {
                     return;
                 }
-                // Typing an x into a profile name shouldn't open the menu again.
                 if (screen instanceof net.nosam08.enchantmaxxing.ui.BaseUIScreen<?> menu && menu.isTyping()) {
                     return;
                 }
