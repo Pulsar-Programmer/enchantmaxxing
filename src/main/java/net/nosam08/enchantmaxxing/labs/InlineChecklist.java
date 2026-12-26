@@ -5,6 +5,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.nosam08.enchantmaxxing.aom.ds.OrderString;
@@ -22,12 +24,14 @@ import net.nosam08.enchantmaxxing.ui.UIComponent;
 
 /**
  * Labs "Inline": wraps a task's anvil order and draws each book's checklist box on the book. A
- * finished book's cell turns gray, and a group whose books are all finished turns gray as a whole, so
+ * finished book turns gray, and a group whose books are all finished turns gray as a whole, so
  * what stays light is what is left to do.
  */
 public final class InlineChecklist extends FlowLayout {
 
-    /** Laid over a finished book. The same gray as its cell, so only the book fades. */
+    private static final Identifier BOOK = Identifier.withDefaultNamespace("textures/item/enchanted_book.png");
+    private static final int BOOK_TINT = 0xD0404040;
+    /** Laid over the items of a finished group. The same gray as the group, so only the items fade. */
     private static final int FADE = Surface.GRAY & 0xFFFFFF | 0xB0000000;
 
     private final EnchantmaxProfile profile;
@@ -51,7 +55,7 @@ public final class InlineChecklist extends FlowLayout {
 
     private void add_boxes(UIComponent component, ItemStack subject, Map<String, Entry> entries) {
         if (component instanceof ParentUIComponent parent) {
-            parent.surface((context, c) -> this.draw_group(context, parent));
+            parent.surface((context, c) -> (this.done(parent) ? Surface.PANEL_INSET_GRAY : Surface.PANEL_INSET).draw(context, parent));
             for (UIComponent child : parent.children()) this.add_boxes(child, subject, entries);
         } else if (component instanceof ItemComponent book
             && book.stack() != subject && book.stack().getItem() == Items.ENCHANTED_BOOK) {
@@ -83,30 +87,16 @@ public final class InlineChecklist extends FlowLayout {
         });
     }
 
-    /** The group's well: gray when finished, otherwise light with a gray cell under each finished book. */
-    private void draw_group(GuiGraphicsExtractor context, ParentUIComponent group) {
-        if (this.done(group)) {
-            Surface.PANEL_INSET_GRAY.draw(context, group);
-            return;
-        }
-        Surface.PANEL_INSET.draw(context, group);
-        for (UIComponent child : group.children()) {
-            if (child instanceof ParentUIComponent || !this.done(child)) continue;
-            // The full height of the group, one pixel past the book on each side.
-            context.fill(
-                Math.max(child.x() - 1, group.x() + 1), group.y() + 1,
-                Math.min(child.x() + child.width() + 1, group.x() + group.width() - 1), group.y() + group.height() - 1,
-                Surface.GRAY);
-        }
-    }
-
-    /** Fades the finished books, and everything in a finished group. */
+    /** Grays the finished books, and everything in a finished group. */
     private void fade(GuiGraphicsExtractor context, UIComponent component, boolean finished) {
-        finished |= this.done(component);
         if (component instanceof ParentUIComponent group) {
+            finished |= this.done(group);
             for (UIComponent child : group.children()) this.fade(context, child, finished);
         } else if (finished) {
             context.fill(component.x(), component.y(), component.x() + component.width(), component.y() + component.height(), FADE);
+        } else if (this.done(component)) {
+            // The book's own shape, so what is behind it stays light.
+            context.blit(GuiPipeline.TEXTURED, BOOK, component.x(), component.y(), 0, 0, 16, 16, 16, 16, BOOK_TINT);
         }
     }
 
