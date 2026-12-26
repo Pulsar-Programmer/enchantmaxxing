@@ -188,7 +188,9 @@ public class EnchantifyClient implements ClientModInitializer {
             //     Enchantify.LOGGER.info(bucketGroup.display());
             // }
 
-            client.gui.setScreen(EnchantmaxMenu.direct(item, instructions));
+            client.gui.setScreen(CONFIG.do_fancy_menu
+                ? new net.nosam08.enchantmaxxing.emm.walksy.WalksyEnchantMenu(item, instructions)
+                : EnchantmaxMenu.direct(item, instructions));
         } else {
             var instructions = EnchantmaxBuilder.build_afterfuse(item);
             if(instructions.rows.isEmpty()){

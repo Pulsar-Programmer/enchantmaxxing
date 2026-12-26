@@ -32,6 +32,21 @@ fabricApi {
 	}
 }
 
+// Menu screenshots: ./gradlew -PmenuShots runClientGameTest. Opt-in, so normal and release builds never see it.
+if (project.hasProperty("menuShots")) {
+	fabricApi.configureTests {
+		createSourceSet = true
+		modId = "enchantify-gametest"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+	// WalksyLib keeps its appearance settings in the user's home folder; give the test its own.
+	loom.runs.named("clientGameTest") {
+		vmArg "-Duser.home=${file("build/gametest-home").absolutePath}"
+	}
+}
+
 // Multi-version libraries (mod menu, walksylib) can transitively request a Fabric API
 // built for a newer Minecraft version, and Gradle's conflict resolution would pick that
 // higher version — which then refuses to load on our target MC. Pin Fabric API to the
