@@ -16,7 +16,7 @@
     "option.enchantify.anvil_apply_sound": "Amboss-Geräusch beim Anwenden",
     "option.enchantify.anvil_apply_sound.tooltip": "Legt fest, ob beim Klick auf Anwenden das Amboss-Geräusch abgespielt wird.",
     "option.enchantify.do_fancy_menu": "Diamanten-Upgrade-Menü",
-    "option.enchantify.do_fancy_menu.tooltip": "Wähle Verzauberungen aus Reihen von Diamanten, wie in einem Upgrade-Menü. Ausschalten für das klassische Menü.",
+    "option.enchantify.do_fancy_menu.tooltip": "Wähle Verzauberungen aus Reihen von Diamanten, wie in einem Upgrade-Menü.",
     "option.enchantify.force_combinable": "Kombinierbarkeit erzwingen",
     "option.enchantify.force_combinable.tooltip": "Ignoriert jeden Ausschluss zwischen Verzauberungen, sodass sich alle stapeln lassen (z. B. jeder Schutz). Für Kompatibilitäts-Mods, die das Kombinieren am Amboss freischalten, aber nicht die canBeCombined-Prüfung des Spiels. Mods, die canBeCombined anpassen, werden automatisch erkannt und brauchen das nicht.",
     "option.enchantify.curse_order": "Reihenfolge der Flüche",

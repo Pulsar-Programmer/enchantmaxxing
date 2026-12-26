@@ -16,7 +16,7 @@
     "option.enchantify.anvil_apply_sound": "Anvil Apply Sound",
     "option.enchantify.anvil_apply_sound.tooltip": "Determines whether to use the Anvil sound when clicking apply to your item.",
     "option.enchantify.do_fancy_menu": "Diamond Upgrade Menu",
-    "option.enchantify.do_fancy_menu.tooltip": "Pick enchantments from rows of diamonds, like an upgrade screen. Turn off for the classic menu.",
+    "option.enchantify.do_fancy_menu.tooltip": "Pick enchantments from rows of diamonds, like an upgrade screen, instead of the classic menu.",
     "option.enchantify.force_combinable": "Force Combinable Enchantments",
     "option.enchantify.force_combinable.tooltip": "Ignores all enchantment exclusivity so any enchantments can be stacked (e.g. every protection). Use with compatibility mods that unlock combining via the anvil but not the game's canBeCombined check. Mods that hook canBeCombined are detected automatically and don't need this.",
     "option.enchantify.curse_order": "Curse Order",

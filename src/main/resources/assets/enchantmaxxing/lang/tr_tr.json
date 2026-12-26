@@ -16,7 +16,7 @@
     "option.enchantify.anvil_apply_sound": "Uygularken örs sesi",
     "option.enchantify.anvil_apply_sound.tooltip": "Eşyana Uygula'ya tıkladığında örs sesinin çalıp çalmayacağını belirler.",
     "option.enchantify.do_fancy_menu": "Elmas Yükseltme Menüsü",
-    "option.enchantify.do_fancy_menu.tooltip": "Büyüleri, yükseltme ekranı gibi elmas sıralarından seç. Klasik menü için kapat.",
+    "option.enchantify.do_fancy_menu.tooltip": "Büyüleri, yükseltme ekranı gibi elmas sıralarından seç.",
     "option.enchantify.force_combinable": "Büyüleri birleştirmeye zorla",
     "option.enchantify.force_combinable.tooltip": "Büyüler arasındaki tüm dışlamaları yok sayar, böylece her büyü üst üste eklenebilir (ör. tüm korumalar). Örste birleştirmeye izin veren ama oyunun canBeCombined denetimini açmayan uyumluluk modlarıyla kullan. canBeCombined'ı değiştiren modlar otomatik algılanır ve buna ihtiyaç duymaz.",
     "option.enchantify.curse_order": "Lanet sırası",

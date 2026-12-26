@@ -16,7 +16,7 @@
     "option.enchantify.anvil_apply_sound": "Städljud vid applicering",
     "option.enchantify.anvil_apply_sound.tooltip": "Avgör om städets ljud spelas när du klickar på Applicera.",
     "option.enchantify.do_fancy_menu": "Diamantmeny för uppgraderingar",
-    "option.enchantify.do_fancy_menu.tooltip": "Välj förtrollningar från rader av diamanter, som på en uppgraderingsskärm. Stäng av för den klassiska menyn.",
+    "option.enchantify.do_fancy_menu.tooltip": "Välj förtrollningar från rader av diamanter, som på en uppgraderingsskärm.",
     "option.enchantify.force_combinable": "Tvinga kombinerbara förtrollningar",
     "option.enchantify.force_combinable.tooltip": "Ignorerar all uteslutning mellan förtrollningar så att alla kan staplas (t.ex. alla skydd). Använd med kompatibilitetsmoddar som tillåter kombinering i städet men inte spelets canBeCombined-kontroll. Moddar som ändrar canBeCombined upptäcks automatiskt och behöver inte detta.",
     "option.enchantify.curse_order": "Förbannelsernas ordning",

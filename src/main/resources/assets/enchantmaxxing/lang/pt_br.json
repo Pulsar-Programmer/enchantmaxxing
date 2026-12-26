@@ -16,7 +16,7 @@
     "option.enchantify.anvil_apply_sound": "Som de bigorna ao aplicar",
     "option.enchantify.anvil_apply_sound.tooltip": "Define se o som da bigorna toca ao clicar em Aplicar no seu item.",
     "option.enchantify.do_fancy_menu": "Menu de melhorias de diamante",
-    "option.enchantify.do_fancy_menu.tooltip": "Escolha encantamentos em fileiras de diamantes, como em uma tela de melhorias. Desative para usar o menu clássico.",
+    "option.enchantify.do_fancy_menu.tooltip": "Escolha encantamentos em fileiras de diamantes, como em uma tela de melhorias.",
     "option.enchantify.force_combinable": "Forçar encantamentos combináveis",
     "option.enchantify.force_combinable.tooltip": "Ignora toda exclusividade entre encantamentos para que quaisquer encantamentos possam ser acumulados (ex.: todas as proteções). Use com mods de compatibilidade que liberam a combinação na bigorna, mas não a verificação canBeCombined do jogo. Mods que alteram canBeCombined são detectados automaticamente e não precisam disto.",
     "option.enchantify.curse_order": "Ordem das maldições",

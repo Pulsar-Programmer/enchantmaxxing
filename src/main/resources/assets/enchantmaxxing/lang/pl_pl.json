@@ -16,7 +16,7 @@
     "option.enchantify.anvil_apply_sound": "Dźwięk kowadła przy zastosowaniu",
     "option.enchantify.anvil_apply_sound.tooltip": "Określa, czy po kliknięciu Zastosuj odtwarzać dźwięk kowadła.",
     "option.enchantify.do_fancy_menu": "Diamentowe menu ulepszeń",
-    "option.enchantify.do_fancy_menu.tooltip": "Wybieraj zaklęcia z rzędów diamentów, jak na ekranie ulepszeń. Wyłącz, aby wrócić do klasycznego menu.",
+    "option.enchantify.do_fancy_menu.tooltip": "Wybieraj zaklęcia z rzędów diamentów, jak na ekranie ulepszeń.",
     "option.enchantify.force_combinable": "Wymuś łączenie zaklęć",
     "option.enchantify.force_combinable.tooltip": "Ignoruje wszelkie wykluczenia między zaklęciami, więc dowolne zaklęcia można łączyć (np. wszystkie ochrony). Do modów zgodności, które pozwalają łączyć na kowadle, ale nie przechodzą sprawdzenia canBeCombined w grze. Mody zmieniające canBeCombined są wykrywane automatycznie i tego nie potrzebują.",
     "option.enchantify.curse_order": "Kolejność klątw",

@@ -16,7 +16,7 @@
     "option.enchantify.anvil_apply_sound": "適用時に金床の音",
     "option.enchantify.anvil_apply_sound.tooltip": "「適用」をクリックしたときに金床の音を鳴らすかどうかを決めます。",
     "option.enchantify.do_fancy_menu": "ダイヤ強化メニュー",
-    "option.enchantify.do_fancy_menu.tooltip": "強化画面のように、並んだダイヤからエンチャントを選びます。オフにすると従来のメニューになります。",
+    "option.enchantify.do_fancy_menu.tooltip": "強化画面のように、並んだダイヤからエンチャントを選びます。",
     "option.enchantify.force_combinable": "エンチャントの組み合わせを強制",
     "option.enchantify.force_combinable.tooltip": "エンチャント同士の排他をすべて無視し、どのエンチャントでも重ねられるようにします（例：すべての防護系）。金床での合成は許可するものの、ゲームの canBeCombined チェックには対応していない互換 Mod と一緒に使ってください。canBeCombined を変更する Mod は自動で検出されるため、この設定は不要です。",
     "option.enchantify.curse_order": "呪いの並び順",

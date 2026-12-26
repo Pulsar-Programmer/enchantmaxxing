@@ -16,7 +16,7 @@
     "option.enchantify.anvil_apply_sound": "Suara landasan saat menerapkan",
     "option.enchantify.anvil_apply_sound.tooltip": "Menentukan apakah suara landasan diputar saat kamu mengklik Terapkan.",
     "option.enchantify.do_fancy_menu": "Menu Peningkatan Berlian",
-    "option.enchantify.do_fancy_menu.tooltip": "Pilih sihir dari deretan berlian, seperti layar peningkatan. Matikan untuk menu klasik.",
+    "option.enchantify.do_fancy_menu.tooltip": "Pilih sihir dari deretan berlian, seperti layar peningkatan.",
     "option.enchantify.force_combinable": "Paksa pesona bisa digabung",
     "option.enchantify.force_combinable.tooltip": "Mengabaikan semua eksklusivitas pesona sehingga pesona apa pun bisa ditumpuk (mis. semua perlindungan). Gunakan dengan mod kompatibilitas yang membuka penggabungan di landasan tetapi tidak lolos pemeriksaan canBeCombined dari game. Mod yang mengubah canBeCombined terdeteksi otomatis dan tidak memerlukan ini.",
     "option.enchantify.curse_order": "Urutan kutukan",

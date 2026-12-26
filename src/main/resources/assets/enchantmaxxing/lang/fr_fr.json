@@ -16,7 +16,7 @@
     "option.enchantify.anvil_apply_sound": "Son d'enclume à l'application",
     "option.enchantify.anvil_apply_sound.tooltip": "Détermine s'il faut jouer le son de l'enclume quand vous cliquez sur Appliquer.",
     "option.enchantify.do_fancy_menu": "Menu d'améliorations en diamants",
-    "option.enchantify.do_fancy_menu.tooltip": "Choisissez les enchantements dans des rangées de diamants, comme sur un écran d'améliorations. Désactivez pour le menu classique.",
+    "option.enchantify.do_fancy_menu.tooltip": "Choisissez les enchantements dans des rangées de diamants, comme sur un écran d'améliorations.",
     "option.enchantify.force_combinable": "Forcer la combinaison des enchantements",
     "option.enchantify.force_combinable.tooltip": "Ignore toute exclusivité entre enchantements pour que n'importe lesquels puissent être cumulés (par ex. toutes les protections). À utiliser avec les mods de compatibilité qui autorisent la combinaison à l'enclume mais pas la vérification canBeCombined du jeu. Les mods qui modifient canBeCombined sont détectés automatiquement et n'en ont pas besoin.",
     "option.enchantify.curse_order": "Ordre des malédictions",

@@ -16,7 +16,7 @@
     "option.enchantify.anvil_apply_sound": "套用時播放鐵砧音效",
     "option.enchantify.anvil_apply_sound.tooltip": "決定點擊「套用」時是否播放鐵砧音效。",
     "option.enchantify.do_fancy_menu": "鑽石升級選單",
-    "option.enchantify.do_fancy_menu.tooltip": "像升級畫面一樣，從一排排鑽石中選擇附魔。關閉後使用經典選單。",
+    "option.enchantify.do_fancy_menu.tooltip": "像升級畫面一樣，從一排排鑽石中選擇附魔。",
     "option.enchantify.force_combinable": "強制附魔可合併",
     "option.enchantify.force_combinable.tooltip": "忽略所有附魔互斥，讓任何附魔都能疊加（例如所有保護類附魔）。適用於允許在鐵砧合併、但未通過遊戲 canBeCombined 檢查的相容模組。修改 canBeCombined 的模組會自動偵測，不需要開啟此項。",
     "option.enchantify.curse_order": "詛咒排序",

@@ -11,7 +11,7 @@ Hovering over an item that is configured will list in orange the enchantments th
 
 # The Upgrade Screen
 
-The menu is laid out like an upgrade bench. Your item floats on the left with a readout of the build so far; the right side is rows of diamonds.
+An optional look for the menu. Turn on **Diamond Upgrade Menu** in the config, and pressing X opens an upgrade bench instead of the classic buttons. Your item floats on the left with a readout of the build so far; the right side is rows of diamonds.
 
 - Every enchantment is one diamond. Diamonds joined by a bar exclude each other, so picking one drops the others. A `+` between two diamonds means they go together.
 - Click a diamond to pop up its levels, then click the one you want. The red `✕` there takes the enchantment off again, and so does a right-click on the diamond.
@@ -21,13 +21,11 @@ The menu is laid out like an upgrade bench. Your item floats on the left with a 
 
 Opening an item you already configured starts from its current build. Modded enchantments show their initials; a resource pack can add a 16x16 white icon at `assets/enchantmaxxing/textures/gui/sprites/upgrade/glyph/<namespace>/<enchantment>.png`.
 
-Prefer the old button menu? Turn off **Diamond Upgrade Menu** in the config.
-
 # Profiles
 
 A Profile is a remembered loadout; the exact set of enchantments and levels you want, saved once and ready to pour onto any item you press X over.
 
-In the classic menu, look to the bottom right. That little bar is the whole system: `[ + ✔ | None ]`. Click anywhere on it and a dropdown climbs upward, listing **None** at the top, then **Default**, then every Profile you have made glowing green below.
+Open the menu and look to the bottom right. That little bar is the whole system: `[ + ✔ | None ]`. Click anywhere on it and a dropdown climbs upward, listing **None** at the top, then **Default**, then every Profile you have made glowing green below.
 
 The green ones are yours. Press `+` to make a new one; it grabs whatever you have selected on screen right then and lets you name it. Press the blue `✔` to save over the active Profile after you tweak it. Press the red `✕` to delete one you are done with.
 

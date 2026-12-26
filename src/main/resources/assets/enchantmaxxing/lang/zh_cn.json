@@ -16,7 +16,7 @@
     "option.enchantify.anvil_apply_sound": "应用时播放铁砧音效",
     "option.enchantify.anvil_apply_sound.tooltip": "决定点击“应用”时是否播放铁砧音效。",
     "option.enchantify.do_fancy_menu": "钻石升级菜单",
-    "option.enchantify.do_fancy_menu.tooltip": "像升级界面一样，从一排排钻石中选择魔咒。关闭后使用经典菜单。",
+    "option.enchantify.do_fancy_menu.tooltip": "像升级界面一样，从一排排钻石中选择魔咒。",
     "option.enchantify.force_combinable": "强制魔咒可合并",
     "option.enchantify.force_combinable.tooltip": "忽略所有魔咒互斥，使任意魔咒都能叠加（例如所有保护类魔咒）。适用于允许在铁砧上合并、但未通过游戏 canBeCombined 检查的兼容模组。修改了 canBeCombined 的模组会被自动识别，无需开启此项。",
     "option.enchantify.curse_order": "诅咒排序",

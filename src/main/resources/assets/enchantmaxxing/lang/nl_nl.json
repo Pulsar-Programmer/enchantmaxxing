@@ -16,7 +16,7 @@
     "option.enchantify.anvil_apply_sound": "Aambeeldgeluid bij toepassen",
     "option.enchantify.anvil_apply_sound.tooltip": "Bepaalt of het aambeeldgeluid klinkt als je op Toepassen klikt.",
     "option.enchantify.do_fancy_menu": "Diamant-upgrademenu",
-    "option.enchantify.do_fancy_menu.tooltip": "Kies betoveringen uit rijen diamanten, zoals in een upgradescherm. Zet uit voor het klassieke menu.",
+    "option.enchantify.do_fancy_menu.tooltip": "Kies betoveringen uit rijen diamanten, zoals in een upgradescherm.",
     "option.enchantify.force_combinable": "Betoveringen altijd combineerbaar",
     "option.enchantify.force_combinable.tooltip": "Negeert alle uitsluitingen tussen betoveringen, zodat elke betovering gestapeld kan worden (bijv. alle beschermingen). Voor compatibiliteitsmods die combineren op het aambeeld toestaan maar niet de canBeCombined-controle van het spel. Mods die canBeCombined aanpassen worden automatisch herkend en hebben dit niet nodig.",
     "option.enchantify.curse_order": "Volgorde van vloeken",

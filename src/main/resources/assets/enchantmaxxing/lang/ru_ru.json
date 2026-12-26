@@ -16,7 +16,7 @@
     "option.enchantify.anvil_apply_sound": "Звук наковальни при применении",
     "option.enchantify.anvil_apply_sound.tooltip": "Определяет, звучит ли наковальня при нажатии «Применить».",
     "option.enchantify.do_fancy_menu": "Алмазное меню улучшений",
-    "option.enchantify.do_fancy_menu.tooltip": "Выбирайте чары из рядов алмазов, как на экране улучшений. Выключите, чтобы вернуть классическое меню.",
+    "option.enchantify.do_fancy_menu.tooltip": "Выбирайте чары из рядов алмазов, как на экране улучшений.",
     "option.enchantify.force_combinable": "Совмещать любые чары",
     "option.enchantify.force_combinable.tooltip": "Игнорирует несовместимость чар, чтобы любые чары можно было совмещать (например, все виды защиты). Для модов совместимости, которые разрешают объединение на наковальне, но не проверку игры canBeCombined. Моды, изменяющие canBeCombined, определяются автоматически, и им это не нужно.",
     "option.enchantify.curse_order": "Порядок проклятий",

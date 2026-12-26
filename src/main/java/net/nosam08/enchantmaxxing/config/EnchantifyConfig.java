@@ -39,7 +39,7 @@ public class EnchantifyConfig {
     public boolean anvil_apply_sound = false;
 
     /** Opens the diamond upgrade screen ({@code emm.upgrade.UpgradeMenu}) instead of the classic button menu. */
-    public boolean do_fancy_menu = true;
+    public boolean do_fancy_menu = false;
 
     /** Determines the order of the curses in the menu. */
     public CurseOrderOptions curse_order = CurseOrderOptions.BOTTOM;

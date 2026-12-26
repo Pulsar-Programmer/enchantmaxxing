@@ -16,7 +16,7 @@
     "option.enchantify.anvil_apply_sound": "Sonido de yunque al aplicar",
     "option.enchantify.anvil_apply_sound.tooltip": "Determina si se usa el sonido del yunque al pulsar Aplicar en tu objeto.",
     "option.enchantify.do_fancy_menu": "Menú de mejoras de diamantes",
-    "option.enchantify.do_fancy_menu.tooltip": "Elige encantamientos en filas de diamantes, como en una pantalla de mejoras. Desactívalo para usar el menú clásico.",
+    "option.enchantify.do_fancy_menu.tooltip": "Elige encantamientos en filas de diamantes, como en una pantalla de mejoras.",
     "option.enchantify.force_combinable": "Forzar encantamientos combinables",
     "option.enchantify.force_combinable.tooltip": "Ignora toda exclusividad entre encantamientos para que cualquiera se pueda acumular (p. ej., todas las protecciones). Úsalo con mods de compatibilidad que permiten combinar en el yunque pero no pasan la comprobación canBeCombined del juego. Los mods que modifican canBeCombined se detectan automáticamente y no lo necesitan.",
     "option.enchantify.curse_order": "Orden de las maldiciones",
