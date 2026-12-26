@@ -69,6 +69,7 @@ public class EnchantifyConfigDefinition implements WalksyLibConfig {
             .path(PathUtils.ofConfigDir("enchantify"))
             .category(Category.builder("General").group(general).build())
             .category(Category.builder("Menu").group(menu).build())
+            .category(net.nosam08.enchantmaxxing.notes.ItemNotesConfig.category())
             .build();
     }
 

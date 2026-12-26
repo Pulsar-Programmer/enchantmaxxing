@@ -36,6 +36,14 @@
     "key.enchantify.ordering": "Open Anvil Ordering Menu",
     "key.enchantify.graph": "Open Order Graph for Hovered Item",
 
+    "command.enchantify.itemnote.set": "Added a note to %s.",
+    "command.enchantify.itemnote.cleared": "Removed the note from %s.",
+    "command.enchantify.itemnote.none": "%s has no note.",
+    "command.enchantify.itemnote.show": "Note on %s: %s",
+    "command.enchantify.itemnote.empty_hand": "Hold the item you want to note in your main hand.",
+    "command.enchantify.itemnote.empty_note": "The note is empty. Use /citemnote clear to remove a note.",
+    "command.enchantify.itemnote.too_long": "Notes can be at most %s characters long.",
+
     "option.enchantify.enchantmax.back": "Back",
     "option.enchantify.enchantmax.apply": "Apply",
     "enchantment.level.0": "Ø",
