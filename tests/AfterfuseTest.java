@@ -46,7 +46,7 @@ class AfterfuseTest {
     }
 
     private static AfterfuseCell<String> cell(AfterfuseGroup<String> g, String item) {
-        return g.cells().stream().filter(c -> c.item().equals(item)).findFirst().orElseThrow();
+        return g.cells().stream().filter(c -> c.items().contains(item)).findFirst().orElseThrow();
     }
 
     // ------------------------------------------------------------------ examples
@@ -56,7 +56,8 @@ class AfterfuseTest {
         var groups = plan("Flame Infinity Mending Power Punch Unbreaking", "Infinity-Mending");
         assertEquals(5, groups.size());
         var g = only(groups);
-        assertEquals(List.of(List.of("Infinity"), List.of("Mending")), g.columns());
+        assertEquals(1, g.cells().size());
+        assertEquals(List.of("Infinity", "Mending"), g.cells().get(0).items());
         assertTrue(g.contiguous());
     }
 
@@ -90,17 +91,41 @@ class AfterfuseTest {
         assertEquals(4, g.columnCount());
         assertFalse(g.contiguous());
         assertEquals(6, g.segments());
-        long split = g.cells().stream().filter(AfterfuseCell::split).map(AfterfuseCell::item).distinct().count();
+        long split = g.cells().stream().filter(AfterfuseCell::split).map(AfterfuseCell::items).distinct().count();
         assertEquals(1, split);
     }
 
     @Test
-    void cliqueIsOneColumnEach() {
+    void enchantmentsThatAllClashAreOneChoice() {
         var g = only(plan("Blast Fire Projectile Protection",
             "Blast-Fire Blast-Projectile Blast-Protection Fire-Projectile Fire-Protection Projectile-Protection"));
-        assertEquals(4, g.columnCount());
-        assertEquals(1, g.rowCount());
-        assertTrue(g.contiguous());
+        assertEquals(1, g.columnCount());
+        assertEquals(1, g.cells().size());
+        assertEquals(4, g.cells().get(0).items().size());
+    }
+
+    /** Enchantments Encore's bow: 69 buckets one by one, three columns once twins are folded together. */
+    @Test
+    void interchangeableEnchantmentsFoldIntoOneCell() {
+        var spec = new StringBuilder("Infinity-Mending Infinity-Replenish");
+        List<String> repairs = new ArrayList<>(), shots = new ArrayList<>();
+        for (int i = 0; i < 9; i++) repairs.add("Repair" + i);
+        for (int i = 0; i < 6; i++) shots.add("Shot" + i);
+        for (var kind : List.of(repairs, shots)) {
+            for (String a : kind) {
+                spec.append(' ').append(a).append(kind == repairs ? "-Mending" : "-Infinity");
+                for (String b : kind) if (a.compareTo(b) < 0) spec.append(' ').append(a).append('-').append(b);
+            }
+        }
+        String items = "Infinity Mending Replenish " + String.join(" ", repairs) + " " + String.join(" ", shots);
+        var g = only(plan(items, spec.toString()));
+        assertFalse(g.overflow());
+        assertEquals(3, g.columnCount());
+        assertEquals(5, g.cells().size(), g.display());
+        assertEquals(repairs, cell(g, "Repair0").items());
+        assertEquals(shots, cell(g, "Shot0").items());
+        assertEquals(2, cell(g, "Shot0").span());
+        checkLayout(g, edges(spec.toString()));
     }
 
     @Test
@@ -108,7 +133,7 @@ class AfterfuseTest {
         BiPredicate<String, String> oneWay = (a, b) -> a.equals("A") && b.equals("B");
         var groups = Afterfuse.plan(List.of("A", "B"), oneWay, Comparator.naturalOrder());
         assertEquals(1, groups.size());
-        assertEquals(2, groups.get(0).columnCount());
+        assertEquals(List.of("A", "B"), groups.get(0).cells().get(0).items());
     }
 
     @Test
@@ -163,7 +188,7 @@ class AfterfuseTest {
                 checkLayout(g, inc);
                 if (g.single()) continue;
                 // Buckets are exactly the maximal compatible sets.
-                assertEquals(bruteBuckets(g.items(), inc), new HashSet<>(g.columns().stream().map(HashSet::new).toList()));
+                assertEquals(bruteBuckets(g.items(), inc), expand(g));
                 // No column order needs fewer buttons (checked by trying every order where that is quick).
                 if (g.columnCount() <= 8) assertEquals(bruteMinSegments(g), g.segments(), g.display());
             }
@@ -251,29 +276,59 @@ class AfterfuseTest {
             assertTrue(c.span() >= 1);
             for (int col = c.start(); col <= c.end(); col++) {
                 assertNull(grid[c.row()][col], "overlap at row " + c.row() + " col " + col + "\n" + g.display());
-                grid[c.row()][col] = c.item();
-                assertTrue(g.columns().get(col).contains(c.item()));
+                grid[c.row()][col] = c.items().toString();
+                assertTrue(g.columns().get(col).containsAll(c.items()));
             }
         }
         int tallest = 0;
         for (int col = 0; col < k; col++) {
             List<String> column = g.columns().get(col);
-            tallest = Math.max(tallest, column.size());
+            int at = col;
+            tallest = Math.max(tallest, (int) g.cells().stream().filter(c -> c.start() <= at && at <= c.end()).count());
             assertEquals(column.size(), new HashSet<>(column).size());
             for (String item : column) {
                 int count = 0;
-                for (var c : g.cells()) if (c.item().equals(item) && c.start() <= col && col <= c.end()) count++;
+                for (var c : g.cells()) if (c.items().contains(item) && c.start() <= col && col <= c.end()) count++;
                 assertEquals(1, count, item + " drawn " + count + " times in column " + col);
             }
             if (!g.overflow()) {
-                for (String a : column) for (String b : column) assertFalse(inc.test(a, b), a + " and " + b + " share a bucket");
+                for (var c : g.cells()) {
+                    if (col < c.start() || col > c.end()) continue;
+                    for (String a : c.items()) {
+                        for (String b : column) {
+                            assertEquals(c.items().contains(b) && !a.equals(b), inc.test(a, b), a + " and " + b + " in column " + col);
+                        }
+                    }
+                }
             }
         }
         if (!g.overflow()) assertEquals(tallest, g.rowCount(), "grid is taller than its tallest bucket");
         for (String item : g.items()) {
-            long parts = g.cells().stream().filter(c -> c.item().equals(item)).count();
-            for (var c : g.cells()) if (c.item().equals(item)) assertEquals(parts, c.parts());
+            long parts = g.cells().stream().filter(c -> c.items().contains(item)).count();
+            for (var c : g.cells()) if (c.items().contains(item)) assertEquals(parts, c.parts());
         }
+    }
+
+    /** The buckets a grid stands for: from every column, each way to take one item from each of its cells. */
+    private static Set<Set<String>> expand(AfterfuseGroup<String> g) {
+        Set<Set<String>> out = new HashSet<>();
+        for (int col = 0; col < g.columnCount(); col++) {
+            List<Set<String>> sets = List.of(Set.of());
+            for (var c : g.cells()) {
+                if (col < c.start() || col > c.end()) continue;
+                List<Set<String>> next = new ArrayList<>();
+                for (var set : sets) {
+                    for (String item : c.items()) {
+                        var more = new HashSet<>(set);
+                        more.add(item);
+                        next.add(more);
+                    }
+                }
+                sets = next;
+            }
+            for (var set : sets) assertTrue(out.add(set), "two columns stand for " + set);
+        }
+        return out;
     }
 
     private static Set<Set<String>> bruteBuckets(List<String> items, BiPredicate<String, String> inc) {
@@ -305,7 +360,10 @@ class AfterfuseTest {
         List<BitSet> cols = new ArrayList<>();
         for (List<String> column : g.columns()) {
             BitSet b = new BitSet();
-            for (String s : column) b.set(g.items().indexOf(s));
+            for (int i = 0; i < g.cells().size(); i++) {
+                // One bit per cell, not per item: a choice is a single button to place.
+                if (column.contains(g.cells().get(i).items().get(0))) b.set(g.items().indexOf(g.cells().get(i).items().get(0)));
+            }
             cols.add(b);
         }
         int[] order = new int[cols.size()];

@@ -15,6 +15,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.ReloadableResourceManager;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -108,6 +110,7 @@ class AfterfuseMenuTest {
         var client = unsafe.allocateInstance(Minecraft.class);
         set(Minecraft.class, "font", client, font);
         set(Minecraft.class, "player", client, player);
+        set(Minecraft.class, "resourceManager", client, new ReloadableResourceManager(PackType.CLIENT_RESOURCES));
 
         var instance = Minecraft.class.getDeclaredField("instance");
         instance.setAccessible(true);
@@ -147,12 +150,16 @@ class AfterfuseMenuTest {
     }
 
     private static Menu open(ItemStack item, int width, int height) {
-        List<Enchantment> items = enchants.registry.stream().toList();
         Set<String> clashes = Set.of("da", "ab", "bc", "ce");
         java.util.function.BiPredicate<Enchantment, Enchantment> incompatible = (x, y) -> {
             String xy = enchants.registry.getKey(x).getPath() + enchants.registry.getKey(y).getPath();
             return clashes.contains(xy) || clashes.contains(new StringBuilder(xy).reverse().toString());
         };
+        return open(item, incompatible, width, height);
+    }
+
+    private static Menu open(ItemStack item, java.util.function.BiPredicate<Enchantment, Enchantment> incompatible, int width, int height) {
+        List<Enchantment> items = enchants.registry.stream().toList();
         var groups = Afterfuse.plan(items, incompatible, java.util.Comparator.comparingInt(enchants.registry::getId));
         return new Menu(item, new EnchantmaxBuilder.AfterfusePlan(groups, incompatible), width, height);
     }
@@ -224,6 +231,25 @@ class AfterfuseMenuTest {
         assertTrue(menu.buttons("b").stream().noneMatch(b -> b.enchanted));
     }
 
+    /** Enchantments that all clash share one well, on as many lines as the screen needs. */
+    @Test
+    void alternativesWrapToTheScreenAndStayInsideTheirWell() {
+        EnchantifyClient.CONFIG.toggle_max_level = true;
+        menu = open(new ItemStack(Items.DIAMOND_SWORD), (x, y) -> x != y, 200, 400);
+        var well = menu.all(BucketGroupScroller.class).get(0);
+        assertFalse(well.canScroll());
+        var buttons = menu.all(AfterfuseButton.class);
+        assertEquals(5, buttons.size());
+        assertEquals(2, buttons.stream().map(UIComponent::y).distinct().count());
+        for (var b : buttons) {
+            assertTrue(b.x() >= well.x() && b.x() + b.width() <= well.x() + well.width());
+            assertTrue(b.y() >= well.y() && b.y() + b.height() <= well.y() + well.height());
+            for (var o : buttons) assertTrue(b == o || b.y() != o.y() || b.x() + b.width() <= o.x() || o.x() + o.width() <= b.x());
+        }
+        for (var b : buttons) b.onPress();
+        assertEquals(1, buttons.stream().filter(b -> b.enchanted).count());
+    }
+
     @Test
     void sidewaysSwipeMovesTheGroupWithoutShift() throws ReflectiveOperationException {
         menu = open(200, 400);
@@ -257,7 +283,7 @@ class AfterfuseMenuTest {
                 for (var button : menu.buttons("a")) button.onPress();
                 menu.relayout();
                 for (var button : menu.buttons("a")) {
-                    assertTrue(button.width() >= EnchantmentButton.iconWidth(10));
+                    assertTrue(button.width() + 6 >= EnchantmentButton.widthFor(button.enchantment, 10));
                     assertEquals(20, button.height(), "the name must stay on one line");
                     assertFalse(button.enchanted);
                 }

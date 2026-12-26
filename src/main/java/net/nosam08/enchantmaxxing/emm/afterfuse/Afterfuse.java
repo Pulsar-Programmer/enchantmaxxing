@@ -21,6 +21,12 @@ import java.util.function.BiPredicate;
  * which in graph terms is a maximal independent set of the incompatibility graph. Each bucket becomes a
  * column. An enchantment that sits in several buckets is drawn as one wide button across all of them.
  *
+ * <h2>Choices</h2>
+ * Modded groups often hold many enchantments that are interchangeable: they clash with each other and with
+ * exactly the same others. Counted one by one they multiply the buckets (nine of one kind and six of another
+ * already make 54), so they are first folded into a single cell, a <em>choice</em>, and everything below
+ * works on choices. An enchantment with no such twins is a choice of one.
+ *
  * <h2>What is and isn't possible</h2>
  * One button can only cover its buckets if those columns are side by side. Asking for a column order where
  * every enchantment's buckets are adjacent is the <em>consecutive-ones property</em>. Some groups have no
@@ -101,20 +107,40 @@ public final class Afterfuse {
         int n = items.size();
         if (n == 1) {
             return new AfterfuseGroup<>(items, List.of(List.of(items.get(0))),
-                List.of(new AfterfuseCell<>(items.get(0), 0, 0, 1, 0, 1)), 1, false);
+                List.of(new AfterfuseCell<>(List.of(items.get(0)), 0, 0, 1, 0, 1)), 1, false);
         }
 
-        List<BitSet> buckets = maximalCompatibleSets(conflict, MAX_BUCKETS);
+        List<List<Integer>> twins = choices(conflict);
+        int m = twins.size();
+        List<List<T>> choices = new ArrayList<>();
+        boolean[][] between = new boolean[m][m];
+        for (int a = 0; a < m; a++) {
+            choices.add(twins.get(a).stream().<T>map(items::get).toList());
+            for (int b = 0; b < m; b++) between[a][b] = a != b && conflict[twins.get(a).get(0)][twins.get(b).get(0)];
+        }
+
+        List<BitSet> buckets = maximalCompatibleSets(between, MAX_BUCKETS);
         if (buckets == null) {
             List<AfterfuseCell<T>> cells = new ArrayList<>();
-            for (int i = 0; i < n; i++) cells.add(new AfterfuseCell<>(items.get(i), i, 0, 1, 0, 1));
-            return new AfterfuseGroup<>(items, List.of(items), cells, n, true);
+            for (int i = 0; i < m; i++) cells.add(new AfterfuseCell<>(choices.get(i), i, 0, 1, 0, 1));
+            return new AfterfuseGroup<>(items, List.of(items), cells, m, true);
         }
 
         int[] order = orderColumns(buckets);
         List<BitSet> ordered = new ArrayList<>();
         for (int c : order) ordered.add(buckets.get(c));
-        return layout(items, ordered);
+        return layout(items, choices, ordered);
+    }
+
+    /** Folds together items that clash with each other and with exactly the same others. */
+    static List<List<Integer>> choices(boolean[][] conflict) {
+        Map<BitSet, List<Integer>> byClashes = new LinkedHashMap<>();
+        for (int i = 0; i < conflict.length; i++) {
+            BitSet clashes = new BitSet();
+            for (int j = 0; j < conflict.length; j++) if (i == j || conflict[i][j]) clashes.set(j);
+            byClashes.computeIfAbsent(clashes, k -> new ArrayList<>()).add(i);
+        }
+        return new ArrayList<>(byClashes.values());
     }
 
     // ------------------------------------------------------------------ buckets
@@ -358,13 +384,13 @@ public final class Afterfuse {
     // ------------------------------------------------------------------ rows
 
     /**
-     * Turns ordered columns into cells. Each run of columns holding an item becomes one cell. Cells are
+     * Turns ordered columns into cells. Each run of columns holding a choice becomes one cell. Cells are
      * placed left to right, longer ones first, each on the highest row that is free across its whole width.
      * Taken in order of their first column, that first-fit never uses more rows than the tallest column, so
      * the grid is as short as the buckets allow.
      */
-    static <T> AfterfuseGroup<T> layout(List<T> items, List<BitSet> ordered) {
-        int n = items.size();
+    static <T> AfterfuseGroup<T> layout(List<T> items, List<List<T>> choices, List<BitSet> ordered) {
+        int n = choices.size();
         int k = ordered.size();
 
         record Seg(int item, int start, int span, int part) {}
@@ -404,7 +430,7 @@ public final class Afterfuse {
                 row++;
             }
             for (int c = seg.start(); c < seg.start() + seg.span(); c++) taken.get(row)[c] = true;
-            cells.add(new AfterfuseCell<>(items.get(seg.item()), row, seg.start(), seg.span(), seg.part(), parts[seg.item()]));
+            cells.add(new AfterfuseCell<>(choices.get(seg.item()), row, seg.start(), seg.span(), seg.part(), parts[seg.item()]));
         }
 
         List<List<T>> columns = new ArrayList<>();
@@ -415,7 +441,7 @@ public final class Afterfuse {
             }
             here.sort(Comparator.comparingInt(AfterfuseCell::row));
             List<T> column = new ArrayList<>();
-            for (AfterfuseCell<T> cell : here) column.add(cell.item());
+            for (AfterfuseCell<T> cell : here) column.addAll(cell.items());
             columns.add(column);
         }
 

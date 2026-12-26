@@ -8,8 +8,8 @@ import java.util.List;
 /**
  * One block of the Afterfuse menu: a set of enchantments linked by incompatibilities, laid out as a grid.
  *
- * <p>Each column is a bucket, a largest set of these enchantments that can all go on the item together.
- * Each enchantment is one cell that spans the columns holding it, so it is shown, and picked, once.
+ * <p>Each column is a set of cells that all go on the item together, taking one enchantment from each cell.
+ * A cell spans the columns holding it, so its enchantments are shown, and picked, once.
  */
 public final class AfterfuseGroup<T> {
 
@@ -34,7 +34,7 @@ public final class AfterfuseGroup<T> {
         return items;
     }
 
-    /** The buckets, left to right. Each lists its enchantments top to bottom. */
+    /** For each column, left to right, every enchantment its cells offer, top to bottom. */
     public List<List<T>> columns() {
         return columns;
     }
@@ -52,14 +52,14 @@ public final class AfterfuseGroup<T> {
         return columns.size();
     }
 
-    /** Total number of cells. Equals {@link #items()}'s size exactly when nothing had to be split. */
+    /** Total number of cells. */
     public int segments() {
         return cells.size();
     }
 
-    /** True when every enchantment spans its buckets in one piece. */
+    /** True when no cell had to be split. */
     public boolean contiguous() {
-        return cells.size() == items.size();
+        return cells.stream().noneMatch(AfterfuseCell::split);
     }
 
     /**
@@ -104,7 +104,7 @@ public final class AfterfuseGroup<T> {
             for (AfterfuseCell<T> cell : cells) {
                 if (cell.row() != r) continue;
                 for (int c = cell.start(); c <= cell.end(); c++) {
-                    slots[c] = c == cell.start() ? String.valueOf(cell.item()) : "~";
+                    slots[c] = c == cell.start() ? String.join("/", cell.items().stream().map(String::valueOf).toList()) : "~";
                 }
             }
             for (int c = 0; c < slots.length; c++) {

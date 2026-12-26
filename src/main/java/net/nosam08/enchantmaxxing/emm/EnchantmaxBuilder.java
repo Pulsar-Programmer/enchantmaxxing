@@ -149,7 +149,8 @@ public class EnchantmaxBuilder {
         return by_id;
     }
 
-    /** The Afterfuse version of {@link #to_vec_curses}: groups holding a curse go to the configured end. */
+    /** The Afterfuse version of {@link #to_vec_curses}: groups of only curses go to the configured end. A mixed
+     * group stays put, so one modded curse doesn't drag Mending along; its curses are sorted inside it. */
     private static List<AfterfuseGroup<Enchantment>> curses_last_or_first(List<AfterfuseGroup<Enchantment>> groups, Registry<Enchantment> reg){
         var curse_order = EnchantifyClient.CONFIG.curse_order;
         var top = curse_order.equals(CurseOrderOptions.TOP);
@@ -159,8 +160,8 @@ public class EnchantmaxBuilder {
         List<AfterfuseGroup<Enchantment>> main = new ArrayList<>();
         List<AfterfuseGroup<Enchantment>> curses = new ArrayList<>();
         for (var group : groups) {
-            var has_curse = group.items().stream().anyMatch(e -> reg.wrapAsHolder(e).is(EnchantmentTags.CURSE));
-            (has_curse ? curses : main).add(group);
+            var all_curses = group.items().stream().allMatch(e -> reg.wrapAsHolder(e).is(EnchantmentTags.CURSE));
+            (all_curses ? curses : main).add(group);
         }
         List<AfterfuseGroup<Enchantment>> out = new ArrayList<>();
         if(top){

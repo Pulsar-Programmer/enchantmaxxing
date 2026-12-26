@@ -82,7 +82,7 @@ Everything below this line is written by AI, not the maintainer. That is the poi
 
 # Enchantment Tooltips
 
-Hover an enchantment in the maxing menu to see what it does. The Tooltips page of the config picks what the tooltip shows (the name, a short description, the max level and the enchantment's icon) or turns tooltips off. Turn everything but the icon off to see just the picture. The Icon Buttons option in the Labs page (on by default) draws each enchantment as its icon instead of its name, and the name moves into the tooltip.
+Hover an enchantment in the maxing menu to see what it does. The Tooltips page of the config picks what the tooltip shows (the name, a short description, the max level and the enchantment's icon) or turns tooltips off. Turn everything but the icon off to see just the picture. The Icon Buttons option in the Labs page (on by default) draws each enchantment as its icon instead of its name, and the name moves into the tooltip. Modded enchantments without an icon keep their names.
 
 Descriptions use the `enchantment.<namespace>.<path>.desc` lang keys, the same ones the Enchantment Descriptions mod uses, so modded enchantments that ship those keys get a description too. A resource pack can reword any of them.
 
@@ -91,7 +91,8 @@ Descriptions use the `enchantment.<namespace>.<path>.desc` lang keys, the same o
 Modded enchantments can conflict in long chains, and the X menu then repeats the same enchantment in column after column. Turn on **Do Afterfuse in Menu** in the config to fold those repeats together.
 
 - Everything inside one gray well is linked by conflicts. Whatever sits below the wells conflicts with nothing.
-- Each column is a set that works together, and a wide button belongs to every column it covers.
+- When a well has columns, each column is a set that works together, and a wide button belongs to every column it covers.
+- Enchantments sharing one box, or a well with no columns, are alternatives: pick one.
 - Some chains cannot be folded completely. An enchantment that still has to appear twice gets a purple outline, and its copies act as one button: open, pick or drop one and the rest follow.
 - Dimmed enchantments clash with something you picked. Click one to swap it in; its tooltip lists what you would lose.
 - The bars on top of the columns turn green while your picks still fit there.
