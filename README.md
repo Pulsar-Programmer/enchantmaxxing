@@ -121,6 +121,27 @@ Every FTT key lives on one page: open FTT's config and pick **Controls**. Click 
 | Open Enchantmaxxing Menu | X |
 | Open Anvil Ordering Menu | Y |
 | Open Order Graph | Unbound |
+| Open Enchantment Viewer | I |
+
+# Enchantment Viewer
+
+Press I to see every enchantment in your world, vanilla and modded, grouped by the mod that adds it. Click one to open its page. Point at an enchanted book or at an enchantment in the X menu when you press I, or hold the book, and you go straight to that page. Escape takes you back to where you were, your inventory or chest included.
+
+An item with several enchantments, pointed at or held, lists just those so you can pick one. Press I again for the full list. If you just searched for something, move the mouse onto an enchanted item and I opens it instead of typing an "i". This works in JEI, REI and EMI too: in the item list, the bookmarks and on recipe screens. None of them is required.
+
+A page shows the enchantment's id and mod, where it comes from, its max level, rarity, anvil and enchanting table costs, slots, what it cannot be combined with (click one to open its page) and everything it goes on. If a mod like Enchantment Descriptions is installed, its description shows as well.
+
+The Viewer draws at three quarters of your GUI Scale so more fits on screen, and it grows and shrinks with that setting. GUI Scales 1 and 2 are small enough already and stay as they are.
+
+## Your own icons
+
+FTT ships two icon sets; pick one with **Enchantment Icons** in Labs. A resource pack or a mod can add or replace any icon, whichever set is on, with a 16x16 PNG at:
+
+```
+assets/enchantify/textures/gui/sprites/enchantment/<namespace>/<path>.png
+```
+
+`<namespace>:<path>` is the enchantment's id, so Sharpness is `enchantment/minecraft/sharpness.png`. An enchantment without an icon shows as a regular enchanted book, so modded ones work without doing anything.
 
 # The Checklist
 
@@ -147,11 +168,24 @@ Everything is saved per world in `config/ftt/sp/<world>/` or `config/ftt/mp/<ser
 
 Experiments live in the config's **Labs** category. They are off until you turn them on, and they may change or disappear.
 
+## Enchantmaxxing Menu
+
+- **Blue Fire** replaces the glint on selected enchantments in the X menu with animated blue flames.
+
+## Anvil Ordering
+
 - **Technical AOM Graph** turns the order graph into the full plan, for when you want to know how it works and not just what to merge. It adds the total levels, steps, rounds, biggest step and final work penalty, the 0, 1, 3, 7, 15, 31, 63 penalty ladder, each merge's level cost, and a table of every anvil use. Purple lines mark what goes in the right slot. Steps in the same round can be done in any order. Point at a step in the graph or the table and it lights up in both.
+- **Vivid** gives the merge groups in the Y menu bright colors: gold for the pairs to merge first, then aqua, pink and white working outward. Without it the same steps are muted sand, slate, mauve and gray.
+
+## Checklist
+
 - **Inline** puts each checklist box right on its book in the Y menu, in place of the ☑ button. Click the book to tick it. A finished book turns gray, and a whole group turns gray once every book in it is finished, so whatever is still light is what you have left to do. The order graph gets the same boxes, and ticking a book in either place ticks it in both.
 - **Autocheck** puts the partial bar on a book by itself once FTT finds one in your inventory, a container you opened or a villager's trades. The green check stays yours to give.
-- **Vivid** gives the merge groups in the Y menu bright colors: gold for the pairs to merge first, then aqua, pink and white working outward. Without it the same steps are muted sand, slate, mauve and gray.
-- **Blue Fire** replaces the glint on selected enchantments in the X menu with animated blue flames.
+
+## Enchantment Viewer
+
+- **Condensed** draws the Viewer at half your GUI Scale and boils each page down to pictures. The anvil and green number are the levels a max-level book adds, before work penalties. An enchanting table, emerald or chest means the table, villagers or loot can give it. The barrier marks what it cannot be combined with.
+- **Enchantment Icons** picks the icons in the Enchantment Viewer: **Icon Set 1** is detailed, **Icon Set 2** is one bold symbol each, like status effects.
 
 # The /cftt Command
 

@@ -3,6 +3,7 @@ package net.nosam08.enchantmaxxing.labs;
 import main.walksy.lib.api.config.option.Category;
 import main.walksy.lib.api.config.option.OptionGroup;
 import main.walksy.lib.api.config.option.Options;
+import net.nosam08.enchantmaxxing.info.IconSet;
 import net.nosam08.enchantmaxxing.notes.ItemNotesConfig;
 
 /** Flags for experimental features, all off by default. They show as the "Labs" config category. */
@@ -23,30 +24,50 @@ public final class LabsConfig {
     /** Replaces the glint on selected enchantments with animated blue flames. */
     public static boolean blue_fire = false;
 
+    /** Shows the Enchantment Viewer smaller, with pages in icons rather than words. */
+    public static boolean condensed = false;
+
+    /** Which built-in icons the Enchantment Viewer draws. */
+    public static IconSet icon_set = IconSet.ICON_SET_1;
+
     /** Enables the item note commands and tooltip display. */
     public static boolean item_notes = false;
 
     private LabsConfig() {}
 
-    /** The "Labs" config category. */
+    /** The "Labs" config category, a section per feature. */
     public static Category category() {
-        OptionGroup group = OptionGroup.builder("Labs")
-            .option(Options.ofBoolean("Technical AOM Graph", () -> technical_graph, false, v -> technical_graph = v)
-                .description("Costs and work penalties in the order graph.")
+        return Category.builder("Labs")
+            .group(OptionGroup.builder("Enchantmaxxing Menu")
+                .option(Options.ofBoolean("Blue Fire", () -> blue_fire, false, v -> blue_fire = v)
+                    .description("Blue flames on selected enchantments.")
+                    .build())
                 .build())
-            .option(Options.ofBoolean("Inline", () -> inline, false, v -> inline = v)
-                .description("Checkboxes on the books in the Anvil Ordering Menu.")
+            .group(OptionGroup.builder("Anvil Ordering")
+                .option(Options.ofBoolean("Technical AOM Graph", () -> technical_graph, false, v -> technical_graph = v)
+                    .description("Costs and work penalties in the order graph.")
+                    .build())
+                .option(Options.ofBoolean("Vivid", () -> vivid, false, v -> vivid = v)
+                    .description("Bright merge groups in the Anvil Ordering Menu.")
+                    .build())
                 .build())
-            .option(Options.ofBoolean("Autocheck", () -> autocheck, false, v -> autocheck = v)
-                .description("Marks books you already have.")
+            .group(OptionGroup.builder("Checklist")
+                .option(Options.ofBoolean("Inline", () -> inline, false, v -> inline = v)
+                    .description("Checkboxes on the books in the Anvil Ordering Menu.")
+                    .build())
+                .option(Options.ofBoolean("Autocheck", () -> autocheck, false, v -> autocheck = v)
+                    .description("Marks books you already have.")
+                    .build())
                 .build())
-            .option(Options.ofBoolean("Vivid", () -> vivid, false, v -> vivid = v)
-                .description("Bright merge groups in the Anvil Ordering Menu.")
+            .group(OptionGroup.builder("Enchantment Viewer")
+                .option(Options.ofBoolean("Condensed", () -> condensed, false, v -> condensed = v)
+                    .description("A smaller viewer, in icons.")
+                    .build())
+                .option(Options.ofEnum("Enchantment Icons", () -> icon_set, IconSet.ICON_SET_1, v -> icon_set = v, IconSet.class)
+                    .description("The icons in the Enchantment Viewer.")
+                    .build())
                 .build())
-            .option(Options.ofBoolean("Blue Fire", () -> blue_fire, false, v -> blue_fire = v)
-                .description("Blue flames on selected enchantments.")
-                .build())
+            .group(ItemNotesConfig.group())
             .build();
-        return Category.builder("Labs").group(group).group(ItemNotesConfig.group()).build();
     }
 }

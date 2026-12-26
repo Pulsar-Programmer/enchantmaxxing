@@ -28,6 +28,7 @@ import net.nosam08.enchantmaxxing.config.FttControls;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxBuilder;
 import net.nosam08.enchantmaxxing.emm.EnchantmaxMenu;
 import net.nosam08.enchantmaxxing.emm.ds.ArchetypesInsert;
+import net.nosam08.enchantmaxxing.info.EnchantmentViewer;
 import net.nosam08.enchantmaxxing.mixins.HandledScreenAccessor;
 import net.nosam08.enchantmaxxing.profiles.ProfileStore;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
@@ -122,6 +123,8 @@ public class EnchantifyClient implements ClientModInitializer {
 
         // Ticks the item checklists off from chests and villager trades as they are opened.
         ChecklistDetector.register();
+
+        EnchantmentViewer.register();
 
         // Load this world's saved profiles once joined; flush them on disconnect.
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> ProfileStore.on_join(client));

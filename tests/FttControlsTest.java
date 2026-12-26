@@ -39,6 +39,7 @@ class FttControlsTest {
         assertKey(FttControls.openMenu(), "key.enchantify.opengui", InputConstants.KEY_X);
         assertKey(FttControls.ordering(), "key.enchantify.ordering", InputConstants.KEY_Y);
         assertKey(FttControls.graph(), "key.enchantify.graph", InputConstants.UNKNOWN.getValue());
+        assertKey(FttControls.viewer(), "key.enchantify.viewer", InputConstants.KEY_I);
     }
 
     private static void assertKey(KeyMapping key, String name, int defaultKey) {
@@ -55,6 +56,6 @@ class FttControlsTest {
         var listed = controls.allOptions()
             .map(o -> ((WLKeyMapping) o.getValue()).name())
             .toList();
-        assertEquals(List.of("key.enchantify.opengui", "key.enchantify.ordering", "key.enchantify.graph"), listed);
+        assertEquals(List.of("key.enchantify.opengui", "key.enchantify.ordering", "key.enchantify.graph", "key.enchantify.viewer"), listed);
     }
 }

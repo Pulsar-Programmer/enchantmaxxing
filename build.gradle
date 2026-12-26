@@ -23,6 +23,7 @@ repositories {
 
 	maven { url = "https://api.modrinth.com/maven" } // WalksyLib
 	maven { url = "https://maven.terraformersmc.com/releases/" } //mod menu
+	maven { url = "https://maven.shedaniel.me/" } // REI's math library
 
 }
 
@@ -60,6 +61,12 @@ dependencies {
 
 	//Mod Menu
 	api "com.terraformersmc:modmenu:${project.mod_menu}"
+
+	// The Enchantment Viewer key reads the item under the mouse in these. Players don't need them, so
+	// they are only compiled against. Modrinth version ids: JEI's number is shared by its other loaders.
+	compileOnly "maven.modrinth:jei:${project.jei_version}"
+	compileOnly "maven.modrinth:rei:${project.rei_version}"
+	compileOnly "me.shedaniel.cloth:basic-math:${project.basic_math_version}" // REI's Point
 
 	// Tests (issue #107). fabric-loader-junit runs JUnit inside Fabric's Knot launcher, so the
 	// tests see the same Minecraft + mod classpath the game does.

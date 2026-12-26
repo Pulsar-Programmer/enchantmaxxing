@@ -31,6 +31,8 @@ public final class FttControls {
     // Unbound by default.
     private static final WLKeyMapping GRAPH =
         WLKeyMapping.create("key.enchantify.graph", InputConstants.UNKNOWN.getValue(), KEY_CATEGORY);
+    private static final WLKeyMapping VIEWER =
+        WLKeyMapping.create("key.enchantify.viewer", InputConstants.KEY_I, KEY_CATEGORY);
 
     private FttControls() {}
 
@@ -46,6 +48,10 @@ public final class FttControls {
         return vanilla(GRAPH);
     }
 
+    public static KeyMapping viewer() {
+        return vanilla(VIEWER);
+    }
+
     /** The config category listing every FTT keybind. */
     static Category category() {
         return Category.builder("Controls")
@@ -56,6 +62,8 @@ public final class FttControls {
                     "Opens the menu showing the cheapest order to combine your books and gear."))
                 .option(keybind("Open Order Graph", GRAPH,
                     "Opens the order graph for the item you are hovering or holding, if it has an active task."))
+                .option(keybind("Open Enchantment Viewer", VIEWER,
+                    "Shows the enchantments of the item you are hovering, or all of them."))
                 .build())
             .build();
     }
