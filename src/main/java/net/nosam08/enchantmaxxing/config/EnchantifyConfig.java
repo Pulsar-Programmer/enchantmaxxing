@@ -32,8 +32,8 @@ public class EnchantifyConfig {
     /** Determines whether to use the Anvil sound when clicking apply to your item. */
     public boolean anvil_apply_sound = false;
 
-    /** Determines whether to implement the fancy menu or the regular one. */
-    public boolean do_fancy_menu = false; //TODO
+    /** Opens the diamond upgrade screen ({@code emm.upgrade.UpgradeMenu}) instead of the classic button menu. */
+    public boolean do_fancy_menu = true;
 
     /** Determines the order of the curses in the menu. */
     public CurseOrderOptions curse_order = CurseOrderOptions.BOTTOM;

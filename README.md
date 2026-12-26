@@ -9,11 +9,24 @@ If you have default profiles on, what is regarded as the best build will be auto
 
 Hovering over an item that is configured will list in orange the enchantments that need to be applied to the item to max it out. You can choose which items to show this menu on, including modded ones.
 
+# The Upgrade Screen
+
+The menu is laid out like an upgrade bench. Your item floats on the left with a readout of the build so far; the right side is rows of diamonds.
+
+- Enchantments that can't share an item sit in one row, joined by a bar. Click a diamond to pick it at its highest level, click it again to drop it, and picking a rival swaps them. A `+` between two diamonds means they go together.
+- The small pips under a diamond set a lower level. Right-click goes down one level at a time.
+- Enchantments with no rivals get one diamond per level. Levels already on the item are gray.
+- The squares along the top are your Profiles: None, Default (the star), then one per saved Profile. `+` saves the current picks as a new one; the blue `✔` and red `✕` save over or delete the active one.
+
+Opening an item you already configured starts from its current build. Modded enchantments show their initials; a resource pack can add a 16x16 white icon at `assets/enchantmaxxing/textures/gui/sprites/upgrade/glyph/<namespace>/<enchantment>.png`.
+
+Prefer the old button menu? Turn off **Diamond Upgrade Menu** in the config.
+
 # Profiles
 
 A Profile is a remembered loadout; the exact set of enchantments and levels you want, saved once and ready to pour onto any item you press X over.
 
-Open the menu and look to the bottom right. That little bar is the whole system: `[ + ✔ | None ]`. Click anywhere on it and a dropdown climbs upward, listing **None** at the top, then **Default**, then every Profile you have made glowing green below.
+In the classic menu, look to the bottom right. That little bar is the whole system: `[ + ✔ | None ]`. Click anywhere on it and a dropdown climbs upward, listing **None** at the top, then **Default**, then every Profile you have made glowing green below.
 
 The green ones are yours. Press `+` to make a new one; it grabs whatever you have selected on screen right then and lets you name it. Press the blue `✔` to save over the active Profile after you tweak it. Press the red `✕` to delete one you are done with.
 

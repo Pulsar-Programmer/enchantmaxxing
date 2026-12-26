@@ -103,6 +103,18 @@ public abstract class BaseUIScreen<R extends ParentUIComponent> extends Screen {
         return root == this.uiRoot;
     }
 
+    /** True while a text box on this screen takes the keys, so hotkeys should stay quiet. */
+    public boolean isTyping() {
+        return this.isAttached(this.focusedTextBox) && this.focusedTextBox.isFocused();
+    }
+
+    /** Puts the cursor in a text box without a click. */
+    protected void focusTextBox(TextBoxComponent textBox) {
+        if (this.focusedTextBox != null) this.focusedTextBox.setFocused(false);
+        textBox.setFocused(true);
+        this.focusedTextBox = textBox;
+    }
+
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
         if (this.uiRoot != null) {

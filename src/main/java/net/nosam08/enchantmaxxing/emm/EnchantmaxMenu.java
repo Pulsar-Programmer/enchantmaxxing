@@ -41,6 +41,7 @@ import net.nosam08.enchantmaxxing.emm.component_data.EnchantmentButton;
 import net.nosam08.enchantmaxxing.emm.ds.Bucket;
 import net.nosam08.enchantmaxxing.emm.ds.BucketGroup;
 import net.nosam08.enchantmaxxing.emm.ds.MenuInstructions;
+import net.nosam08.enchantmaxxing.emm.upgrade.UpgradeMenu;
 import net.nosam08.enchantmaxxing.profiles.DefaultProfiles;
 import net.nosam08.enchantmaxxing.profiles.Profiles;
 import net.nosam08.enchantmaxxing.tooltips.Enchantips;
@@ -92,8 +93,11 @@ public class EnchantmaxMenu extends BaseUIScreen<FlowLayout> {
         this.original = original;
     }
 
-    /** Where all the UI happens based on the direct build. */
+    /** Where all the UI happens based on the direct build. Opens the diamond upgrade screen unless it's turned off. */
     public static Screen direct(ItemStack item, ArrayList<BucketGroup> instructions){
+        if(EnchantifyClient.CONFIG.do_fancy_menu){
+            return new UpgradeMenu(item, instructions);
+        }
         return new EnchantmaxMenu(item, instructions);
     }
 
