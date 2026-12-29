@@ -1,3 +1,8 @@
+3.0.0+26.4.1
+
+- Updated to Minecraft 26.4.1. Minecraft 26.4 stays supported by 3.0.0+26.4.
+- Now needs WalksyLib 2.0.12, the first version that supports 26.4.1. Also updated Fabric API to 0.170.1+26.4.1 and Mod Menu to 22.0.0-rc.3.
+
 3.0.0+26.4
 
 ### Enchantments and gear

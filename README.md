@@ -48,32 +48,6 @@ In a standardized UPDATE model to be specified with CHANGELOG, it is presented a
 
 Releases typically follow the (MILESTONE).(ISSUE).(COMMIT) pattern. Version 1.0.0 is essentially an MVP.
 
-# Dependency Guide
-
-The following table represents a guide for the dependencies used in what versions.
-
-Starting with Minecraft 26.1, the game is **unobfuscated**: there are no Yarn mappings to download, the
-build uses the non-remapping `net.fabricmc.fabric-loom` plugin, and **Java 25+** is required to run and to build.
-
-| FTT               | Fabric Loader | Config Lib¹  | Owo Lib        | Mod Menu (optional) |
-| ----------------- | ------------- | ------------ | -------------- | ------------------- |
-| **2.1.0+26.4**    | 0.20.1        | 2.0.10+26.4  | —              | 22.0.0-rc.1         |
-| 2.1.0+26.3        | 0.19.5        | 2.0.2+26.3   | —              | 21.0.0              |
-| 2.1.0+26.2        | 0.19.5        | 1.0.12+26.2  | 0.13.1+26.2    | 20.0.3              |
-| 2.1.0+26.1.x      | 0.19.3        | 1.0.11+26.1  | 0.13.0+26.1    | 18.0.0-beta.1       |
-| 2.0.0+1.21.11     | 0.19.3        | 21.11.153    | 0.13.0+1.21.11 | 17.0.0              |
-| 2.0.0+1.21.10     | 0.19.3        | 20.0.149     | 0.12.24+1.21.9 | 16.0.1              |
-| 2.0.0+1.21.9      | 0.19.3        | 20.0.149     | 0.12.24+1.21.9 | 16.0.1              |
-| 2.0.0+1.21.8      | 0.19.3        | 19.0.147     | 0.12.23+1.21.8 | 15.0.2              |
-| 2.0.0+1.21.7      | 0.19.3        | 19.0.147     | 0.12.23+1.21.8 | 15.0.2              |
-| 2.0.0+1.21.6      | 0.19.3        | 19.0.147     | 0.12.21+1.21.6 | 15.0.2              |
-| 2.0.0+1.21.5      | 0.19.3        | 18.0.145     | 0.12.21+1.21.5 | 14.0.2              |
-| 2.0.0+1.21.4      | 0.19.3        | 17.0.144     | 0.12.20+1.21.4 | 13.0.3              |
-
-¹ **Config Lib**: from `2.1.0+26.1.x` onward FTT uses [WalksyLib](https://modrinth.com/mod/walksylib) for its
-config screen and persistence (the value shown is the WalksyLib version). Releases `2.0.0` and earlier used
-[Cloth Config](https://modrinth.com/mod/cloth-config) instead.
-
 ---
 
 # The Slop Line
@@ -311,3 +285,31 @@ Set **Menu Style** in Labs to **Star Chart** and X opens a star chart. Each ench
 - Books and heavily modded items take several pages, one dot each. Scroll over empty space, click a dot or use the arrows. A dot is gold when its page has picks, and red when the enchantment under the mouse would replace one of them.
 
 Enchantments without an icon, as in most mods, show an enchanted book, or their name when **Do Afterfuse in Menu** is on. Turn **Icon Buttons** off in Labs to see names for all of them, as in the picture.
+
+# Dependency Guide
+
+The following table represents a guide for the dependencies used in what versions.
+
+Starting with Minecraft 26.1, the game is **unobfuscated**: there are no Yarn mappings to download, the
+build uses the non-remapping `net.fabricmc.fabric-loom` plugin, and **Java 25+** is required to run and to build.
+
+| FTT              | Fabric Loader | Config Lib¹        | Owo Lib        | Mod Menu (optional) |
+| ---------------- | ------------- | ------------------ | -------------- | ------------------- |
+| **3.0.0+26.4.1** | 0.20.1        | 2.0.12+26.4-26.4.1 | —              | 22.0.0-rc.3         |
+| 3.0.0+26.4       | 0.20.1        | 2.0.10+26.4        | —              | 22.0.0-rc.1         |
+| 2.1.0+26.4       | 0.20.1        | 2.0.10+26.4        | —              | 22.0.0-rc.1         |
+| 2.1.0+26.3       | 0.19.5        | 2.0.2+26.3         | —              | 21.0.0              |
+| 2.1.0+26.2       | 0.19.5        | 1.0.12+26.2        | 0.13.1+26.2    | 20.0.3              |
+| 2.1.0+26.1.x     | 0.19.3        | 1.0.11+26.1        | 0.13.0+26.1    | 18.0.0-beta.1       |
+| 2.0.0+1.21.11    | 0.19.3        | 21.11.153          | 0.13.0+1.21.11 | 17.0.0              |
+| 2.0.0+1.21.10    | 0.19.3        | 20.0.149           | 0.12.24+1.21.9 | 16.0.1              |
+| 2.0.0+1.21.9     | 0.19.3        | 20.0.149           | 0.12.24+1.21.9 | 16.0.1              |
+| 2.0.0+1.21.8     | 0.19.3        | 19.0.147           | 0.12.23+1.21.8 | 15.0.2              |
+| 2.0.0+1.21.7     | 0.19.3        | 19.0.147           | 0.12.23+1.21.8 | 15.0.2              |
+| 2.0.0+1.21.6     | 0.19.3        | 19.0.147           | 0.12.21+1.21.6 | 15.0.2              |
+| 2.0.0+1.21.5     | 0.19.3        | 18.0.145           | 0.12.21+1.21.5 | 14.0.2              |
+| 2.0.0+1.21.4     | 0.19.3        | 17.0.144           | 0.12.20+1.21.4 | 13.0.3              |
+
+¹ **Config Lib**: from `2.1.0+26.1.x` onward FTT uses [WalksyLib](https://modrinth.com/mod/walksylib) for its
+config screen and persistence (the value shown is the WalksyLib version). Releases `2.0.0` and earlier used
+[Cloth Config](https://modrinth.com/mod/cloth-config) instead.
