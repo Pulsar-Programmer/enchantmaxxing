@@ -12,7 +12,7 @@
 
     "category.enchantify.menu": "菜单",
     "option.enchantify.do_autofuse": "在菜单中执行 Afterfuse",
-    "option.enchantify.do_autofuse.tooltip": "决定是否启用魔咒修改菜单的 Afterfuse 增强功能。",
+    "option.enchantify.do_autofuse.tooltip": "决定是否启用魔咒修改菜单的 Afterfuse 增强功能。建议搭配魔咒模组使用。",
     "option.enchantify.anvil_apply_sound": "应用时播放铁砧音效",
     "option.enchantify.anvil_apply_sound.tooltip": "决定点击“应用”时是否播放铁砧音效。",
     "option.enchantify.force_combinable": "强制魔咒可合并",

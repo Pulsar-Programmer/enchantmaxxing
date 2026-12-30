@@ -12,7 +12,7 @@
 
     "category.enchantify.menu": "Menu",
     "option.enchantify.do_autofuse": "Afterfuse di menu",
-    "option.enchantify.do_autofuse.tooltip": "Menentukan apakah peningkatan Afterfuse pada menu pengubah pesona digunakan.",
+    "option.enchantify.do_autofuse.tooltip": "Menentukan apakah peningkatan Afterfuse pada menu pengubah pesona digunakan. Disarankan dengan mod pesona.",
     "option.enchantify.anvil_apply_sound": "Suara landasan saat menerapkan",
     "option.enchantify.anvil_apply_sound.tooltip": "Menentukan apakah suara landasan diputar saat kamu mengklik Terapkan.",
     "option.enchantify.force_combinable": "Paksa pesona bisa digabung",

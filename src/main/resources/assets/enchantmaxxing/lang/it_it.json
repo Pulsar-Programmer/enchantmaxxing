@@ -12,7 +12,7 @@
 
     "category.enchantify.menu": "Menu",
     "option.enchantify.do_autofuse": "Afterfuse nel menu",
-    "option.enchantify.do_autofuse.tooltip": "Stabilisce se usare il miglioramento Afterfuse del menu di modifica degli incantesimi.",
+    "option.enchantify.do_autofuse.tooltip": "Stabilisce se usare il miglioramento Afterfuse del menu di modifica degli incantesimi. Consigliato con le mod di incantesimi.",
     "option.enchantify.anvil_apply_sound": "Suono dell'incudine all'applicazione",
     "option.enchantify.anvil_apply_sound.tooltip": "Stabilisce se riprodurre il suono dell'incudine quando clicchi Applica.",
     "option.enchantify.force_combinable": "Forza incantesimi combinabili",

@@ -12,7 +12,7 @@
 
     "category.enchantify.menu": "메뉴",
     "option.enchantify.do_autofuse": "메뉴에서 Afterfuse 사용",
-    "option.enchantify.do_autofuse.tooltip": "마법 부여 수정 메뉴의 Afterfuse 기능을 사용할지 정합니다.",
+    "option.enchantify.do_autofuse.tooltip": "마법 부여 수정 메뉴의 Afterfuse 기능을 사용할지 정합니다. 마법 부여 모드와 함께 사용할 때 권장합니다.",
     "option.enchantify.anvil_apply_sound": "적용 시 모루 소리",
     "option.enchantify.anvil_apply_sound.tooltip": "아이템에 적용을 누를 때 모루 소리를 낼지 정합니다.",
     "option.enchantify.force_combinable": "마법 부여 결합 강제",

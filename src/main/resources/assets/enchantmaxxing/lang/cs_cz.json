@@ -12,7 +12,7 @@
 
     "category.enchantify.menu": "Nabídka",
     "option.enchantify.do_autofuse": "Afterfuse v nabídce",
-    "option.enchantify.do_autofuse.tooltip": "Určuje, zda použít vylepšení Afterfuse v nabídce úprav očarování.",
+    "option.enchantify.do_autofuse.tooltip": "Určuje, zda použít vylepšení Afterfuse v nabídce úprav očarování. Doporučeno s mody přidávajícími očarování.",
     "option.enchantify.anvil_apply_sound": "Zvuk kovadliny při použití",
     "option.enchantify.anvil_apply_sound.tooltip": "Určuje, zda se při kliknutí na Použít přehraje zvuk kovadliny.",
     "option.enchantify.force_combinable": "Vynutit kombinovatelná očarování",

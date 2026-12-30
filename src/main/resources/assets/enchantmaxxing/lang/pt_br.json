@@ -12,7 +12,7 @@
 
     "category.enchantify.menu": "Menu",
     "option.enchantify.do_autofuse": "Afterfuse no menu",
-    "option.enchantify.do_autofuse.tooltip": "Define se a melhoria Afterfuse do menu de modificação de encantamentos será usada.",
+    "option.enchantify.do_autofuse.tooltip": "Define se a melhoria Afterfuse do menu de modificação de encantamentos será usada. Recomendado com mods de encantamentos.",
     "option.enchantify.anvil_apply_sound": "Som de bigorna ao aplicar",
     "option.enchantify.anvil_apply_sound.tooltip": "Define se o som da bigorna toca ao clicar em Aplicar no seu item.",
     "option.enchantify.force_combinable": "Forçar encantamentos combináveis",

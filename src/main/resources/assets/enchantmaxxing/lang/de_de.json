@@ -12,7 +12,7 @@
 
     "category.enchantify.menu": "Menü",
     "option.enchantify.do_autofuse": "Afterfuse im Menü",
-    "option.enchantify.do_autofuse.tooltip": "Legt fest, ob die Afterfuse-Verbesserung des Verzauberungs-Änderungsmenüs ausgeführt wird.",
+    "option.enchantify.do_autofuse.tooltip": "Legt fest, ob die Afterfuse-Verbesserung des Verzauberungs-Änderungsmenüs ausgeführt wird. Empfohlen mit Verzauberungs-Mods.",
     "option.enchantify.anvil_apply_sound": "Amboss-Geräusch beim Anwenden",
     "option.enchantify.anvil_apply_sound.tooltip": "Legt fest, ob beim Klick auf Anwenden das Amboss-Geräusch abgespielt wird.",
     "option.enchantify.force_combinable": "Kombinierbarkeit erzwingen",

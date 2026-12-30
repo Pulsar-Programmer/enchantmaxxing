@@ -12,7 +12,7 @@
 
     "category.enchantify.menu": "Menu",
     "option.enchantify.do_autofuse": "Do Afterfuse in Menu",
-    "option.enchantify.do_autofuse.tooltip": "Determines whether to perform the Afterfuse Enchantment Modification Menu enhancement.",
+    "option.enchantify.do_autofuse.tooltip": "Determines whether to perform the Afterfuse Enchantment Modification Menu enhancement. Recommended with enchantment mods.",
     "option.enchantify.anvil_apply_sound": "Anvil Apply Sound",
     "option.enchantify.anvil_apply_sound.tooltip": "Determines whether to use the Anvil sound when clicking apply to your item.",
     "option.enchantify.force_combinable": "Force Combinable Enchantments",
