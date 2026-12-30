@@ -12,7 +12,7 @@
 
     "category.enchantify.menu": "Меню",
     "option.enchantify.do_autofuse": "Afterfuse у меню",
-    "option.enchantify.do_autofuse.tooltip": "Визначає, чи використовувати покращення Afterfuse у меню зміни чарів.",
+    "option.enchantify.do_autofuse.tooltip": "Визначає, чи використовувати покращення Afterfuse у меню зміни чарів. Рекомендовано з модами на чари.",
     "option.enchantify.anvil_apply_sound": "Звук ковадла під час застосування",
     "option.enchantify.anvil_apply_sound.tooltip": "Визначає, чи звучить ковадло, коли ви натискаєте «Застосувати».",
     "option.enchantify.force_combinable": "Поєднувати будь-які чари",

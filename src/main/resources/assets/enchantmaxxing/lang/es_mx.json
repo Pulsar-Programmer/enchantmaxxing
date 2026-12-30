@@ -12,7 +12,7 @@
 
     "category.enchantify.menu": "Menú",
     "option.enchantify.do_autofuse": "Afterfuse en el menú",
-    "option.enchantify.do_autofuse.tooltip": "Determina si se aplica la mejora Afterfuse del menú de modificación de encantamientos.",
+    "option.enchantify.do_autofuse.tooltip": "Determina si se aplica la mejora Afterfuse del menú de modificación de encantamientos. Recomendado con mods de encantamientos.",
     "option.enchantify.anvil_apply_sound": "Sonido de yunque al aplicar",
     "option.enchantify.anvil_apply_sound.tooltip": "Determina si se usa el sonido del yunque al presionar Aplicar en tu objeto.",
     "option.enchantify.force_combinable": "Forzar encantamientos combinables",

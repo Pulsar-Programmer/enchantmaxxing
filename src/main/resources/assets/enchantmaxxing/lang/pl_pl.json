@@ -12,7 +12,7 @@
 
     "category.enchantify.menu": "Menu",
     "option.enchantify.do_autofuse": "Afterfuse w menu",
-    "option.enchantify.do_autofuse.tooltip": "Określa, czy używać ulepszenia Afterfuse w menu modyfikacji zaklęć.",
+    "option.enchantify.do_autofuse.tooltip": "Określa, czy używać ulepszenia Afterfuse w menu modyfikacji zaklęć. Zalecane z modami dodającymi zaklęcia.",
     "option.enchantify.anvil_apply_sound": "Dźwięk kowadła przy zastosowaniu",
     "option.enchantify.anvil_apply_sound.tooltip": "Określa, czy po kliknięciu Zastosuj odtwarzać dźwięk kowadła.",
     "option.enchantify.force_combinable": "Wymuś łączenie zaklęć",

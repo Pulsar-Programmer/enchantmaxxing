@@ -12,7 +12,7 @@
 
     "category.enchantify.menu": "メニュー",
     "option.enchantify.do_autofuse": "メニューで Afterfuse を使う",
-    "option.enchantify.do_autofuse.tooltip": "エンチャント変更メニューの Afterfuse 機能を使うかどうかを決めます。",
+    "option.enchantify.do_autofuse.tooltip": "エンチャント変更メニューの Afterfuse 機能を使うかどうかを決めます。エンチャント追加 Mod との併用時におすすめです。",
     "option.enchantify.anvil_apply_sound": "適用時に金床の音",
     "option.enchantify.anvil_apply_sound.tooltip": "「適用」をクリックしたときに金床の音を鳴らすかどうかを決めます。",
     "option.enchantify.force_combinable": "エンチャントの組み合わせを強制",

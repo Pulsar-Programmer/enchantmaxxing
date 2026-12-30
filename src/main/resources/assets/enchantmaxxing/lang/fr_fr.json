@@ -12,7 +12,7 @@
 
     "category.enchantify.menu": "Menu",
     "option.enchantify.do_autofuse": "Afterfuse dans le menu",
-    "option.enchantify.do_autofuse.tooltip": "Détermine s'il faut appliquer l'amélioration Afterfuse du menu de modification des enchantements.",
+    "option.enchantify.do_autofuse.tooltip": "Détermine s'il faut appliquer l'amélioration Afterfuse du menu de modification des enchantements. Recommandé avec les mods d'enchantements.",
     "option.enchantify.anvil_apply_sound": "Son d'enclume à l'application",
     "option.enchantify.anvil_apply_sound.tooltip": "Détermine s'il faut jouer le son de l'enclume quand vous cliquez sur Appliquer.",
     "option.enchantify.force_combinable": "Forcer la combinaison des enchantements",

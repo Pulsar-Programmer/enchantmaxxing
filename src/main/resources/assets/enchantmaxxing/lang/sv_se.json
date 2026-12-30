@@ -12,7 +12,7 @@
 
     "category.enchantify.menu": "Meny",
     "option.enchantify.do_autofuse": "Afterfuse i menyn",
-    "option.enchantify.do_autofuse.tooltip": "Avgör om Afterfuse-förbättringen i förtrollningsmenyn ska användas.",
+    "option.enchantify.do_autofuse.tooltip": "Avgör om Afterfuse-förbättringen i förtrollningsmenyn ska användas. Rekommenderas med förtrollningsmoddar.",
     "option.enchantify.anvil_apply_sound": "Städljud vid applicering",
     "option.enchantify.anvil_apply_sound.tooltip": "Avgör om städets ljud spelas när du klickar på Applicera.",
     "option.enchantify.force_combinable": "Tvinga kombinerbara förtrollningar",

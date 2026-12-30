@@ -12,7 +12,7 @@
 
     "category.enchantify.menu": "選單",
     "option.enchantify.do_autofuse": "在選單中執行 Afterfuse",
-    "option.enchantify.do_autofuse.tooltip": "決定是否啟用附魔修改選單的 Afterfuse 強化功能。",
+    "option.enchantify.do_autofuse.tooltip": "決定是否啟用附魔修改選單的 Afterfuse 強化功能。建議搭配附魔模組使用。",
     "option.enchantify.anvil_apply_sound": "套用時播放鐵砧音效",
     "option.enchantify.anvil_apply_sound.tooltip": "決定點擊「套用」時是否播放鐵砧音效。",
     "option.enchantify.force_combinable": "強制附魔可合併",
